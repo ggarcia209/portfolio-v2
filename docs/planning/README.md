@@ -69,6 +69,11 @@ These apply across all Epics.
 - **Action pinning:** every GitHub Actions `uses:` reference pins a full commit SHA from the latest stable release.
 - **V1 reference:** the v1 source lives at `../portfolio`. Treat it as the content and behaviour baseline.
 
-## Styling Stack Note
+## Styling Stack
 
-`PROJECT.md` names Astro native scoped CSS for styling. Starwind UI requires Astro 5 or newer and Tailwind, which is added by the Starwind CLI. GC-13 carries the requirement to record this change against the `PROJECT.md` frontend stack. The design token layer in GC-11 stays the single colour source, and Starwind theme variables extend from it.
+`PROJECT.md` names Tailwind CSS and Starwind UI as the frontend styling stack. Starwind UI requires Astro 5 or newer, and its CLI adds the Tailwind Vite plugin along with `src/styles/starwind.css`.
+
+- **Styled components:** Starwind UI, added with the Starwind CLI into `src/components/starwind`.
+- **Layout and typography primitives:** handrolled in `src/components/core/`, because Starwind UI ships none.
+- **Colour source:** the design token layer in GC-11 stays the single colour source, and the Starwind theme variables extend from it.
+- **Theme:** light and dark themes follow the user OS setting. No theme toggle and no stored preference.

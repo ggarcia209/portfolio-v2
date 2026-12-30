@@ -12,7 +12,9 @@ Live site: `https://gcodes.io`
 ## Frontend Tech Stack
 Language: TypeScript / HTML 
 Framework: Astro 
-Styling: Astro native scoped CSS, Astro CSS light / dark themes
+Styling: Tailwind CSS, Starwind UI (`@starwind-ui/astro`)
+Components: Starwind UI styled components, plus handrolled layout and typography primitives in `src/components/core/`
+Themes: Light / dark themes that follow the user OS setting. No theme toggle and no stored preference.
 Package manager: `pnpm`
 
 ## Backend Tech Stack

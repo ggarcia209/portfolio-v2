@@ -63,7 +63,7 @@ Create the Astro project at the `portfolio-v2` repository root. The scaffold is 
 
 **Requirements**
 
-- **Astro version:** use the latest stable Astro release.
+- **Astro version:** use the latest stable Astro release. Starwind UI requires Astro 5 or newer.
 - **Type safety:** enable TypeScript `strict` in `tsconfig.json`.
 - **Package manager:** use pnpm as the only package manager.
 - **Workspace file:** honor the existing `pnpm-workspace.yaml`.
@@ -202,7 +202,7 @@ Build the shared components that later pages compose. Two sources feed them: sty
 - **Typed props:** give every component typed props.
 - **Unit tests:** give every component at least one Vitest unit test.
 - **Isolation:** forbid any component from reaching into another component's internal state.
-- **Styling note:** Starwind UI requires Astro 5 or newer and Tailwind. Record the styling change against the `PROJECT.md` frontend stack and keep the design tokens as the single colour source.
+- **Styling stack:** Starwind UI requires Astro 5 or newer and Tailwind. `PROJECT.md` names Tailwind CSS and Starwind UI as the frontend styling stack. Keep the design tokens as the single colour source.
 
 **Acceptance Criteria**
 
