@@ -129,6 +129,12 @@ The Home page opens with a **full-screen** brand hero that sits at the top of `<
   `--hero-max-width` (96rem) with `--spacing-gutter` of side padding, and the columns sit
   `--hero-column-gap` (5rem) apart. Below 768px they stack into one column and the gap drops to
   `--spacing-stack-lg`.
+- **Order:** desktop uses plain grid auto-placement — intro first in the DOM so it takes the left
+  column, statement second so it takes the right. Below 768px the single column lifts the statement
+  above the name with `order: -1` inside the breakpoint only, giving **statement → name → titles →
+  testimonial** on mobile without touching the desktop placement. Do not place these two items with
+  explicit `grid-column` values: a definite column on the second DOM item makes the sparse
+  auto-placement algorithm put it on a new row, which drops the intro below the statement.
 - **Type:** the hero runs larger than the page scale, every element stepped up together — statement
   `clamp(3rem, 7.2vw, 4.75rem)`, name 3.25rem, titles 1.75rem, testimonial 1rem.
 - **Spacing inside the columns:** the left column sets its gaps per element rather than with one

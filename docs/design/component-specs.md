@@ -328,7 +328,10 @@ There is **no action slot**: the hero carries no buttons.
 - The statement is the visual lead but the `h1` stays the name, so the document outline still opens
   with the person rather than a slogan. Both muted text pairs on `--color-surface-subtle` clear AA
   in both themes (measured in `brand-guidelines.md`).
-- Below 768px the two columns stack: name, titles, then the statement.
+- Below 768px the columns stack with the statement lifted to the top by `order: -1` in the
+  breakpoint — statement, then name, titles and the quote. Desktop placement stays plain
+  auto-placement: intro first in the DOM takes the left column, statement second takes the right.
+  Never place them with explicit `grid-column` values; that pushes the second DOM item to a new row.
 - The hero is a **dark band in both themes**: `--color-hero-scrim` is the same 50% black in light and
   dark, and the hero text tokens (`--color-hero-foreground`, `--color-hero-muted-foreground`) are
   light regardless of theme. Do not use the surface text tokens inside the hero, and do not use the

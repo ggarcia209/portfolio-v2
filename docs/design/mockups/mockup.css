@@ -927,6 +927,12 @@ h4 {
     /* the wide desktop gap would otherwise open a hole between the stacked rows */
     gap: var(--spacing-stack-lg);
   }
+
+  /* Single column: lift the statement above the name block with order only, so
+     the desktop two-column placement is untouched. */
+  .hero--brand .hero__statement {
+    order: -1;
+  }
 }
 
 @media (max-width: 640px) {
