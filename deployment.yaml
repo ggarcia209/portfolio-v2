@@ -1,4 +1,4 @@
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion : '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 
 Description: portfolio API Deployment
@@ -16,7 +16,7 @@ Parameters:
   ApiStageName:
     Type: String
     Default: Dev
-    AllowedValues:
+    AllowedValues: 
       - Dev
       - Test
       - Prod
@@ -24,15 +24,15 @@ Parameters:
     Description: Enter 'dev', 'test', or 'prod'. Default is 'dev'.
   ServiceEmailAddress:
     Type: String
-    Default: 'example@example.com'
+    Default: "example@example.com"
     Description: Enter the SES verified email address for sending automated system emails.
   ServiceEmailAddressArn:
     Type: String
-    Default: ''
+    Default: ""
     Description: Enter the SES ARN for the service email address.
   AdminEmailAddress:
     Type: String
-    Default: 'example@example.com'
+    Default: "example@example.com"
     Description: Enter the email address to deliver admin notifications to.
 Resources:
   # API Gateway
@@ -41,7 +41,7 @@ Resources:
     DependsOn: ApiCWLRoleArn
     Properties:
       StageName: !Ref ApiStageName
-      Description: 'portfolio API Deployment'
+      Description: "portfolio API Deployment"
       AccessLogSetting:
         DestinationArn: !GetAtt 'ApiAccessLogGroup.Arn'
         Format: '{"stage" : "$context.stage","request_id" : "$context.requestId","api_id" : "$context.apiId","resource_path" : "$context.resourcePath","resource_id" : "$context.resourceId","http_method" : "$context.httpMethod","source_ip" : "$context.identity.sourceIp","user-agent" : "$context.identity.userAgent","account_id" : "$context.identity.accountId","api_key" : "$context.identity.apiKey","caller" : "$context.identity.caller","user" : "$context.identity.user","user_arn" : "$context.identity.userArn"}'
@@ -56,7 +56,7 @@ Resources:
       RetentionInDays: 365
   ApiCWLRoleArn:
     Type: AWS::ApiGateway::Account
-    Properties:
+    Properties: 
       CloudWatchRoleArn: !GetAtt 'ApiAccessLogsCloudWatchRole.Arn'
   # Lambda
   index:
@@ -160,31 +160,31 @@ Resources:
       Role: !GetAtt 'EmailExecutionRole.Arn'
   # iam roles + policies
   ApiAccessLogsCloudWatchRole:
-    Type: AWS::IAM::Role
-    Properties:
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          Action: 'sts:AssumeRole'
-          Effect: Allow
-          Principal:
-            Service: apigateway.amazonaws.com
-      Path: /
-      ManagedPolicyArns:
-        - 'arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs'
+      Type: AWS::IAM::Role
+      Properties:
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            Action: 'sts:AssumeRole'
+            Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+        Path: /
+        ManagedPolicyArns:
+          - 'arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs'
   ServeHtmlExecutionRole:
     Type: AWS::IAM::Role
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
-          - Effect: Allow
-            Principal:
-              Service:
-                - lambda.amazonaws.com
-                - logs.amazonaws.com
-            Action:
-              - sts:AssumeRole
+        - Effect: Allow
+          Principal:
+            Service:
+            - lambda.amazonaws.com
+            - logs.amazonaws.com
+          Action:
+          - sts:AssumeRole
   ServeHtmlLogsPolicy:
     DependsOn: ServeHtmlExecutionRole
     Type: AWS::IAM::Policy
@@ -192,14 +192,14 @@ Resources:
       PolicyName: ServeHtmlLogsPolicy
       PolicyDocument:
         Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Action:
-              - logs:CreateLogStream
-              - logs:CreateLogGroup
-              - logs:PutLogEvents
-            Resource: '*'
-      Roles:
+        Statement: 
+        - Effect: Allow
+          Action:
+          - logs:CreateLogStream
+          - logs:CreateLogGroup
+          - logs:PutLogEvents
+          Resource: '*'
+      Roles: 
         - !Ref ServeHtmlExecutionRole
   EmailExecutionRole:
     Type: AWS::IAM::Role
@@ -207,15 +207,15 @@ Resources:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
-          - Effect: Allow
-            Principal:
-              Service:
-                - lambda.amazonaws.com
-                - logs.amazonaws.com
-                - ses.amazonaws.com
-                - sqs.amazonaws.com
-            Action:
-              - sts:AssumeRole
+        - Effect: Allow
+          Principal:
+            Service:
+            - lambda.amazonaws.com
+            - logs.amazonaws.com
+            - ses.amazonaws.com
+            - sqs.amazonaws.com
+          Action:
+          - sts:AssumeRole
   EmailSESPolicy:
     DependsOn: EmailExecutionRole
     Type: AWS::IAM::Policy
@@ -223,14 +223,14 @@ Resources:
       PolicyName: EmailSESPolicy
       PolicyDocument:
         Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Action:
-              - ses:SendEmail
-            Resource: '*'
-      Roles:
+        Statement: 
+        - Effect: Allow
+          Action:
+          - ses:SendEmail
+          Resource: '*'
+      Roles: 
         - !Ref EmailExecutionRole
 
 Outputs:
   Endpoint:
-    Value: !Sub 'https://${ApiGatewayDeployment}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}/'
+    Value: !Sub "https://${ApiGatewayDeployment}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}/"

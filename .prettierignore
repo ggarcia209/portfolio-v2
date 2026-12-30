@@ -3,3 +3,8 @@ coverage/
 dist/
 node_modules/
 pnpm-lock.yaml
+
+# Pre-existing files awaiting their own formatting chore; see GC-58.
+deployment.yaml
+PROJECT.md
+README.md
