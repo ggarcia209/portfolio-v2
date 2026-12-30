@@ -37,6 +37,14 @@ export default tseslint.config(
   },
   ...astro.configs.recommended,
   ...astro.configs['jsx-a11y-strict'],
+  {
+    name: 'portfolio-v2/limits',
+    rules: {
+      complexity: ['error', { max: 12 }],
+      'max-depth': ['error', { max: 4 }],
+      'max-lines': ['error', 500],
+    },
+  },
   // Prettier owns formatting; switch off the rules that would fight it.
   prettier,
 );
