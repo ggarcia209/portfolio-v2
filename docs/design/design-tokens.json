@@ -159,6 +159,10 @@
       "black-50": {
         "$value": "#00000080",
         "$type": "color"
+      },
+      "dark-grey-50": {
+        "$value": "#0B0E1380",
+        "$type": "color"
       }
     },
     "spacing": {
@@ -395,6 +399,10 @@
       "wide": {
         "$value": "80rem",
         "$type": "dimension"
+      },
+      "ultra": {
+        "$value": "96rem",
+        "$type": "dimension"
       }
     },
     "measure": {
@@ -466,6 +474,10 @@
         "$value": "{primitive.color.neutral.600}",
         "$type": "color"
       },
+      "subheader-foreground": {
+        "$value": "{primitive.color.neutral.700}",
+        "$type": "color"
+      },
       "accent": {
         "$value": "{primitive.color.azure.50}",
         "$type": "color"
@@ -531,7 +543,11 @@
         "$type": "color"
       },
       "hero-muted-foreground": {
-        "$value": "{primitive.color.neutral.50}",
+        "$value": "{primitive.color.neutral.200}",
+        "$type": "color"
+      },
+      "hero-quote-bg": {
+        "$value": "{primitive.color.dark-grey-50}",
         "$type": "color"
       }
     },
@@ -701,6 +717,10 @@
       "measure": {
         "$value": "{primitive.measure.prose}",
         "$type": "dimension"
+      },
+      "ultra": {
+        "$value": "{primitive.container.ultra}",
+        "$type": "dimension"
       }
     },
     "easing": {
@@ -855,6 +875,22 @@
       "gap": {
         "$value": "{primitive.spacing.3}",
         "$type": "dimension"
+      },
+      "intro-gap": {
+        "$value": "{semantic.spacing.stack-md}",
+        "$type": "dimension"
+      },
+      "intro-quote-size": {
+        "$value": "{primitive.font-size.2xl}",
+        "$type": "dimension"
+      },
+      "intro-quote-line-height": {
+        "$value": "{semantic.line-height.heading}",
+        "$type": "number"
+      },
+      "intro-quote-fg": {
+        "$value": "var(--color-heading)",
+        "$type": "color"
       }
     },
     "nav": {
@@ -1067,6 +1103,34 @@
       "scrim": {
         "$value": "var(--color-hero-scrim)",
         "$type": "color"
+      },
+      "max-width": {
+        "$value": "var(--container-ultra)",
+        "$type": "dimension"
+      },
+      "column-gap": {
+        "$value": "{primitive.spacing.20}",
+        "$type": "dimension"
+      },
+      "quote-gap": {
+        "$value": "{primitive.spacing.8}",
+        "$type": "dimension"
+      },
+      "quote-bg": {
+        "$value": "var(--color-hero-quote-bg)",
+        "$type": "color"
+      },
+      "quote-panel-padding": {
+        "$value": "{primitive.spacing.5}",
+        "$type": "dimension"
+      },
+      "quote-panel-radius": {
+        "$value": "{semantic.radius.card}",
+        "$type": "dimension"
+      },
+      "title-gap": {
+        "$value": "{semantic.spacing.stack-sm}",
+        "$type": "dimension"
       }
     },
     "profile": {
@@ -1126,6 +1190,36 @@
       },
       "min-width": {
         "$value": "{primitive.spacing.32}",
+        "$type": "dimension"
+      }
+    },
+    "service": {
+      "rule": {
+        "$value": "var(--color-border)",
+        "$type": "color"
+      },
+      "index-fg": {
+        "$value": "var(--color-subheader-foreground)",
+        "$type": "color"
+      },
+      "items-fg": {
+        "$value": "var(--color-subheader-foreground)",
+        "$type": "color"
+      },
+      "index-size": {
+        "$value": "{semantic.font-size.h2}",
+        "$type": "dimension"
+      },
+      "index-width": {
+        "$value": "{primitive.spacing.16}",
+        "$type": "dimension"
+      },
+      "gap": {
+        "$value": "{primitive.spacing.6}",
+        "$type": "dimension"
+      },
+      "padding-y": {
+        "$value": "{primitive.spacing.8}",
         "$type": "dimension"
       }
     }
@@ -1243,6 +1337,10 @@
         },
         "ring": {
           "$value": "{primitive.color.azure.400}",
+          "$type": "color"
+        },
+        "subheader-foreground": {
+          "$value": "{primitive.color.neutral.300}",
           "$type": "color"
         }
       }

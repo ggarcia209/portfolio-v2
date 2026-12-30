@@ -55,6 +55,7 @@ interface TextProps extends astroHTML.JSX.HTMLAttributes {
 | `tone` | Token | Use |
 | --- | --- | --- |
 | `default` | `--color-foreground` | Body copy |
+| `subheader` | `--color-subheader-foreground` | The line under a heading: collection descriptions, resource subtitles |
 | `muted` | `--color-muted-foreground` | Metadata, captions, form hints |
 | `destructive` | `--color-destructive` | Field errors |
 | `success` | `--color-success` | Sent confirmation |
@@ -230,17 +231,69 @@ interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
 | Border / outline | **none** | — |
 | Max width | prose measure | `--container-measure` |
 
-- No left rule, no border, no box and no quote-mark decoration. The quote is set in larger type with
-  the attribution underneath.
+
+- No left rule, no rule of any kind and no quote-mark decoration. The quote is set in larger type
+  with the attribution underneath.
+- Two placements, no quote-owned card: on the About Me page the quote sits inside the intro `Card`;
+  in the Home hero the testimonial sits on its own translucent **panel** (`.hero--brand .quote`,
+  `--hero-quote-bg` — `neutral.950` at 50% — over the hero scrim) so it reads as a distinct block
+  rather than floating on the photograph.
 - The quotation is **flush left**: the browser's default `blockquote` margin is reset. The
   **attribution** carries the indent, `padding-left: --spacing-stack-md`.
 - Renders `<figure>` + `<blockquote>` + `<figcaption>`, so the attribution is part of the quotation
   for assistive technology.
 - Used by: the Home hero testimonial (three paragraphs, David Tian, in the hero's left column under
-  the name and titles) and the About Me quote (Malcom X, centred in the page hero). Note the hero
-  variant overrides the quote colours with the hero text tokens.
+  the name and titles, no card) and the About Me quote (Malcom X, centred in the page hero on a
+  card). Note the hero variant overrides the quote colours with the hero text tokens.
 - Test: renders `figure`/`blockquote`/`figcaption`, renders every paragraph, renders the credit link,
   renders no border class.
+
+### ServiceList and ServiceItem
+
+The Professional Services page lists what is on offer as numbered rows in a single vertical column.
+It is deliberately **not** a card grid: no card surface, no shadow, no equal-width tracks.
+
+```ts
+interface ServiceProps {
+  index: string;            // "01".."03", rendered in --service-index-size on --service-index-fg
+  title: string;            // h3
+  deliverables: string[];   // wrapped inline list, border separator between items
+  links?: { label: string; href: string }[];   // optional outbound links to the products that service ships
+}
+```
+
+| Part | Tokens |
+| --- | --- |
+| Row | `--service-padding-y`, `--service-gap`, `--service-rule` top and bottom |
+| Index column | `--service-index-width`, `--service-index-size`, `--service-index-fg`, tabular numerals |
+| Title | `Heading as="h3"` |
+| Deliverables | `--service-items-fg`, wrapped inline list with a `--divider-width` separator between items |
+| Outbound links | `--color-link`, `--font-size-small`, weight 600, in a wrapped `.service__links` row at `--spacing-stack-lg` gap |
+| Narrow screens | the index sits above the title and the item separators collapse |
+
+- Used by: `services.html` only. `Card` stays the component for project, resource and photography
+  entries — do not reach for it here.
+- Current content: **Software engineering** — full stack application development, AI integration,
+  system design, security review, performance optimization; **Web development** — website design and
+  development, online branding, SEO optimization, web hosting, plus links to Abacaxi Resume Builder
+  (`https://abacaxiapp.com`) and Gilberto Garcia Photography (`https://ggarciaphoto.com`);
+  **Photography** — photography, videography, drone. Only Web development carries links; the other
+  two rows are deliverables only.
+
+### NativeSelect
+
+The inquiry form's service picker is the platform select, styled with the input tokens.
+
+```ts
+interface NativeSelectProps extends astroHTML.JSX.SelectHTMLAttributes<string> {
+  label: string;            // required, bound with for/id
+  options: { value: string; label: string }[];
+}
+```
+
+- Starwind UI ships a `Native Select` component; use it and keep the `--input-*` tokens.
+- Test: every option renders, the label is bound to the control, the required attribute passes
+  through.
 
 ### Hero
 
@@ -261,10 +314,11 @@ There is **no action slot**: the hero carries no buttons.
 | Part | Column | Element | Tokens |
 | --- | --- | --- | --- |
 | Identity | left | `h1` | `--hero-identity-size` (3.25rem), `--line-height-heading`, `--color-hero-foreground` |
-| Tagline | left | `p` | `--hero-tagline-size` (1.75rem), `--color-hero-muted-foreground` |
-| Quote | left | `figure.quote` | `--hero-quote-size` (1rem), `--color-hero-foreground`, attribution `--color-hero-muted-foreground` |
+| Tagline | left | `p.hero__tagline` | `--hero-tagline-size` (1.75rem), `--color-hero-muted-foreground` (#DCE1E8) — brand hero only |
+| Quote | left | `figure.quote` | `--hero-quote-size` (1rem), `--color-hero-foreground`, attribution `--color-hero-muted-foreground`, `--hero-quote-gap` (2rem) above, capped at `--container-measure`; **own panel** — `--hero-quote-bg` (dark grey `#0B0E1380`, 50%), `--hero-quote-panel-padding`, `--hero-quote-panel-radius` |
+| Name → titles | left | — | `--hero-title-gap` (0.5rem, the standard stack gap); the column sets gaps per element |
 | Statement | right | `p` | `--hero-statement-size` (clamp 3rem–4.75rem), `--hero-statement-line-height`, `--tracking-display`, `--color-hero-foreground` |
-| Grid | — | `div` | `repeat(2, minmax(0, 1fr))`, `--spacing-gutter-lg` gap, `--container-wide` |
+| Grid | — | `div` | `repeat(2, minmax(0, 1fr))`, `--hero-column-gap` (5rem) gap, `--hero-max-width` (96rem), `--spacing-gutter` side padding; stacks below 768px at `--spacing-stack-lg` |
 | Backdrop | — | `::before` | the hero photograph, `cover`, `center 70%` |
 | Scrim | — | `::after` | `--hero-scrim` — black at 50%, one value at every width |
 | Band | — | `section` | `min-height: --hero-full-height`, `--color-surface-subtle` fallback while loading, `--hero-padding-y`, bottom rule |
@@ -275,9 +329,11 @@ There is **no action slot**: the hero carries no buttons.
   with the person rather than a slogan. Both muted text pairs on `--color-surface-subtle` clear AA
   in both themes (measured in `brand-guidelines.md`).
 - Below 768px the two columns stack: name, titles, then the statement.
-- The hero is a **dark band in both themes**: `--color-hero-scrim` is the same 33% black in light and
+- The hero is a **dark band in both themes**: `--color-hero-scrim` is the same 50% black in light and
   dark, and the hero text tokens (`--color-hero-foreground`, `--color-hero-muted-foreground`) are
-  light regardless of theme. Do not use the surface text tokens inside the hero.
+  light regardless of theme. Do not use the surface text tokens inside the hero, and do not use the
+  hero text tokens anywhere else — they are unreadable on a page surface. Rules using them are scoped
+  to `.hero--brand`, which `check-token-usage.mjs` enforces.
 - Contrast over the photograph is measured, not assumed: `check-hero-image.py` crops the real image
   the way the CSS does, applies the scrim, and requires AA at the 99th percentile in both columns —
   at 50% the text clears AA even at the brightest single pixel.
@@ -286,6 +342,10 @@ There is **no action slot**: the hero carries no buttons.
   ratio rather than borrowing body tokens.
 - Test: renders the `h1` identity, the tagline when given, the statement, and the quote when given;
   renders no button.
+
+**Page heroes** (Photography, Resources, the specimen) are the plain `.hero`, not `.hero--brand`.
+Their subtitle keeps the page text scale: `--color-subheader-foreground`, `--font-size-body-lg`. A
+page hero never uses `--color-hero-*` tokens.
 
 ## Site components
 
@@ -307,6 +367,8 @@ interface SiteNavProps {
 | Current page | — | `--nav-link-active`, weight 600 | `aria-current="page"` |
 | Focus | ring visible | — | `--focus-width`, `--focus-ring` |
 
+- The header spans `--container-ultra` with `--nav-padding-x` side padding, matching the hero capsule
+  so the brand lines up with the hero text.
 - A11y: `<header>` + `<nav aria-label="Primary">`, menu markup, `aria-current="page"` on the active
   route, every link at least `--nav-min-height` tall.
 - No JavaScript: the nav is plain links; it works with scripting disabled.
@@ -389,20 +451,22 @@ Used by: Home "More About Me" and "View More", Contact submit, error retry.
 - Used by: Home project cards (5), Resources entries (14), Photography collection cards (10).
 - Always sits in a two-column `Grid`, so every card renders at the same width.
 
-**Media variant** (`card--media`): a leading image beside the text, used by the About Me
-introduction card.
+**Intro variant** (`card--intro`): the About Me introduction card. It stacks a quotation above a
+profile row, and the vertical gap between both follows the quotation's own paragraph rhythm.
 
 ```ts
-interface CardMediaProps extends CardProps {
-  media: { src: string; alt: string; width: number; height: number };
-  layout?: 'column' | 'row';      // default 'row'; stacks and centres below 768px
+interface CardIntroProps extends CardProps {
+  quote?: QuoteProps;                                                     // rendered above the profile row
+  profile?: { media: { src: string; alt: string; width: number; height: number }; body: string };
 }
 ```
 
 | Part | Token |
 | --- | --- |
+| Stack gap | `--card-intro-gap` (`--spacing-stack-md`, the quote's paragraph rhythm) |
+| Quote | pull quote: `--card-intro-quote-size` (1.5rem), `--card-intro-quote-line-height` (1.25), italic, `--card-intro-quote-fg` (`--color-heading`), centred, capped at `--container-measure` |
+| Profile row | `--spacing-stack-lg` gap, stacks and centres below 768px |
 | Image | `--profile-image-size`, `--profile-image-radius`, `background: --gallery-tile-bg` while loading |
-| Gap | `--spacing-stack-lg` |
 | Text | `--card-fg`, `--card-gap` between paragraphs |
 
 ### Carousel

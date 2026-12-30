@@ -17,8 +17,9 @@ implementation tickets read these files, they do not re-decide them.
 | `mockups/about.html` | About Me page mockup | GC-19 |
 | `mockups/resources.html` | Resources page mockup | GC-20 |
 | `mockups/contact.html` | Contact page mockup | GC-21 |
+| `mockups/services.html` | Professional Services page mockup: numbered service rows, not cards, plus the inquiry form. Services sits third in the primary nav, after Photography | **no ticket yet** — this page is not in the Epic 2 plan, so it needs one |
 | `scripts/check-contrast.mjs` | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA | GC-11 |
-| `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal | GC-11, GC-13 |
+| `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal, or if a hero-photograph token is used outside a `.hero--brand` rule | GC-11, GC-13 |
 | `scripts/check-hero-image.py` | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports | GC-17, GC-50 |
 
 ## Viewing the mockups
@@ -89,6 +90,13 @@ directly, which is why those tokens carry no theme variants.
   `- Gilberto` sign-off that the local file lacks. The testimonial and those two About passages in
   the mockups come from the deployed pages, so GC-17, GC-19 and GC-23 should treat the live site as
   the parity source until the local checkout catches up.
+- **`services.html` is a new page beyond the five routes.** It carries the placeholder hero copy, the
+  service rows (a vertical numbered list with `--service-rule` separators and border-separated wrapped
+  deliverables, deliberately not the card grid), and an inquiry form that reuses the contact field
+  components plus a native select. The Services link sits third in the primary nav on every page
+  (Home · Photography · Services · About Me · Resources · Contact). Only the Web development row
+  carries outbound links — Abacaxi Resume Builder and Gilberto Garcia Photography; the Software
+  engineering and Photography rows are deliverables only.
 - **In-page navigation is a menu.** The Photography collection list and the About Me section list use
   the `NavMenu` component, which wraps Starwind UI's `Dropdown` with `DropdownLinkItem` entries —
   never a bulleted list and never a row of pill links. The mockups render the same menu as a
@@ -104,8 +112,9 @@ directly, which is why those tokens carry no theme variants.
 - **The hero image is a mockup asset.** `docs/sample-img.jpg` is 3840x2560 and 2.8 MB; the live hero
   needs a resized, compressed derivative (GC-22 owns photo assets), with `--color-surface-subtle`
   behind it while it loads.
-- **The profile photograph lives in the About Me introduction card**, beside the "Thank you for
-  visiting my website!" text (`card--media`), not in the Home hero.
+- **The About Me introduction is one card** (`card--intro`): the Malcom X quote on top, the profile
+  photograph beside the "Thank you for visiting my website!" copy underneath, and the section menu
+  below the card. The profile photograph is not in the Home hero.
 - **Quotes carry no border and no indent.** `--quote-border` and `--quote-border-width` were removed
   with the left-rule motif; the quotation is flush (the `blockquote` margin is reset) and only the
   attribution line is indented.

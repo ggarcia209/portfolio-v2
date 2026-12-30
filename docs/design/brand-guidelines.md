@@ -81,7 +81,7 @@ component tokens and the dark overrides; `docs/design/design-tokens.css` is gene
 | Role | Semantic tokens | Note |
 | --- | --- | --- |
 | Page and surfaces | `background`, `card`, `popover`, `surface-subtle` | Photo-forward site: neutrals carry the page so photographs carry the colour |
-| Text | `foreground`, `heading`, `muted-foreground`, `card-foreground` | `heading` is the darkest neutral; `muted-foreground` is for metadata, never body copy |
+| Text | `foreground`, `heading`, `subheader-foreground`, `muted-foreground`, `card-foreground` | `heading` is the darkest neutral; `subheader-foreground` carries the line under a heading (collection descriptions, resource subtitles) at 9.13–9.70:1 in light; `muted-foreground` is for metadata, never body copy |
 | Action | `primary`, `primary-hover`, `primary-foreground` | One action colour per view |
 | Status | `destructive`, `success`, `warning` (+ `-foreground`) | Contact form validation and confirmation only |
 | Lines | `border`, `input`, `ring` | `border` is decorative; `input` and `ring` meet 3:1 as UI boundaries |
@@ -125,16 +125,28 @@ The Home page opens with a **full-screen** brand hero that sits at the top of `<
 - **Height:** `min-height: var(--hero-full-height)` — `calc(100svh - var(--nav-height))`, so the
   sticky header plus the hero fill the viewport exactly and nothing peeks below the fold. Content is
   vertically centred, and the hero grows past one screen rather than clipping if the columns need it.
-- **Layout:** two equal text columns, `repeat(2, minmax(0, 1fr))` at `--spacing-gutter-lg` gap,
-  inside `--container-wide`. Below 768px they stack into one column.
+- **Layout:** two equal text columns, `repeat(2, minmax(0, 1fr))`, in a wide capsule: the block is
+  `--hero-max-width` (96rem) with `--spacing-gutter` of side padding, and the columns sit
+  `--hero-column-gap` (5rem) apart. Below 768px they stack into one column and the gap drops to
+  `--spacing-stack-lg`.
 - **Type:** the hero runs larger than the page scale, every element stepped up together — statement
   `clamp(3rem, 7.2vw, 4.75rem)`, name 3.25rem, titles 1.75rem, testimonial 1rem.
+- **Spacing inside the columns:** the left column sets its gaps per element rather than with one
+  stack gap — the titles keep the standard `--hero-title-gap` (0.5rem) under the name, and the
+  testimonial panel sits `--hero-quote-gap` (2rem) under the titles. The quote is capped at
+  `--container-measure` so the lines stay readable in the wider capsule.
+- **The testimonial has its own panel**: `--hero-quote-bg` is **dark grey at 50%** (`#0B0E1380`,
+  `primitive.color.dark-grey-50` — `neutral.950` at half opacity) over the 50% black hero scrim, with
+  `--hero-quote-panel-padding` (1.25rem) and `--hero-quote-panel-radius` (0.5rem). It separates the
+  quotation from the photograph instead of floating on it, and lifts its measured contrast from
+  6.95:1 to 12.15:1 at the 99th percentile (desktop, muted token; 10.99:1 at the brightest pixel). No
+  border — the panel is a surface, not an outline.
 
 | Column | Element | Size | Note |
 | --- | --- | --- | --- |
 | Left | `h1` name | `--hero-identity-size` (3.25rem) | `Gilberto Garcia` — stays the document heading, on `--color-hero-foreground` |
 | Left | `p` titles | `--hero-tagline-size` (1.75rem) | `Engineer \| Designer \| Photographer`, verbatim, on `--color-hero-muted-foreground` |
-| Left | `figure.quote` | `--hero-quote-size` (1rem) | The David Tian testimonial, under the name and titles; quotation flush, attribution indented |
+| Left | `figure.quote` | `--hero-quote-size` (1rem) | The David Tian testimonial, under the name and titles, on **its own panel**; quotation flush, attribution indented |
 | Right | `p` statement | `--hero-statement-size` (clamp 3rem–4.75rem) | `Let's build something they'll remember`, the loudest line on the page |
 
 ### Masked background image
@@ -151,11 +163,23 @@ top in light type.
 - **One overlay, both themes, every width.** The hero is a dark band over a photograph, so
   `--color-hero-scrim` is `#00000080` in light and dark alike — no theme variant and no responsive
   variant.
-- **Light hero text.** The text tokens are hero-specific because the backdrop is a photograph, not a
-  surface: `--color-hero-foreground` (`#FFFFFF`) for the name and the statement,
-  `--color-hero-muted-foreground` (`#F7F8FA`) for the titles and the testimonial attribution.
+- **Light hero text, scoped to the brand hero.** The text tokens are hero-specific because the
+  backdrop is a photograph, not a surface: `--color-hero-foreground` (`#FFFFFF`) for the name and the
+  statement, `--color-hero-muted-foreground` (`#DCE1E8`, a shade darker so the titles do not glare
+  against the photograph) for the titles and the testimonial attribution. Every rule that uses them
+  is scoped to `.hero--brand`; `check-token-usage.mjs` fails the build otherwise.
+- **Page hero subtitles are not hero text.** The Photography, Resources and specimen pages have a
+  plain `.hero` on the page surface, and their subtitle (`Welcome to my photography page!`,
+  `There's always more to learn!`) uses `--color-subheader-foreground` — dark grey, 9.13:1 in light
+  and 11.45:1 in dark — at `--font-size-body-lg`. Sharing one `.hero__tagline` rule across both
+  heroes once put the near-white photograph token on the light page; the guard above exists for
+  exactly that.
 - **Crop starts low.** `background-position: center 70%` keeps the photograph's bright sky strip out
   of the text band on wide viewports.
+- **The header shares the hero capsule.** `.site-header__inner` uses `--container-ultra` (96rem) with
+  `--nav-padding-x` (1rem), the same width and side padding as the hero's `--hero-max-width` and
+  `--spacing-gutter`, so `gcodes.io` sits exactly on the hero's left text edge at every viewport
+  width.
 - `--color-surface-subtle` stays on the section as the tone shown while the photograph loads.
 - **Production note for GC-17 / GC-22:** the committed sample is 3840x2560 and 2.8 MB. The live hero
   needs a resized, compressed derivative rather than this file as-is.
@@ -169,19 +193,20 @@ pixel in every viewport.
 
 | Viewport | Scrim | Column | p50 | p90 | p99 | max | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| desktop 1440x820 | 50% black | left | 13.58:1 | 9.57:1 | 7.22:1 | 5.36:1 | pass |
-| desktop 1440x820 | 50% black | right | 12.23:1 | 8.90:1 | 7.06:1 | 4.74:1 | pass |
-| tablet 820x600 | 50% black | left | 13.42:1 | 9.45:1 | 7.23:1 | 5.36:1 | pass |
-| tablet 820x600 | 50% black | right | 12.25:1 | 8.77:1 | 7.05:1 | 4.74:1 | pass |
-| mobile 390x780 | 50% black | left | 12.38:1 | 8.11:1 | 6.14:1 | 5.22:1 | pass |
-| mobile 390x780 | 50% black | right | 12.34:1 | 8.23:1 | 6.92:1 | 5.32:1 | pass |
+| desktop 1440x820 | 50% black | left | 10.98:1 | 7.74:1 | 5.84:1 | 5.36:1 | pass |
+| desktop 1440x820 | 50% black | right | 9.89:1 | 7.19:1 | 5.71:1 | 4.74:1 | pass |
+| tablet 820x600 | 50% black | left | 10.85:1 | 7.64:1 | 5.85:1 | 5.36:1 | pass |
+| tablet 820x600 | 50% black | right | 9.91:1 | 7.09:1 | 5.70:1 | 4.74:1 | pass |
+| mobile 390x780 | 50% black | left | 10.01:1 | 6.55:1 | 4.97:1 | 5.22:1 | pass |
+| mobile 390x780 | 50% black | right | 9.98:1 | 6.65:1 | 5.60:1 | 5.32:1 | pass |
 
 The muted text token is measured because it is the lighter of the two and therefore the tightest.
 
 - **No actions.** The hero carries no buttons: the statement is the whole message, and the first
   call to action on the page is the "More About Me" button in the Engineering section.
 - The profile photograph is **not** the hero image: the About Me introduction card carries it beside
-  the text at `--profile-image-size` with `--profile-image-radius`.
+  the text at `--profile-image-size` with `--profile-image-radius`, inside the intro card under the
+  Malcom X quote. The section menu sits below that card.
 
 ## Spacing and layout
 
@@ -199,9 +224,16 @@ The muted text token is measured because it is the lighter of the two and theref
 
 ## Quotes and callouts
 
-- Quotes carry **no border and no outline motif** — no left rule, no quote-mark decoration, no box.
+- Quotes carry **no border rule and no outline motif** — no left rule, no quote-mark decoration.
   The quote is simply set larger than body copy with its attribution underneath in
   `--quote-attribution`.
+- On the About Me page the quote is **not** a card of its own: it sits inside the merged intro card
+  (`.card--intro`), above the profile row, and the card's vertical gap follows the quote's own
+  paragraph rhythm (`--card-intro-gap`, `--spacing-stack-md`).
+- Inside the card the quote is a **pull quote**: it stands out from the card copy by size, weight of
+  ink and style — `--card-intro-quote-size` (1.5rem), `--card-intro-quote-line-height` (1.25),
+  italic, on `--card-intro-quote-fg` (`--color-heading`, 19.33:1 on the card in light, 17.12:1 in
+  dark). Still no rule, box or quote-mark decoration.
 - The quotation is flush left — the browser's default `blockquote` indent is reset — and only the
   attribution line is indented, by `--spacing-stack-md`.
 - The attribution is a real `<figcaption>` inside a `<figure>`, so the name and credit sit with the

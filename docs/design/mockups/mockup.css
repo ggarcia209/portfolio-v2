@@ -86,7 +86,9 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-stack-md);
-  max-width: var(--container-wide);
+  /* Same capsule and side padding as the hero, so the brand sits exactly on
+     the hero's left text edge at every viewport width. */
+  max-width: var(--container-ultra);
   /* Exactly --nav-height, so the sticky header plus a full-height hero fill
      the viewport without a sliver of scroll. */
   min-height: var(--nav-height);
@@ -303,7 +305,7 @@ h4 {
 
 .lead {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--color-subheader-foreground);
   font-size: var(--font-size-body-lg);
   line-height: var(--line-height-body);
 }
@@ -388,32 +390,41 @@ h4 {
 
 .hero--brand .hero__inner {
   display: grid;
+  /* Wider capsule and a wider gap: the columns sit further apart while the
+     whole block runs closer to the screen edges. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: var(--spacing-gutter-lg);
+  gap: var(--hero-column-gap);
   width: 100%;
-  max-width: var(--container-wide);
+  max-width: var(--hero-max-width);
   padding: var(--hero-padding-y) var(--spacing-gutter);
 }
 
-.hero__intro {
+/* More air between the titles and the testimonial under them. */
+.hero--brand .hero__intro .quote {
+  margin-top: var(--hero-quote-gap);
+}
+
+.hero--brand .hero__intro {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-stack-sm);
+  /* gaps are set per element below: --hero-title-gap under the name,
+     --hero-quote-gap under the titles */
+  gap: 0;
 }
 
 .hero--brand h1 {
   color: var(--color-hero-foreground);
 }
 
-.hero__identity {
+.hero--brand .hero__identity {
   margin: 0;
   color: var(--color-hero-foreground);
   font-size: var(--hero-identity-size);
   line-height: var(--line-height-heading);
 }
 
-.hero__statement {
+.hero--brand .hero__statement {
   margin: 0;
   color: var(--color-hero-foreground);
   font-family: var(--font-family-heading);
@@ -424,6 +435,17 @@ h4 {
 
 .hero__tagline {
   margin: 0;
+  /* Page heroes sit on the page surface, so the subtitle uses the dark grey
+     subheader token, not the light-on-photograph hero token. */
+  color: var(--color-subheader-foreground);
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body);
+}
+
+/* The brand hero puts the tagline on the photograph, so it takes the light
+   hero tokens and the larger hero scale. */
+.hero--brand .hero__tagline {
+  margin-top: var(--hero-title-gap);
   color: var(--color-hero-muted-foreground);
   font-size: var(--hero-tagline-size);
   line-height: var(--line-height-heading);
@@ -433,7 +455,12 @@ h4 {
    backs the claim rather than interrupting the engineering section. */
 
 .hero--brand .quote {
-  max-width: none;
+  max-width: var(--container-measure);
+  /* Its own panel: the testimonial sits on a darker translucent surface so it
+     separates from the photograph instead of floating on it. */
+  padding: var(--hero-quote-panel-padding);
+  border-radius: var(--hero-quote-panel-radius);
+  background: var(--hero-quote-bg);
   color: var(--color-hero-foreground);
   font-size: var(--hero-quote-size);
 }
@@ -447,7 +474,7 @@ h4 {
   color: var(--color-hero-foreground);
 }
 
-.hero__statement {
+.hero--brand .hero__statement {
   align-self: center;
 }
 
@@ -477,9 +504,15 @@ h4 {
   box-shadow: var(--card-shadow-hover);
 }
 
-/* Card with a leading image: the About Me introduction carries the profile
-   photo beside its text. */
-.card--media {
+/* Intro card: the preserved quote on top, then the profile row (photo and the
+   welcome copy) underneath. The vertical rhythm follows the quote's own
+   paragraph spacing. */
+.card--intro {
+  gap: var(--card-intro-gap);
+}
+
+.card__profile {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--spacing-stack-lg);
@@ -504,9 +537,19 @@ h4 {
   margin: 0;
 }
 
+/* The quotation is the loudest line in the intro card: larger, italic and on
+   the heading colour, so it reads as a pull quote rather than body copy. */
+.card--intro .quote {
+  margin-inline: auto;
+  color: var(--card-intro-quote-fg);
+  font-size: var(--card-intro-quote-size);
+  line-height: var(--card-intro-quote-line-height);
+  font-style: italic;
+}
+
 .card__subtitle {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--color-subheader-foreground);
   font-size: var(--font-size-small);
 }
 
@@ -663,6 +706,83 @@ h4 {
   background: var(--divider-color);
 }
 
+/* ------------------------------------------------------------ services --- */
+
+/* Service rows: a vertical list, not a card grid. Each row is numbered, separated
+   by a rule, and carries its deliverables as a wrapped list. */
+
+.service-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--divider-width) solid var(--service-rule);
+}
+
+.service {
+  display: grid;
+  grid-template-columns: var(--service-index-width) minmax(0, 1fr);
+  gap: var(--service-gap);
+  padding: var(--service-padding-y) 0;
+  border-bottom: var(--divider-width) solid var(--service-rule);
+}
+
+.service__index {
+  margin: 0;
+  color: var(--service-index-fg);
+  font-family: var(--font-family-heading);
+  font-size: var(--service-index-size);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--tracking-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.service__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-sm);
+}
+
+.service__title {
+  margin: 0;
+}
+
+.service__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-stack-sm) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--service-items-fg);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.service__items li {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.service__items li + li {
+  padding-left: var(--spacing-stack-md);
+  border-left: var(--divider-width) solid var(--service-rule);
+  margin-left: var(--spacing-stack-md);
+}
+
+/* Optional outbound links under a service: the products that service ships. */
+.service__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-stack-sm) var(--spacing-stack-lg);
+}
+
+.service__link {
+  color: var(--color-link);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* ------------------------------------------------------------- gallery --- */
 
 .gallery {
@@ -785,14 +905,27 @@ h4 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .card--media {
+  .card__profile {
     flex-direction: column;
     text-align: center;
+  }
+
+  .service {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-stack-sm);
+  }
+
+  .service__items li + li {
+    border-left: 0;
+    margin-left: 0;
+    padding-left: 0;
   }
 
   .hero--brand .hero__inner {
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
+    /* the wide desktop gap would otherwise open a hole between the stacked rows */
+    gap: var(--spacing-stack-lg);
   }
 }
 

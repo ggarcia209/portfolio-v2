@@ -27,6 +27,7 @@ const UI = 3;
 const pairs = [
   ['foreground', 'background', TEXT],
   ['heading', 'background', TEXT],
+  ['heading', 'card', TEXT],
   ['foreground', 'card', TEXT],
   ['card-foreground', 'card', TEXT],
   ['popover-foreground', 'popover', TEXT],
@@ -34,6 +35,9 @@ const pairs = [
   ['muted-foreground', 'background', TEXT],
   ['muted-foreground', 'card', TEXT],
   ['muted-foreground', 'surface-subtle', TEXT],
+  ['subheader-foreground', 'background', TEXT],
+  ['subheader-foreground', 'card', TEXT],
+  ['subheader-foreground', 'surface-subtle', TEXT],
   ['primary', 'background', TEXT],
   ['primary-foreground', 'primary', TEXT],
   ['primary-foreground', 'primary-hover', TEXT],

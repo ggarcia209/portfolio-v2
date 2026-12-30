@@ -40,6 +40,7 @@
   --primitive-color-black: #000000;
   --primitive-color-overlay-80: #0B0E13CC;
   --primitive-color-black-50: #00000080;
+  --primitive-color-dark-grey-50: #0B0E1380;
   --primitive-spacing-0: 0;
   --primitive-spacing-1: 0.25rem;
   --primitive-spacing-2: 0.5rem;
@@ -94,6 +95,7 @@
   --primitive-container-narrow: 40rem;
   --primitive-container-default: 64rem;
   --primitive-container-wide: 80rem;
+  --primitive-container-ultra: 96rem;
   --primitive-measure-prose: 68ch;
 }
 
@@ -114,6 +116,7 @@
   --color-secondary-foreground: #171C23;
   --color-muted: #EDF0F4;
   --color-muted-foreground: #525D6C;
+  --color-subheader-foreground: #3C4552;
   --color-accent: #EAF2FF;
   --color-accent-foreground: #143A81;
   --color-destructive: #B32A2A;
@@ -130,7 +133,8 @@
   --color-overlay: #0B0E13CC;
   --color-hero-scrim: #00000080;
   --color-hero-foreground: #FFFFFF;
-  --color-hero-muted-foreground: #F7F8FA;
+  --color-hero-muted-foreground: #DCE1E8;
+  --color-hero-quote-bg: #0B0E1380;
   --spacing-section-y: 4rem;
   --spacing-section-y-sm: 2.5rem;
   --spacing-stack-sm: 0.5rem;
@@ -169,6 +173,7 @@
   --container-default: 64rem;
   --container-wide: 80rem;
   --container-measure: 68ch;
+  --container-ultra: 96rem;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-decelerate: cubic-bezier(0, 0, 0.2, 1);
 }
@@ -209,6 +214,10 @@
   --card-padding: 1.5rem;
   --card-radius: 0.5rem;
   --card-gap: 0.75rem;
+  --card-intro-gap: 1rem;
+  --card-intro-quote-size: 1.5rem;
+  --card-intro-quote-line-height: 1.25;
+  --card-intro-quote-fg: var(--color-heading);
   --nav-bg: var(--color-background);
   --nav-fg: var(--color-foreground);
   --nav-link: var(--color-muted-foreground);
@@ -257,6 +266,13 @@
   --hero-tagline-size: 1.75rem;
   --hero-quote-size: 1rem;
   --hero-scrim: var(--color-hero-scrim);
+  --hero-max-width: var(--container-ultra);
+  --hero-column-gap: 5rem;
+  --hero-quote-gap: 2rem;
+  --hero-quote-bg: var(--color-hero-quote-bg);
+  --hero-quote-panel-padding: 1.25rem;
+  --hero-quote-panel-radius: 0.5rem;
+  --hero-title-gap: 0.5rem;
   --profile-image-size: 8rem;
   --profile-image-radius: 9999px;
   --menu-bg: var(--color-popover);
@@ -271,6 +287,13 @@
   --menu-item-radius: 0.25rem;
   --menu-shadow: 0 16px 40px -12px rgb(11 14 19 / 0.18);
   --menu-min-width: 8rem;
+  --service-rule: var(--color-border);
+  --service-index-fg: var(--color-subheader-foreground);
+  --service-items-fg: var(--color-subheader-foreground);
+  --service-index-size: 1.875rem;
+  --service-index-width: 4rem;
+  --service-gap: 1.5rem;
+  --service-padding-y: 2rem;
 }
 
 /* === DARK MODE === */
@@ -303,4 +326,5 @@
   --color-border: #252C36;
   --color-input: #97A2B1;
   --color-ring: #4F8FF8;
+  --color-subheader-foreground: #C0C8D3;
 }
