@@ -14,10 +14,37 @@ export default tseslint.config(
     ignores: ['.astro/', 'coverage/', 'dist/', 'node_modules/'],
   },
   {
-    name: 'portfolio-v2/language-options',
+    name: 'portfolio-v2/server-globals',
+    files: [
+      // Astro frontmatter, tool configs and tests run in Node.
+      '**/*.astro',
+      '**/*.{js,mjs,cjs}',
+      '*.config.{ts,mts,cts}',
+      'src/**/*.{test,spec}.{ts,tsx}',
+      'src/test-utils/**/*.{ts,tsx}',
+    ],
     languageOptions: {
-      // Astro frontmatter and configs run in Node, components in the browser.
-      globals: { ...globals.browser, ...globals.node },
+      globals: { ...globals.node },
+    },
+  },
+  {
+    name: 'portfolio-v2/browser-globals',
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.{test,spec}.{ts,tsx}', 'src/test-utils/**'],
+    languageOptions: {
+      globals: { ...globals.browser },
+    },
+    rules: {
+      // Client modules read config through import.meta.env, never Node globals.
+      // `no-undef` is off for TypeScript, so name them explicitly.
+      'no-restricted-globals': [
+        'error',
+        'Buffer',
+        '__dirname',
+        '__filename',
+        'process',
+        'require',
+      ],
     },
   },
   js.configs.recommended,
