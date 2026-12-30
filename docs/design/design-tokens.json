@@ -48,45 +48,45 @@
           "$type": "color"
         }
       },
-      "azure": {
+      "cerulean": {
         "50": {
-          "$value": "#EAF2FF",
+          "$value": "#EBF6FF",
           "$type": "color"
         },
         "100": {
-          "$value": "#D3E4FF",
+          "$value": "#D6EDFF",
           "$type": "color"
         },
         "200": {
-          "$value": "#AACBFF",
+          "$value": "#57B6FF",
           "$type": "color"
         },
         "300": {
-          "$value": "#7DAEFF",
+          "$value": "#24A0FF",
           "$type": "color"
         },
         "400": {
-          "$value": "#4F8FF8",
+          "$value": "#008EFA",
           "$type": "color"
         },
         "500": {
-          "$value": "#2C72E8",
+          "$value": "#0079D6",
           "$type": "color"
         },
         "600": {
-          "$value": "#1E5BCB",
+          "$value": "#006BBD",
           "$type": "color"
         },
         "700": {
-          "$value": "#1848A3",
+          "$value": "#01518D",
           "$type": "color"
         },
         "800": {
-          "$value": "#143A81",
+          "$value": "#03375E",
           "$type": "color"
         },
         "900": {
-          "$value": "#102C60",
+          "$value": "#031D30",
           "$type": "color"
         }
       },
@@ -447,11 +447,11 @@
         "$type": "color"
       },
       "primary": {
-        "$value": "{primitive.color.azure.600}",
+        "$value": "{primitive.color.cerulean.600}",
         "$type": "color"
       },
       "primary-hover": {
-        "$value": "{primitive.color.azure.700}",
+        "$value": "{primitive.color.cerulean.700}",
         "$type": "color"
       },
       "primary-foreground": {
@@ -479,11 +479,11 @@
         "$type": "color"
       },
       "accent": {
-        "$value": "{primitive.color.azure.50}",
+        "$value": "{primitive.color.cerulean.50}",
         "$type": "color"
       },
       "accent-foreground": {
-        "$value": "{primitive.color.azure.800}",
+        "$value": "{primitive.color.cerulean.800}",
         "$type": "color"
       },
       "destructive": {
@@ -511,11 +511,11 @@
         "$type": "color"
       },
       "link": {
-        "$value": "{primitive.color.azure.700}",
+        "$value": "{primitive.color.cerulean.700}",
         "$type": "color"
       },
       "link-hover": {
-        "$value": "{primitive.color.azure.800}",
+        "$value": "{primitive.color.cerulean.800}",
         "$type": "color"
       },
       "border": {
@@ -527,7 +527,7 @@
         "$type": "color"
       },
       "ring": {
-        "$value": "{primitive.color.azure.600}",
+        "$value": "{primitive.color.cerulean.600}",
         "$type": "color"
       },
       "overlay": {
@@ -1260,11 +1260,11 @@
           "$type": "color"
         },
         "primary": {
-          "$value": "{primitive.color.azure.400}",
+          "$value": "{primitive.color.cerulean.400}",
           "$type": "color"
         },
         "primary-hover": {
-          "$value": "{primitive.color.azure.300}",
+          "$value": "{primitive.color.cerulean.300}",
           "$type": "color"
         },
         "primary-foreground": {
@@ -1288,11 +1288,11 @@
           "$type": "color"
         },
         "accent": {
-          "$value": "{primitive.color.azure.900}",
+          "$value": "{primitive.color.cerulean.900}",
           "$type": "color"
         },
         "accent-foreground": {
-          "$value": "{primitive.color.azure.100}",
+          "$value": "{primitive.color.cerulean.100}",
           "$type": "color"
         },
         "destructive": {
@@ -1320,11 +1320,11 @@
           "$type": "color"
         },
         "link": {
-          "$value": "{primitive.color.azure.300}",
+          "$value": "{primitive.color.cerulean.300}",
           "$type": "color"
         },
         "link-hover": {
-          "$value": "{primitive.color.azure.200}",
+          "$value": "{primitive.color.cerulean.200}",
           "$type": "color"
         },
         "border": {
@@ -1336,7 +1336,7 @@
           "$type": "color"
         },
         "ring": {
-          "$value": "{primitive.color.azure.400}",
+          "$value": "{primitive.color.cerulean.400}",
           "$type": "color"
         },
         "subheader-foreground": {

@@ -53,8 +53,8 @@ layer in `src/styles/starwind.css`, so no colour value is written twice.
 ## How the token layers fit together
 
 ```
-primitive  --primitive-color-azure-600: #1E5BCB      raw value, never used by a component
-semantic   --color-primary: #1E5BCB                  purpose; .dark re-points these
+primitive  --primitive-color-cerulean-600: #006BBD   raw value, never used by a component
+semantic   --color-primary: #006BBD                  purpose; .dark re-points these
 component  --button-bg: var(--color-primary)         per-component; indirection keeps it themeable
 ```
 

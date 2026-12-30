@@ -24,7 +24,7 @@ as a preview at the bottom of the Home page.
 | Dark navbar over a light page | Same contrast idea, expressed as semantic tokens so it flips with the OS theme |
 | Centred hero with name and tagline | Kept — the hero is centred and the tagline stays verbatim |
 | "Engineer \| Designer \| Photographer" | Verbatim, not reworded |
-| Bootstrap blue primary action | A deeper azure accent, still the single action colour |
+| Bootstrap blue primary action | A more vibrant cerulean accent, still the single action colour |
 | Card per project / per resource | Kept, with a tighter type scale and 4:3 photo tiles |
 | Lightbox gallery | Starwind UI carousel, opened from a gallery tile (GC-18) |
 
@@ -54,10 +54,10 @@ component tokens and the dark overrides; `docs/design/design-tokens.css` is gene
 
 ```css
 /* primitive: raw value */
---primitive-color-azure-600: #1E5BCB;
+--primitive-color-cerulean-600: #006BBD;
 
 /* semantic: purpose, and the only layer components read for colour */
---color-primary: #1E5BCB;
+--color-primary: #006BBD;
 
 /* component: indirection through the semantic layer so it flips with the theme */
 --button-bg: var(--color-primary);
@@ -86,7 +86,7 @@ component tokens and the dark overrides; `docs/design/design-tokens.css` is gene
 | Status | `destructive`, `success`, `warning` (+ `-foreground`) | Contact form validation and confirmation only |
 | Lines | `border`, `input`, `ring` | `border` is decorative; `input` and `ring` meet 3:1 as UI boundaries |
 
-The neutral ramp is cool (a touch of blue) so it sits with the azure accent without going grey-dead,
+The neutral ramp is cool (a touch of blue) so it sits with the cerulean accent without going grey-dead,
 and the status colours are used at most once per page.
 
 ## Typography
@@ -289,6 +289,7 @@ Light theme:
 | --- | --- | --- | --- |
 | foreground on background | 16.11:1 | 4.5:1 | pass |
 | heading on background | 18.19:1 | 4.5:1 | pass |
+| heading on card | 19.33:1 | 4.5:1 | pass |
 | foreground on card | 17.12:1 | 4.5:1 | pass |
 | card-foreground on card | 17.12:1 | 4.5:1 | pass |
 | popover-foreground on popover | 17.12:1 | 4.5:1 | pass |
@@ -296,20 +297,23 @@ Light theme:
 | muted-foreground on background | 6.29:1 | 4.5:1 | pass |
 | muted-foreground on card | 6.69:1 | 4.5:1 | pass |
 | muted-foreground on surface-subtle | 5.85:1 | 4.5:1 | pass |
-| primary on background | 5.79:1 | 4.5:1 | pass |
-| primary-foreground on primary | 6.15:1 | 4.5:1 | pass |
-| primary-foreground on primary-hover | 8.42:1 | 4.5:1 | pass |
+| subheader-foreground on background | 9.13:1 | 4.5:1 | pass |
+| subheader-foreground on card | 9.70:1 | 4.5:1 | pass |
+| subheader-foreground on surface-subtle | 8.48:1 | 4.5:1 | pass |
+| primary on background | 5.15:1 | 4.5:1 | pass |
+| primary-foreground on primary | 5.47:1 | 4.5:1 | pass |
+| primary-foreground on primary-hover | 8.19:1 | 4.5:1 | pass |
 | secondary-foreground on secondary | 14.97:1 | 4.5:1 | pass |
-| accent-foreground on accent | 9.55:1 | 4.5:1 | pass |
+| accent-foreground on accent | 11.19:1 | 4.5:1 | pass |
 | destructive-foreground on destructive | 6.40:1 | 4.5:1 | pass |
 | success-foreground on success | 5.38:1 | 4.5:1 | pass |
 | warning-foreground on warning | 4.69:1 | 4.5:1 | pass |
-| link on background | 7.92:1 | 4.5:1 | pass |
-| link on card | 8.42:1 | 4.5:1 | pass |
+| link on background | 7.71:1 | 4.5:1 | pass |
+| link on card | 8.19:1 | 4.5:1 | pass |
 | input on card | 4.36:1 | 3:1 | pass |
 | input on background | 4.11:1 | 3:1 | pass |
-| ring on background | 5.79:1 | 3:1 | pass |
-| ring on card | 6.15:1 | 3:1 | pass |
+| ring on background | 5.15:1 | 3:1 | pass |
+| ring on card | 5.47:1 | 3:1 | pass |
 
 Dark theme:
 
@@ -317,6 +321,7 @@ Dark theme:
 | --- | --- | --- | --- |
 | foreground on background | 18.19:1 | 4.5:1 | pass |
 | heading on background | 19.33:1 | 4.5:1 | pass |
+| heading on card | 17.12:1 | 4.5:1 | pass |
 | foreground on card | 16.11:1 | 4.5:1 | pass |
 | card-foreground on card | 16.11:1 | 4.5:1 | pass |
 | popover-foreground on popover | 13.24:1 | 4.5:1 | pass |
@@ -324,20 +329,23 @@ Dark theme:
 | muted-foreground on background | 7.47:1 | 4.5:1 | pass |
 | muted-foreground on card | 6.62:1 | 4.5:1 | pass |
 | muted-foreground on surface-subtle | 5.44:1 | 4.5:1 | pass |
-| primary on background | 6.09:1 | 4.5:1 | pass |
-| primary-foreground on primary | 6.09:1 | 4.5:1 | pass |
-| primary-foreground on primary-hover | 8.62:1 | 4.5:1 | pass |
+| subheader-foreground on background | 11.45:1 | 4.5:1 | pass |
+| subheader-foreground on card | 10.14:1 | 4.5:1 | pass |
+| subheader-foreground on surface-subtle | 8.34:1 | 4.5:1 | pass |
+| primary on background | 5.75:1 | 4.5:1 | pass |
+| primary-foreground on primary | 5.75:1 | 4.5:1 | pass |
+| primary-foreground on primary-hover | 6.95:1 | 4.5:1 | pass |
 | secondary-foreground on secondary | 13.24:1 | 4.5:1 | pass |
-| accent-foreground on accent | 10.52:1 | 4.5:1 | pass |
+| accent-foreground on accent | 14.25:1 | 4.5:1 | pass |
 | destructive-foreground on destructive | 6.59:1 | 4.5:1 | pass |
 | success-foreground on success | 8.74:1 | 4.5:1 | pass |
 | warning-foreground on warning | 10.49:1 | 4.5:1 | pass |
-| link on background | 8.62:1 | 4.5:1 | pass |
-| link on card | 7.64:1 | 4.5:1 | pass |
+| link on background | 6.95:1 | 4.5:1 | pass |
+| link on card | 6.15:1 | 4.5:1 | pass |
 | input on card | 6.62:1 | 3:1 | pass |
 | input on background | 7.47:1 | 3:1 | pass |
-| ring on background | 6.09:1 | 3:1 | pass |
-| ring on card | 5.39:1 | 3:1 | pass |
+| ring on background | 5.75:1 | 3:1 | pass |
+| ring on card | 5.09:1 | 3:1 | pass |
 
 ## Do and don't
 
@@ -355,8 +363,13 @@ Dark theme:
 
 ## Open decisions for review
 
-1. **Accent hue.** The azure ramp keeps v1's blue family but is deeper. If a warmer accent is
-   preferred, only `primitive.color.azure` changes; no component names move.
+1. **Accent hue.** Settled: the accent keeps v1's blue family and is now fully saturated
+   (`primitive.color.cerulean`, hue 206°), so it reads as a vivid cerulean rather than a muted
+   corporate blue — `primary` is `#006BBD` in light and `#008EFA` in dark. White on `primary`
+   measures 5.47:1, `primary` on `background` 5.15:1 and the light link 7.71:1, so the extra
+   vibrancy costs a little contrast headroom and still clears AA on every pair. If the hue moves
+   again, only `primitive.color.cerulean` changes; no component names move and
+   `check-contrast.mjs` re-verifies every pair.
 2. **Display face.** `--font-family-heading` is the system stack today. Adding a self-hosted display
    face later is a one-token change, but it costs a font download against the Lighthouse budget.
 3. **Photo tiles.** 4:3 default with a 16:9 variant for hero photos. Mixed aspect ratios would look
