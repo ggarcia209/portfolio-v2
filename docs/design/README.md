@@ -79,6 +79,8 @@ directly, which is why those tokens carry no theme variants.
   `"The future belongs to those who prepare for it today" - Malcom X`, the About Me sign-off
   `- Gilberto`, and the Home brand hero statement `Let's build something they'll remember` all render
   verbatim.
+- **The testimonial lives in the hero**, not in the Engineering section: it backs the brand
+  statement directly. The Engineering section now opens with its own copy and the project cards.
 - **The live site is ahead of the local v1 checkout.** `../portfolio/web/html/index.html` has no
   testimonial, but https://gcodes.io does, and the live About page carries an intro paragraph and the
   `- Gilberto` sign-off that the local file lacks. The testimonial and those two About passages in
@@ -88,10 +90,14 @@ directly, which is why those tokens carry no theme variants.
   the `NavMenu` component, which wraps Starwind UI's `Dropdown` with `DropdownLinkItem` entries —
   never a bulleted list and never a row of pill links. The mockups render the same menu as a
   `<details>` disclosure so it opens without client JavaScript.
-- **The Home page opens with a full-screen brand hero** on `--color-surface-subtle`, filling the
-  viewport below the sticky header (`--hero-full-height`). Two text columns: name and titles on the
-  left, the statement `Let's build something they'll remember` on the right at
-  `--hero-statement-size`. No buttons in the hero.
+- **The Home page opens with a full-screen brand hero**, filling the viewport below the sticky
+  header (`--hero-full-height`), over a **masked background photograph** (`docs/sample-img.jpg`)
+  with a 95% `--color-hero-scrim` in front of it. Two text columns: name and titles on the left,
+  the statement `Let's build something they'll remember` and the David Tian testimonial on the
+  right. No buttons in the hero.
+- **The hero image is a mockup asset.** `docs/sample-img.jpg` is 3840x2560 and 2.8 MB; the live hero
+  needs a resized, compressed derivative (GC-22 owns photo assets), with `--color-surface-subtle`
+  behind it while it loads.
 - **The profile photograph lives in the About Me introduction card**, beside the "Thank you for
   visiting my website!" text (`card--media`), not in the Home hero.
 - **Quotes carry no border.** `--quote-border` and `--quote-border-width` were removed with the

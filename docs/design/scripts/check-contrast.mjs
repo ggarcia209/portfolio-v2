@@ -66,6 +66,29 @@ function toRgb(hex) {
   return [0, 2, 4].map((offset) => Number.parseInt(value.slice(offset, offset + 2), 16));
 }
 
+function alphaOf(hex) {
+  const value = hex.replace('#', '');
+  return value.length === 8 ? Number.parseInt(value.slice(6, 8), 16) / 255 : 1;
+}
+
+function toHex(rgb) {
+  return `#${rgb
+    .map((channel) => Math.max(0, Math.min(255, Math.round(channel))).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/** Composite a translucent colour over an opaque backdrop. */
+function over(top, backdrop) {
+  const alpha = alphaOf(top);
+  const [r, g, b] = toRgb(top);
+  const [br, bg, bb] = toRgb(backdrop);
+  return toHex([
+    r * alpha + br * (1 - alpha),
+    g * alpha + bg * (1 - alpha),
+    b * alpha + bb * (1 - alpha),
+  ]);
+}
+
 function luminance(hex) {
   const [r, g, b] = toRgb(hex).map((channel) => {
     const srgb = channel / 255;
@@ -108,9 +131,47 @@ function report(theme, colors) {
   return failures;
 }
 
+/**
+ * The hero sits on a photographed background with a scrim in front of it.
+ * Composite the scrim over the two extremes an image can hold — black and
+ * white — and require the hero text to clear AA against both.
+ */
+function reportHeroScrim(theme, colors) {
+  const scrim = colors['hero-scrim'];
+  const backdrops = [
+    ['image black', '#000000'],
+    ['image white', '#ffffff'],
+  ];
+  let failures = 0;
+  console.log(`\n=== ${theme}: hero text over the scrim ===`);
+  console.log('| Pair | Ratio | Need | Result |');
+  console.log('| --- | --- | --- | --- |');
+  for (const [label, backdrop] of backdrops) {
+    const surface = over(scrim, backdrop);
+    for (const [fg, need] of [
+      ['heading', TEXT],
+      ['foreground', TEXT],
+      ['muted-foreground', TEXT],
+      ['link', TEXT],
+    ]) {
+      const ratio = contrast(colors[fg], surface);
+      const pass = ratio >= need;
+      if (!pass) failures += 1;
+      console.log(
+        `| ${fg} over scrim on ${label} | ${ratio.toFixed(2)}:1 | ${need}:1 | ${pass ? 'pass' : 'FAIL'} |`,
+      );
+    }
+  }
+  return failures;
+}
+
 const tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
-const failures = report('light', themeColors(tokens, false)) +
-  report('dark', themeColors(tokens, true));
+const light = themeColors(tokens, false);
+const dark = themeColors(tokens, true);
+const failures = report('light', light) +
+  report('dark', dark) +
+  reportHeroScrim('light', light) +
+  reportHeroScrim('dark', dark);
 
 if (failures > 0) {
   console.error(`\n${failures} pair(s) below the WCAG AA target.`);

@@ -351,12 +351,39 @@ h4 {
    No actions — the statement is the whole message. */
 
 .hero--brand {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: var(--hero-full-height);
+  overflow: hidden;
+  isolation: isolate;
+  /* Fallback tone while the photograph loads, and the only colour the text
+     ever sits on once the scrim is applied. */
   background: var(--color-surface-subtle);
   border-bottom: var(--divider-width) solid var(--color-border);
   text-align: left;
+}
+
+/* Masked background photograph: the image is the hero backdrop, the scrim
+   over it keeps roughly 95% of the hero surface in front of the pixels, so
+   the measured text contrast holds over any image content. */
+
+.hero--brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url('../../sample-img.jpg');
+  background-position: center;
+  background-size: cover;
+}
+
+.hero--brand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hero-scrim);
 }
 
 .hero--brand .hero__inner {
@@ -393,7 +420,22 @@ h4 {
 .hero__tagline {
   margin: 0;
   color: var(--color-muted-foreground);
-  font-size: var(--font-size-body-lg);
+  font-size: var(--hero-tagline-size);
+  line-height: var(--line-height-heading);
+}
+
+/* The David Tian testimonial lives in the hero, under the statement: it
+   backs the claim rather than interrupting the engineering section. */
+
+.hero--brand .quote {
+  max-width: none;
+  font-size: var(--font-size-small);
+}
+
+.hero__statement-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-lg);
 }
 
 /* --------------------------------------------------------------- cards --- */

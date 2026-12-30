@@ -119,25 +119,46 @@ System stacks only — no webfont request, which keeps the mobile Lighthouse bud
 
 ## Hero
 
-The Home page opens with a **full-screen** brand hero that sits at the top of `<main>`, on
-`--color-surface-subtle` with a `--divider-width` rule underneath.
+The Home page opens with a **full-screen** brand hero that sits at the top of `<main>`, with a
+`--divider-width` rule underneath.
 
 - **Height:** `min-height: var(--hero-full-height)` — `calc(100svh - var(--nav-height))`, so the
   sticky header plus the hero fill the viewport exactly and nothing peeks below the fold. Content is
-  vertically centred.
+  vertically centred, and the hero grows past one screen rather than clipping if the columns need it.
 - **Layout:** two equal text columns, `repeat(2, minmax(0, 1fr))` at `--spacing-gutter-lg` gap,
   inside `--container-wide`. Below 768px they stack into one column.
 
 | Column | Element | Size | Note |
 | --- | --- | --- | --- |
-| Left | `h1` name | `--hero-identity-size` | `Gilberto Garcia` — stays the document heading |
-| Left | `p` titles | `--font-size-body-lg` | `Engineer \| Designer \| Photographer`, verbatim, on `--color-muted-foreground` |
-| Right | `p` statement | `--hero-statement-size` | `Let's build something they'll remember`, the loudest line on the page |
+| Left | `h1` name | `--hero-identity-size` (2.75rem) | `Gilberto Garcia` — stays the document heading |
+| Left | `p` titles | `--hero-tagline-size` (1.5rem) | `Engineer \| Designer \| Photographer`, verbatim, on `--color-muted-foreground` |
+| Right | `p` statement | `--hero-statement-size` (clamp 2.5–4rem) | `Let's build something they'll remember`, the loudest line on the page |
+| Right | `figure.quote` | `--font-size-small` | The David Tian testimonial, under the statement |
+
+### Masked background image
+
+The hero has a photograph behind it, `docs/sample-img.jpg`, referenced once from `mockup.css`.
+
+```css
+.hero--brand::before { background-image: url('../../sample-img.jpg'); background-size: cover; }
+.hero--brand::after  { background: var(--hero-scrim); }        /* 95% of the hero surface */
+```
+
+- `--color-hero-scrim` is the hero surface at 95% alpha: `#EDF0F4F2` in light, `#252C36F2` in dark.
+  The image reads as a masked texture behind the hero; text still sits on effectively the hero
+  surface, so the measured contrast below holds.
+- `--color-surface-subtle` stays on the section as the tone to show while the photograph loads.
+- `check-contrast.mjs` composites the scrim over **pure black and pure white** — the extremes an
+  image can hold — and requires heading, body, muted and link text to clear AA against both. Worst
+  case today: 4.65:1 (dark theme, muted-foreground over a white image area).
+- **Production note for GC-17 / GC-22:** the committed sample is 3840x2560 and 2.8 MB. The live hero
+  needs a resized, compressed derivative (and a `--color-surface-subtle` fallback) rather than this
+  file as-is.
 
 - **No actions.** The hero carries no buttons: the statement is the whole message, and the first
   call to action on the page is the "More About Me" button in the Engineering section.
-- The profile photograph is **not** in the hero: it belongs to the About Me introduction card, where
-  it sits beside the text at `--profile-image-size` with `--profile-image-radius`.
+- The profile photograph is **not** the hero image: the About Me introduction card carries it beside
+  the text at `--profile-image-size` with `--profile-image-radius`.
 
 ## Spacing and layout
 

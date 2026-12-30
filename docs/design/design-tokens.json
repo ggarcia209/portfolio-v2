@@ -155,6 +155,16 @@
       "overlay-80": {
         "$value": "#0B0E13CC",
         "$type": "color"
+      },
+      "scrim": {
+        "light": {
+          "$value": "#EDF0F4F2",
+          "$type": "color"
+        },
+        "dark": {
+          "$value": "#252C36F2",
+          "$type": "color"
+        }
       }
     },
     "spacing": {
@@ -516,6 +526,10 @@
       },
       "overlay": {
         "$value": "{primitive.color.overlay-80}",
+        "$type": "color"
+      },
+      "hero-scrim": {
+        "$value": "{primitive.color.scrim.light}",
         "$type": "color"
       }
     },
@@ -1037,8 +1051,16 @@
         "$type": "number"
       },
       "identity-size": {
-        "$value": "{semantic.font-size.h2}",
+        "$value": "{semantic.font-size.h1}",
         "$type": "dimension"
+      },
+      "tagline-size": {
+        "$value": "{primitive.font-size.2xl}",
+        "$type": "dimension"
+      },
+      "scrim": {
+        "$value": "var(--color-hero-scrim)",
+        "$type": "color"
       }
     },
     "profile": {
@@ -1215,6 +1237,10 @@
         },
         "ring": {
           "$value": "{primitive.color.azure.400}",
+          "$type": "color"
+        },
+        "hero-scrim": {
+          "$value": "{primitive.color.scrim.dark}",
           "$type": "color"
         }
       }
