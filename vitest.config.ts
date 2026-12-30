@@ -17,6 +17,8 @@ export default getViteConfig({
         '**/*.d.ts',
         'src/test-utils/**',
         'src/**/*.{test,spec}.{ts,tsx}',
+        // Starwind UI components are vendored by its CLI, not written here.
+        'src/components/starwind/**',
       ],
       thresholds: {
         branches: 90,

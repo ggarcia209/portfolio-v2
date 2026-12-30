@@ -1,0 +1,30 @@
+---
+interface Props {
+  /** Document title. Rendered verbatim. */
+  title: string;
+  /** Meta description. Omitted when absent. */
+  description?: string;
+  /** Absolute canonical URL. */
+  canonical?: string;
+  /** Absolute social preview image URL. */
+  image?: string;
+  /** Ask crawlers not to index the page. */
+  noindex?: boolean;
+}
+
+const { title, description, canonical, image, noindex = false } = Astro.props;
+---
+
+<title>{title}</title>
+{description && <meta name="description" content={description} />}
+{canonical && <link rel="canonical" href={canonical} />}
+{noindex && <meta name="robots" content="noindex" />}
+{description && <meta property="og:description" content={description} />}
+<meta property="og:title" content={title} />
+{canonical && <meta property="og:url" content={canonical} />}
+{image && <meta property="og:image" content={image} />}
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={title} />
+{description && <meta name="twitter:description" content={description} />}
+{image && <meta name="twitter:image" content={image} />}

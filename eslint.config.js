@@ -8,6 +8,58 @@ import tseslint from 'typescript-eslint';
 // plain JS config files are not part of the TypeScript program.
 const typescriptFiles = ['**/*.{ts,tsx,mts,cts}'];
 
+// Raw HTML primitives belong to the core primitives: a page or a feature
+// component composes them instead of rendering the element itself.
+const htmlPrimitives = [
+  'a',
+  'article',
+  'aside',
+  'blockquote',
+  'button',
+  'code',
+  'details',
+  'div',
+  'em',
+  'figcaption',
+  'figure',
+  'footer',
+  'form',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hr',
+  'img',
+  'input',
+  'label',
+  'li',
+  'main',
+  'nav',
+  'ol',
+  'p',
+  'picture',
+  'pre',
+  'section',
+  'select',
+  'small',
+  'span',
+  'strong',
+  'summary',
+  'table',
+  'textarea',
+  'ul',
+];
+
+// The layout and the vendored Starwind components render elements directly.
+const primitiveOwners = [
+  'src/components/core/**',
+  'src/layouts/**',
+  'src/components/starwind/**',
+];
+
 export default tseslint.config(
   {
     name: 'portfolio-v2/ignores',
@@ -77,6 +129,20 @@ export default tseslint.config(
       'max-lines': [
         'error',
         { max: 500, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
+  {
+    name: 'portfolio-v2/core-primitives-only',
+    files: ['**/*.astro'],
+    ignores: primitiveOwners,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...htmlPrimitives.map((tag) => ({
+          selector: `JSXElement[openingElement.name.name="${tag}"]`,
+          message: `<${tag}> is a raw HTML primitive. Compose a component from src/components/core/ instead.`,
+        })),
       ],
     },
   },

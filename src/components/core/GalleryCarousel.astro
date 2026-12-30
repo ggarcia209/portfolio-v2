@@ -1,0 +1,41 @@
+---
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '../starwind/carousel';
+
+export interface GallerySlide {
+  src: string;
+  alt: string;
+}
+
+interface Props {
+  /** Slides, in display order. Every image carries alt text. */
+  slides: GallerySlide[];
+  /** Accessible name for the carousel region. */
+  label: string;
+}
+
+const { slides, label } = Astro.props;
+---
+
+<Carousel aria-label={label} class="w-full">
+  <CarouselContent>
+    {slides.map((slide) => (
+      <CarouselItem>
+        <img
+          src={slide.src}
+          alt={slide.alt}
+          loading="lazy"
+          decoding="async"
+          class="w-full rounded-image bg-[color:var(--gallery-tile-bg)] object-cover"
+        />
+      </CarouselItem>
+    ))}
+  </CarouselContent>
+  <CarouselPrevious aria-label="Previous photo" />
+  <CarouselNext aria-label="Next photo" />
+</Carousel>

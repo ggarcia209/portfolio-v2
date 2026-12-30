@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { Button } from '../starwind/button';
+
+interface Props extends HTMLAttributes<'a'> {
+  /** Destination. A link without one is never rendered. */
+  href: string;
+  /** Opens in a new tab and announces it. */
+  external?: boolean;
+  /** `inline` is body copy; `button` is the Starwind button as a link. */
+  variant?: 'inline' | 'button';
+}
+
+const {
+  href,
+  external = false,
+  variant = 'inline',
+  class: className,
+  ...rest
+} = Astro.props;
+
+if (!href || href === '#') {
+  throw new Error(
+    'Link requires a real href: an empty anchor is not a destination.',
+  );
+}
+
+const isButton = variant === 'button';
+const target = external ? '_blank' : undefined;
+const rel = external ? 'noopener noreferrer' : undefined;
+---
+
+{isButton ? (
+  <Button
+    as="a"
+    href={href}
+    target={target}
+    rel={rel}
+    class={className}
+    {...rest}
+  >
+    <slot />
+    {external && <span class="sr-only">(opens in a new tab)</span>}
+  </Button>
+) : (
+  <a
+    href={href}
+    target={target}
+    rel={rel}
+    class:list={[
+      'text-link underline underline-offset-2 transition-colors hover:text-link-hover',
+      className,
+    ]}
+    {...rest}
+  >
+    <slot />
+    {external && <span class="sr-only">(opens in a new tab)</span>}
+  </a>
+)}

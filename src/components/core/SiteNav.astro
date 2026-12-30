@@ -1,0 +1,51 @@
+---
+export interface NavItem {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  /** The primary routes, in order. GC-12 owns the list. */
+  items: NavItem[];
+  /** Path of the page being rendered. Marked with `aria-current="page"`. */
+  currentPath: string;
+  /** Brand text, linking home. */
+  brand?: string;
+}
+
+const { items, currentPath, brand = 'gcodes.io' } = Astro.props;
+
+const isCurrent = (item: NavItem): boolean =>
+  item.href === currentPath || `${item.href}/` === currentPath;
+---
+
+<header class="sticky top-0 z-40 border-b border-[color:var(--nav-border)] bg-[color:var(--nav-bg)] min-h-[length:var(--nav-height)]">
+  <div class="mx-auto flex w-full max-w-ultra items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)]">
+    <a
+      href="/"
+      class="flex min-h-[length:var(--nav-min-height)] items-center font-heading text-body-lg font-semibold text-[color:var(--nav-fg)] no-underline"
+    >
+      {brand}
+    </a>
+    <nav aria-label="Primary">
+      <ul class="flex list-none items-center gap-stack-sm m-0 p-0">
+        {items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item) ? 'page' : undefined}
+              class:list={[
+                'flex min-h-[length:var(--nav-min-height)] items-center px-[length:var(--nav-link-padding-x)] text-small no-underline transition-colors',
+                isCurrent(item)
+                  ? 'font-semibold text-[color:var(--nav-link-active)]'
+                  : 'text-[color:var(--nav-link)] hover:text-[color:var(--nav-link-hover)]',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

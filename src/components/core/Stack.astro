@@ -1,0 +1,57 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type StackElement = 'div' | 'ul' | 'section';
+
+interface Props extends HTMLAttributes<StackElement> {
+  /** Element rendered. Defaults to `div`. */
+  as?: StackElement;
+  /** Flow direction. Defaults to `column`. */
+  direction?: 'column' | 'row';
+  /** Space between children, from the stack spacing tokens. */
+  gap?: 'sm' | 'md' | 'lg';
+  /** Cross-axis alignment. */
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  /** Let children wrap. Applies to `row` only. */
+  wrap?: boolean;
+}
+
+const {
+  as: tag = 'div',
+  direction = 'column',
+  gap = 'md',
+  align = 'stretch',
+  wrap = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = tag;
+
+const gapClass = {
+  sm: 'gap-stack-sm',
+  md: 'gap-stack-md',
+  lg: 'gap-stack-lg',
+} as const;
+
+const alignClass = {
+  start: 'items-start',
+  center: 'items-center',
+  end: 'items-end',
+  stretch: 'items-stretch',
+} as const;
+---
+
+<Tag
+  class:list={[
+    'flex',
+    direction === 'row' ? 'flex-row' : 'flex-col',
+    gapClass[gap],
+    alignClass[align],
+    direction === 'row' && wrap ? 'flex-wrap' : null,
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

@@ -1,0 +1,57 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type TextElement = 'p' | 'span' | 'strong' | 'em' | 'small';
+export type TextSize = 'body-lg' | 'body' | 'small' | 'caption';
+export type TextTone =
+  'default' | 'subheader' | 'muted' | 'destructive' | 'success';
+
+interface Props extends HTMLAttributes<TextElement> {
+  /** Element rendered. Defaults to `p`. */
+  as?: TextElement;
+  /** Type scale step. Defaults to `body`. */
+  size?: TextSize;
+  /** Colour role. Defaults to `default`. */
+  tone?: TextTone;
+  /** Cap the measure at `--container-measure` for long prose. */
+  prose?: boolean;
+}
+
+const {
+  as: tag = 'p',
+  size = 'body',
+  tone = 'default',
+  prose = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = tag;
+
+const sizeClass: Record<TextSize, string> = {
+  'body-lg': 'text-body-lg leading-body',
+  body: 'text-body',
+  small: 'text-small leading-body',
+  caption: 'text-caption leading-body',
+};
+
+const toneClass: Record<TextTone, string> = {
+  default: 'text-foreground',
+  subheader: 'text-subheader-foreground',
+  muted: 'text-muted-foreground',
+  destructive: 'text-destructive',
+  success: 'text-success',
+};
+---
+
+<Tag
+  class:list={[
+    sizeClass[size],
+    toneClass[tone],
+    prose && 'max-w-measure',
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>
