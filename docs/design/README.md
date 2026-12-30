@@ -18,6 +18,7 @@ implementation tickets read these files, they do not re-decide them.
 | `mockups/resources.html`        | Resources page mockup                                                                                                                                 | GC-20                                                                    |
 | `mockups/contact.html`          | Contact page mockup                                                                                                                                   | GC-21                                                                    |
 | `mockups/services.html`         | Professional Services page mockup: numbered service rows, not cards, plus the inquiry form. Services sits third in the primary nav, after Photography | **no ticket yet** — this page is not in the Epic 2 plan, so it needs one |
+| `scripts/generate-tokens.mjs`   | Writes `design-tokens.css` and `tailwind-theme.css` from the token source; `--check` fails when either is stale                                       | GC-11                                                                    |
 | `scripts/check-contrast.mjs`    | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA                                                                      | GC-11                                                                    |
 | `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal, or if a hero-photograph token is used outside a `.hero--brand` rule                                      | GC-11, GC-13                                                             |
 | `scripts/check-hero-image.py`   | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports                                                         | GC-17, GC-50                                                             |
@@ -37,18 +38,28 @@ its shape when an image does not load.
 ## Regenerating the tokens
 
 ```bash
-node ../.dsh/skills/design-system/scripts/generate-tokens.cjs \
-  --config docs/design/design-tokens.json \
-  --output docs/design/design-tokens.css
+node docs/design/scripts/generate-tokens.mjs          # write both generated files
+node docs/design/scripts/generate-tokens.mjs --check   # fail if they are stale
 
 node docs/design/scripts/check-contrast.mjs
 node docs/design/scripts/check-token-usage.mjs
 python3 docs/design/scripts/check-hero-image.py
 ```
 
-`design-tokens.css` is a build artifact: change `design-tokens.json` and regenerate. GC-11 copies
-or regenerates it into `src/styles/tokens.css` and points Starwind's own variables at the semantic
-layer in `src/styles/starwind.css`, so no colour value is written twice.
+The generator lives in this repository, next to the token source, and writes two files from
+`design-tokens.json`:
+
+| Generated file       | Contents                                                                         |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `design-tokens.css`  | Every primitive, semantic and component token as a custom property, plus `.dark` |
+| `tailwind-theme.css` | The `@theme inline` block that exposes the semantic layer to Tailwind            |
+
+Both are build artifacts: change `design-tokens.json` and regenerate. `--check` regenerates in
+memory and compares against the committed files, so a hand-edited or stale artifact fails instead
+of shipping. `make design-check` runs the generator check plus the three checks above.
+
+GC-11 copies or regenerates the output into `src/styles/`, and points Starwind's own variables at
+the semantic layer, so no colour value is written twice.
 
 ## How the token layers fit together
 
