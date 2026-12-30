@@ -13,18 +13,23 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "astro": "7.5.3"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "globals": "17.15.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0"
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
   },
   "pnpm": {
     "overrides": {
