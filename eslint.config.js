@@ -3,6 +3,10 @@ import astro from 'eslint-plugin-astro';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// Type-aware rules run on TypeScript sources only: Astro components and the
+// plain JS config files are not part of the TypeScript program.
+const typescriptFiles = ['**/*.{ts,tsx,mts,cts}'];
+
 export default tseslint.config(
   {
     name: 'portfolio-v2/ignores',
@@ -16,6 +20,20 @@ export default tseslint.config(
     },
   },
   js.configs.recommended,
-  ...tseslint.configs.recommended,
+  ...tseslint.configs.strictTypeChecked.map((config) => ({
+    ...config,
+    files: typescriptFiles,
+  })),
+  {
+    name: 'portfolio-v2/type-aware-options',
+    files: typescriptFiles,
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
   ...astro.configs.recommended,
+  ...astro.configs['jsx-a11y-strict'],
 );
