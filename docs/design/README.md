@@ -1,0 +1,84 @@
+# Design system — gcodes.io v2
+
+Design foundation for the rest of Epic 1 and Epic 2 (GC-59). Everything here is a reference: the
+implementation tickets read these files, they do not re-decide them.
+
+## Contents
+
+| File | What it is | Consumed by |
+| --- | --- | --- |
+| `brand-guidelines.md` | Identity, voice, colour roles, typography, spacing, motion, theme, accessibility, measured contrast | GC-11, GC-12, GC-13, GC-17 to GC-21 |
+| `design-tokens.json` | The single token source: primitive, semantic, component and dark layers | GC-11 |
+| `design-tokens.css` | Generated from the JSON — do not edit by hand | GC-11, GC-9 |
+| `component-specs.md` | Typed props, variants, states, tokens, a11y notes and test expectations per component | GC-13, GC-12, GC-17 to GC-21 |
+| `mockups/index.html` | Specimen: every semantic colour in both themes, the type scale, spacing, core components | GC-11, GC-13 |
+| `mockups/home.html` | Home page mockup | GC-17 |
+| `mockups/photography.html` | Photography page mockup | GC-18, GC-22 |
+| `mockups/about.html` | About Me page mockup | GC-19 |
+| `mockups/resources.html` | Resources page mockup | GC-20 |
+| `mockups/contact.html` | Contact page mockup | GC-21 |
+| `scripts/check-contrast.mjs` | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA | GC-11 |
+| `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal | GC-11, GC-13 |
+
+## Viewing the mockups
+
+Open any file under `mockups/` in a browser. There is no build step and no server: the pages load
+`../design-tokens.css` and `mockup.css` directly.
+
+The theme follows the operating system setting, exactly as the product does. Flip the OS setting or
+use your browser's `prefers-color-scheme` emulation to see the other theme. `mockups/index.html`
+shows both themes side by side so the palette can be reviewed without changing a setting.
+
+The mockups load photographs from the same CloudFront origin the live site uses; a tile still holds
+its shape when an image does not load.
+
+## Regenerating the tokens
+
+```bash
+node ../.dsh/skills/design-system/scripts/generate-tokens.cjs \
+  --config docs/design/design-tokens.json \
+  --output docs/design/design-tokens.css
+
+node docs/design/scripts/check-contrast.mjs
+node docs/design/scripts/check-token-usage.mjs
+```
+
+`design-tokens.css` is a build artifact: change `design-tokens.json` and regenerate. GC-11 copies
+or regenerates it into `src/styles/tokens.css` and points Starwind's own variables at the semantic
+layer in `src/styles/starwind.css`, so no colour value is written twice.
+
+## How the token layers fit together
+
+```
+primitive  --primitive-color-azure-600: #1E5BCB      raw value, never used by a component
+semantic   --color-primary: #1E5BCB                  purpose; .dark re-points these
+component  --button-bg: var(--color-primary)         per-component; indirection keeps it themeable
+```
+
+The generator inlines primitive references, so component **colour** tokens are written as
+`var(--color-…)` rather than `{semantic…}`: that keeps a single `.dark` block able to re-theme
+every component. Component geometry (padding, radius, shadow, duration) pins to primitives
+directly, which is why those tokens carry no theme variants.
+
+## Ticket handoff
+
+- **GC-11** — move the token JSON and generated CSS into `src/styles/tokens.css`, map Starwind's
+  variables onto the semantic names, and keep the declared contrast repo-checked.
+- **GC-9** — the `.dark` block in `design-tokens.css` is the dark theme; `ThemeInitScript` supplies
+  the class.
+- **GC-12** — `SiteNav`, `SiteFooter`, `SEOHead` and the skip link per `component-specs.md`; the
+  shell uses `--container-default` / `--container-wide`.
+- **GC-13** — the core primitives and the Starwind wrappers, with the props and states below.
+- **GC-17 to GC-21** — each page's layout follows its mockup; copy comes from the v1 source.
+- **GC-24** — verify the 320px to 1920px range against the mockups' grid rules.
+
+## Notes carried over from v1
+
+- **Frozen copy:** the Home tagline `Engineer | Designer | Photographer` and the About Me quote
+  `"The future belongs to those who prepare for it today" - Malcom X` render verbatim.
+- **Copy fixes for GC-19:** v1 contains "inlcuding" and "Addtional".
+- **Link fixes for GC-20:** in v1 the "Think and Grow Rich" and "The Investment Answer" resource
+  cards both link to The Alchemist's Barnes & Noble page. The mockup carries the hrefs unchanged and
+  flags them.
+- **Accessibility upgrade:** v1 used `h5` elements as form labels; the mockup and spec require real
+  `<label for>`/`id` pairs.
