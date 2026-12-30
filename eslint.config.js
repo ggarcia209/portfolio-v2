@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
 import astro from 'eslint-plugin-astro';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -36,4 +37,6 @@ export default tseslint.config(
   },
   ...astro.configs.recommended,
   ...astro.configs['jsx-a11y-strict'],
+  // Prettier owns formatting; switch off the rules that would fight it.
+  prettier,
 );
