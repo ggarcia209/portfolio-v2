@@ -5,23 +5,23 @@ implementation tickets read these files, they do not re-decide them.
 
 ## Contents
 
-| File                            | What it is                                                                                                                                            | Consumed by                                                              |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `brand-guidelines.md`           | Identity, voice, colour roles, typography, spacing, motion, theme, accessibility, measured contrast                                                   | GC-11, GC-12, GC-13, GC-17 to GC-21                                      |
-| `design-tokens.json`            | The single token source: primitive, semantic, component and dark layers                                                                               | GC-11                                                                    |
-| `design-tokens.css`             | Generated from the JSON — do not edit by hand                                                                                                         | GC-11, GC-9                                                              |
-| `component-specs.md`            | Typed props, variants, states, tokens, a11y notes and test expectations per component, including `NavMenu` and `Quote`                                | GC-13, GC-12, GC-17 to GC-21                                             |
-| `mockups/index.html`            | Specimen: every semantic colour in both themes, the type scale, spacing, core components                                                              | GC-11, GC-13                                                             |
-| `mockups/home.html`             | Home page mockup                                                                                                                                      | GC-17                                                                    |
-| `mockups/photography.html`      | Photography page mockup                                                                                                                               | GC-18, GC-22                                                             |
-| `mockups/about.html`            | About Me page mockup                                                                                                                                  | GC-19                                                                    |
-| `mockups/resources.html`        | Resources page mockup                                                                                                                                 | GC-20                                                                    |
-| `mockups/contact.html`          | Contact page mockup                                                                                                                                   | GC-21                                                                    |
-| `mockups/services.html`         | Professional Services page mockup: numbered service rows, not cards, plus the inquiry form. Services sits third in the primary nav, after Photography | **no ticket yet** — this page is not in the Epic 2 plan, so it needs one |
-| `scripts/generate-tokens.mjs`   | Writes `design-tokens.css` and `tailwind-theme.css` from the token source; `--check` fails when either is stale                                       | GC-11                                                                    |
-| `scripts/check-contrast.mjs`    | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA                                                                      | GC-11                                                                    |
-| `scripts/check-token-usage.mjs` | Fails if any mockup file contains a colour literal, or if a hero-photograph token reaches a `.html` file or a rule outside `.hero--brand`             | GC-11, GC-13                                                             |
-| `scripts/check-hero-image.py`   | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports                                                         | GC-17, GC-50                                                             |
+| File                            | What it is                                                                                                                                            | Consumed by                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `brand-guidelines.md`           | Identity, voice, colour roles, typography, spacing, motion, theme, accessibility, measured contrast                                                   | GC-11, GC-12, GC-13, GC-17 to GC-21 |
+| `design-tokens.json`            | The single token source: primitive, semantic, component and dark layers                                                                               | GC-11                               |
+| `design-tokens.css`             | Generated from the JSON — do not edit by hand                                                                                                         | GC-11, GC-9                         |
+| `component-specs.md`            | Typed props, variants, states, tokens, a11y notes and test expectations per component, including `NavMenu` and `Quote`                                | GC-13, GC-12, GC-17 to GC-21        |
+| `mockups/index.html`            | Specimen: every semantic colour in both themes, the type scale, spacing, core components                                                              | GC-11, GC-13                        |
+| `mockups/home.html`             | Home page mockup                                                                                                                                      | GC-17                               |
+| `mockups/photography.html`      | Photography page mockup                                                                                                                               | GC-18, GC-22                        |
+| `mockups/about.html`            | About Me page mockup                                                                                                                                  | GC-19                               |
+| `mockups/resources.html`        | Resources page mockup                                                                                                                                 | GC-20                               |
+| `mockups/contact.html`          | Contact page mockup                                                                                                                                   | GC-21                               |
+| `mockups/services.html`         | Professional Services page mockup: numbered service rows, not cards, plus the inquiry form. Services sits third in the primary nav, after Photography | GC-64                               |
+| `scripts/generate-tokens.mjs`   | Writes `design-tokens.css` and `tailwind-theme.css` from the token source; `--check` fails when either is stale                                       | GC-11                               |
+| `scripts/check-contrast.mjs`    | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA                                                                      | GC-11                               |
+| `scripts/check-token-usage.mjs` | Fails if any mockup file contains a colour literal, or if a hero-photograph token reaches a `.html` file or a rule outside `.hero--brand`             | GC-11, GC-13                        |
+| `scripts/check-hero-image.py`   | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports                                                         | GC-17, GC-50                        |
 
 ## Viewing the mockups
 
@@ -112,14 +112,13 @@ directly, which is why those tokens carry no theme variants.
   `- Gilberto`, and the Home brand hero statement `Let's build something they'll remember` all render
   verbatim.
 - **The testimonial lives in the hero**, not in the Engineering section, and sits in the left column
-  under the name and titles. The Engineering section now opens with its own copy and the project
-  cards.
+  under the name and titles. The Engineering section opens with its own copy and the project cards.
 - **The live site is ahead of the local v1 checkout.** `../portfolio/web/html/index.html` has no
   testimonial, but https://gcodes.io does, and the live About page carries an intro paragraph and the
   `- Gilberto` sign-off that the local file lacks. The testimonial and those two About passages in
   the mockups come from the deployed pages, so GC-17, GC-19 and GC-23 should treat the live site as
   the parity source until the local checkout catches up.
-- **`services.html` is a new page beyond the five routes.** It carries the placeholder hero copy, the
+- **`services.html` is a new page beyond the five routes, owned by GC-64.** It carries the placeholder hero copy, the
   service rows (a vertical numbered list with `--service-rule` separators and border-separated wrapped
   deliverables, deliberately not the card grid), and an inquiry form that reuses the contact field
   components plus a native select. The Services link sits third in the primary nav on every page
@@ -138,15 +137,15 @@ directly, which is why those tokens carry no theme variants.
   page scale, hero text is light in both themes (`--color-hero-foreground`,
   `--color-hero-muted-foreground`), the quotation is flush with the attribution indented, and there
   are no buttons in the hero.
-- **The hero image is a mockup asset.** `docs/sample-img.jpg` is 3840x2560 and 2.8 MB; the live hero
-  needs a resized, compressed derivative (GC-22 owns photo assets), with `--color-surface-subtle`
-  behind it while it loads.
+- **The hero image is a mockup asset.** `docs/sample-img.jpg` is a 1920x1280, 0.6 MB derivative of
+  the 3840x2560 original. GC-22 owns the production derivatives (formats, `srcset`, the LCP budget);
+  `--color-surface-subtle` shows behind the photograph while it loads, and the hero contrast check
+  measures this file, so a replacement has to be re-measured.
 - **The About Me introduction is one card** (`card--intro`): the Malcom X quote on top, the profile
   photograph beside the "Thank you for visiting my website!" copy underneath, and the section menu
   below the card. The profile photograph is not in the Home hero.
-- **Quotes carry no border and no indent.** `--quote-border` and `--quote-border-width` were removed
-  with the left-rule motif; the quotation is flush (the `blockquote` margin is reset) and only the
-  attribution line is indented.
+- **Quotes carry no border and no indent.** There is no quote border token; the quotation is flush
+  (the `blockquote` margin is reset) and only the attribution line is indented.
 - **Copy fixes for GC-19:** v1 contains "inlcuding" and "Addtional".
 - **Link fixes for GC-20:** in v1 the "Think and Grow Rich" and "The Investment Answer" resource
   cards both link to The Alchemist's Barnes & Noble page. The mockup carries the hrefs unchanged and

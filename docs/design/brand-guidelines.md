@@ -237,8 +237,8 @@ System stacks only — no webfont request, which keeps the mobile Lighthouse bud
 - Measure is capped at `--container-measure` (68ch) for prose.
 - Tracking: `--tracking-display` (-0.02em) on display and headings, `--tracking-body` (0) elsewhere.
 - No uppercase labels above headings. A section starts with its heading, nothing sits on top of it:
-  no kicker, no eyebrow, no "Portfolio" / "Secondary" / "Topic" labels. `--tracking-eyebrow` was
-  removed with the motif.
+  no kicker, no eyebrow, no "Portfolio" / "Secondary" / "Topic" labels. There is no eyebrow tracking
+  token, because there is no eyebrow.
 
 ## Hero
 
