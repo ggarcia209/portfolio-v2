@@ -94,3 +94,18 @@ Notes:
 - Jobs run in both PRs and after merge to main branch.
 - Deployments will be done manually through CLI.
 
+## Planning
+
+Epic definitions live in `docs/planning/`. Each file defines one JIRA Epic for project `GC`.
+
+| Epic | File |
+| --- | --- |
+| 1. Astro and TypeScript project foundation with design system | `docs/planning/epic-01-project-foundation.md` |
+| 2. Content migration and page implementation | `docs/planning/epic-02-content-and-pages.md` |
+| 3. Go contact form email service | `docs/planning/epic-03-contact-email-service.md` |
+| 4. AWS infrastructure and server side rendering deployment | `docs/planning/epic-04-aws-infrastructure-ssr.md` |
+| 5. CI/CD pipeline with GitHub Actions | `docs/planning/epic-05-cicd-github-actions.md` |
+| 6. SEO, accessibility, and performance | `docs/planning/epic-06-seo-accessibility-performance.md` |
+
+See `docs/planning/README.md` for the index, priorities, and dependency graph.
+
