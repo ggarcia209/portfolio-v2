@@ -46,30 +46,51 @@
         </div>
       </section>
 
-      <div class="container container--wide">
+      <div class="container container--prose">
         <nav aria-label="Sections">
-          <ul class="menu">
-              <li><a class="menu__link" href="#elevator-pitch">Elevator Pitch</a></li>
-              <li><a class="menu__link" href="#background">Background</a></li>
-              <li><a class="menu__link" href="#modesto-junior-college">Modesto Junior College</a></li>
-              <li><a class="menu__link" href="#mobile-device-repair">Mobile Device Repair</a></li>
-              <li><a class="menu__link" href="#web-design">Web Design</a></li>
-              <li><a class="menu__link" href="#photography-and-filmmaking">Photography and Filmmaking</a></li>
-              <li><a class="menu__link" href="#uber-headquarters">Uber Headquarters</a></li>
-              <li><a class="menu__link" href="#just-learn-to-code">Just Learn to Code</a></li>
-              <li><a class="menu__link" href="#practical-application">Practical Application</a></li>
-              <li><a class="menu__link" href="#next-moves">Next Moves</a></li>
-          </ul>
+          <details class="menu-dropdown">
+            <summary class="menu-dropdown__trigger">
+              Jump to section
+              <svg class="menu-dropdown__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="menu-dropdown__content">
+              <li><a class="menu-dropdown__item" href="#elevator-pitch">Elevator Pitch</a></li>
+              <li><a class="menu-dropdown__item" href="#background">Background</a></li>
+              <li><a class="menu-dropdown__item" href="#modesto-junior-college">Modesto Junior College</a></li>
+              <li><a class="menu-dropdown__item" href="#mobile-device-repair">Mobile Device Repair</a></li>
+              <li><a class="menu-dropdown__item" href="#web-design">Web Design</a></li>
+              <li><a class="menu-dropdown__item" href="#photography-and-filmmaking">Photography and Filmmaking</a></li>
+              <li><a class="menu-dropdown__item" href="#uber-headquarters">Uber Headquarters</a></li>
+              <li><a class="menu-dropdown__item" href="#just-learn-to-code">Just Learn to Code</a></li>
+              <li><a class="menu-dropdown__item" href="#practical-application">Practical Application</a></li>
+              <li><a class="menu-dropdown__item" href="#next-moves">Next Moves</a></li>
+            </ul>
+          </details>
         </nav>
       </div>
 
 
-      <div class="container container--prose prose">
-        <p>
-          Thank you for visiting my website! This page is dedicated to more information about myself
-          and my background. Below is my elevator pitch (tl;dr version), followed by an in-depth
-          overview of my background.
-        </p>
+      <div class="section">
+        <div class="container container--prose">
+          <article class="card card--media">
+            <img
+              class="card__media"
+              src="https://d2bus5irtau496.cloudfront.net/web/img/index/me.jpeg"
+              width="160"
+              height="160"
+              alt="Gilberto Garcia"
+            />
+            <div class="card__body">
+              <p>
+                Thank you for visiting my website! This page is dedicated to more information about
+                myself and my background. Below is my elevator pitch (tl;dr version), followed by an
+                in-depth overview of my background.
+              </p>
+            </div>
+          </article>
+        </div>
       </div>
 
       <section class="section anchor-target" id="elevator-pitch">

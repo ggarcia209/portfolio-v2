@@ -38,18 +38,15 @@
 
     <main id="main">
       <!-- GC-17: hero, engineering first, photography preview last -->
-      <section class="hero">
+      <section class="hero hero--brand" aria-labelledby="hero-title">
         <div class="hero__inner">
-          <img
-            class="hero__avatar"
-            src="https://d2bus5irtau496.cloudfront.net/web/img/index/me.jpeg"
-            width="160"
-            height="160"
-            alt="Gilberto Garcia"
-          />
-          <h1 class="display">Gilberto Garcia</h1>
+          <p class="hero__statement">Let's build something they'll remember</p>
+          <h1 class="hero__identity" id="hero-title">Gilberto Garcia</h1>
           <p class="hero__tagline">Engineer | Designer | Photographer</p>
-          <hr class="hero__rule" />
+          <div class="hero__actions">
+            <a class="btn" href="#engineering">See the work</a>
+            <a class="btn btn--secondary" href="contact.html">Get in touch</a>
+          </div>
         </div>
       </section>
 
