@@ -46,6 +46,14 @@ node docs/design/scripts/check-token-usage.mjs
 python3 docs/design/scripts/check-hero-image.py
 ```
 
+`check-hero-image.py` needs Pillow, pinned in `docs/design/scripts/requirements.txt`:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r docs/design/scripts/requirements.txt
+.venv/bin/python docs/design/scripts/check-hero-image.py
+```
+
 The generator lives in this repository, next to the token source, and writes two files from
 `design-tokens.json`:
 
@@ -114,7 +122,7 @@ directly, which is why those tokens carry no theme variants.
   `<details>` disclosure so it opens without client JavaScript.
 - **The Home page opens with a full-screen brand hero**, filling the viewport below the sticky
   header (`--hero-full-height`), over a **masked background photograph** (`docs/sample-img.jpg`)
-  with a **black overlay at 50%** (`--color-hero-scrim`, one value at every width) in front of it. Two text
+  with a **black overlay at 62%** (`--color-hero-scrim`, one value at every width) in front of it. Two text
   columns: name, titles and the David Tian testimonial on the left, the statement
   `Let's build something they'll remember` on the right. Every hero text size runs larger than the
   page scale, hero text is light in both themes (`--color-hero-foreground`,

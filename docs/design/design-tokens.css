@@ -39,7 +39,7 @@
   --primitive-color-white: #FFFFFF;
   --primitive-color-black: #000000;
   --primitive-color-overlay-80: #0B0E13CC;
-  --primitive-color-black-50: #00000080;
+  --primitive-color-black-62: #0000009E;
   --primitive-color-dark-grey-50: #0B0E1380;
   --primitive-spacing-0: 0;
   --primitive-spacing-1: 0.25rem;
@@ -131,7 +131,7 @@
   --color-input: #6E7A8A;
   --color-ring: #006BBD;
   --color-overlay: #0B0E13CC;
-  --color-hero-scrim: #00000080;
+  --color-hero-scrim: #0000009E;
   --color-hero-foreground: #FFFFFF;
   --color-hero-muted-foreground: #DCE1E8;
   --color-hero-quote-bg: #0B0E1380;

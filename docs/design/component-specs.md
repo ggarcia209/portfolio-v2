@@ -321,7 +321,7 @@ There is **no action slot**: the hero carries no buttons.
 | Statement     | right  | `p`               | `--hero-statement-size` (clamp 3rem–4.75rem), `--hero-statement-line-height`, `--tracking-display`, `--color-hero-foreground`                                                                                                                                                                   |
 | Grid          | —      | `div`             | `repeat(2, minmax(0, 1fr))`, `--hero-column-gap` (5rem) gap, `--hero-max-width` (96rem), `--spacing-gutter` side padding; stacks below 768px at `--spacing-stack-lg`                                                                                                                            |
 | Backdrop      | —      | `::before`        | the hero photograph, `cover`, `center 70%`                                                                                                                                                                                                                                                      |
-| Scrim         | —      | `::after`         | `--hero-scrim` — black at 50%, one value at every width                                                                                                                                                                                                                                         |
+| Scrim         | —      | `::after`         | `--hero-scrim` — black at 62%, one value at every width                                                                                                                                                                                                                                         |
 | Band          | —      | `section`         | `min-height: --hero-full-height`, `--color-surface-subtle` fallback while loading, `--hero-padding-y`, bottom rule                                                                                                                                                                              |
 
 - The band fills the viewport below the sticky header: `--hero-full-height` is
@@ -333,7 +333,7 @@ There is **no action slot**: the hero carries no buttons.
   breakpoint — statement, then name, titles and the quote. Desktop placement stays plain
   auto-placement: intro first in the DOM takes the left column, statement second takes the right.
   Never place them with explicit `grid-column` values; that pushes the second DOM item to a new row.
-- The hero is a **dark band in both themes**: `--color-hero-scrim` is the same 50% black in light and
+- The hero is a **dark band in both themes**: `--color-hero-scrim` is the same 62% black in light and
   dark, and the hero text tokens (`--color-hero-foreground`, `--color-hero-muted-foreground`) are
   light regardless of theme. Do not use the surface text tokens inside the hero, and do not use the
   hero text tokens anywhere else — they are unreadable on a page surface. Rules using them are scoped

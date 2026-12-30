@@ -150,11 +150,12 @@ The Home page opens with a **full-screen** brand hero that sits at the top of `<
   testimonial panel sits `--hero-quote-gap` (2rem) under the titles. The quote is capped at
   `--container-measure` so the lines stay readable in the wider capsule.
 - **The testimonial has its own panel**: `--hero-quote-bg` is **dark grey at 50%** (`#0B0E1380`,
-  `primitive.color.dark-grey-50` — `neutral.950` at half opacity) over the 50% black hero scrim, with
+  `primitive.color.dark-grey-50` — `neutral.950` at half opacity) over the 62% black hero scrim, with
   `--hero-quote-panel-padding` (1.25rem) and `--hero-quote-panel-radius` (0.5rem). It separates the
-  quotation from the photograph instead of floating on it, and lifts its measured contrast from
-  6.95:1 to 12.15:1 at the 99th percentile (desktop, muted token; 10.99:1 at the brightest pixel). No
-  border — the panel is a surface, not an outline.
+  quotation from the photograph instead of floating on it. Measured by `check-hero-image.py`, the
+  muted token inside the panel clears AA against the brightest composited pixel of the band in every
+  viewport (9.06:1 to 9.08:1; see the table below). No border — the panel is a surface, not an
+  outline.
 
 | Column | Element        | Size                                         | Note                                                                                                               |
 | ------ | -------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -165,9 +166,9 @@ The Home page opens with a **full-screen** brand hero that sits at the top of `<
 
 ### Masked background image
 
-The hero has a photograph behind it, `docs/sample-img.jpg`, referenced once from `mockup.css`, with
-a **black overlay at 50%** (`#00000080`) in front of it. The image stays visible; the text sits on
-top in light type.
+The hero has a photograph behind it, `docs/sample-img.jpg` (1920x1280), referenced once from
+`mockup.css`, with a **black overlay at 62%** (`#0000009E`) in front of it. The image stays visible;
+the text sits on top in light type.
 
 ```css
 .hero--brand::before {
@@ -177,12 +178,14 @@ top in light type.
 }
 .hero--brand::after {
   background: var(--hero-scrim);
-} /* black, 50% */
+} /* black, 62% */
 ```
 
 - **One overlay, both themes, every width.** The hero is a dark band over a photograph, so
-  `--color-hero-scrim` is `#00000080` in light and dark alike — no theme variant and no responsive
-  variant.
+  `--color-hero-scrim` is `#0000009E` in light and dark alike — no theme variant and no responsive
+  variant. The 62% value is the opacity at which both hero tokens clear AA against the brightest
+  pixel of the text band at every viewport; `check-hero-image.py` fails if a change to the
+  photograph, the crop or the token drops it below that.
 - **Light hero text, scoped to the brand hero.** The text tokens are hero-specific because the
   backdrop is a photograph, not a surface: `--color-hero-foreground` (`#FFFFFF`) for the name and the
   statement, `--color-hero-muted-foreground` (`#DCE1E8`, a shade darker so the titles do not glare
@@ -191,9 +194,9 @@ top in light type.
 - **Page hero subtitles are not hero text.** The Photography, Resources and specimen pages have a
   plain `.hero` on the page surface, and their subtitle (`Welcome to my photography page!`,
   `There's always more to learn!`) uses `--color-subheader-foreground` — dark grey, 9.13:1 in light
-  and 11.45:1 in dark — at `--font-size-body-lg`. Sharing one `.hero__tagline` rule across both
-  heroes once put the near-white photograph token on the light page; the guard above exists for
-  exactly that.
+  and 11.45:1 in dark — at `--font-size-body-lg`. One `.hero__tagline` rule shared across both
+  heroes puts the near-white photograph token on the light page, which is what the guard above
+  rejects.
 - **Crop starts low.** `background-position: center 70%` keeps the photograph's bright sky strip out
   of the text band on wide viewports.
 - **The header shares the hero capsule.** `.site-header__inner` uses `--container-ultra` (96rem) with
@@ -201,26 +204,31 @@ top in light type.
   `--spacing-gutter`, so `gcodes.io` sits exactly on the hero's left text edge at every viewport
   width.
 - `--color-surface-subtle` stays on the section as the tone shown while the photograph loads.
-- **Production note for GC-17 / GC-22:** the committed sample is 3840x2560 and 2.8 MB. The live hero
-  needs a resized, compressed derivative rather than this file as-is.
+- **Production note for GC-17 / GC-22:** the committed sample is a 1920x1280, 0.6 MB derivative of
+  the 3840x2560 original, sized so the mockup stays self-contained without carrying a multi-megabyte
+  blob. GC-22 owns the production derivatives (formats, `srcset`, LCP budget); the hero contrast
+  check measures this file, so a replacement has to be re-measured.
 
 #### Measured contrast over the photograph
 
 `python3 docs/design/scripts/check-hero-image.py` crops the real image the way the CSS does, applies
-the scrim, and reads the text-band contrast. It requires **AA at the 99th percentile**; the absolute
-brightest pixel is shown for context. At 50% the overlay now clears AA even at the brightest single
-pixel in every viewport.
+the scrim, and reads the text-band contrast at the image's own resolution. Every column is gated on
+its **tightest measured pair**: the muted token against the brightest pixel of the band, with the
+99th percentile and the panel composite reported alongside. All three hero text surfaces — muted
+text on the photograph, foreground text on the photograph, and muted text inside the quote panel —
+clear AA (4.5:1) in both columns at every viewport.
 
-| Viewport         | Scrim     | Column | p50     | p90    | p99    | max    | Result |
-| ---------------- | --------- | ------ | ------- | ------ | ------ | ------ | ------ |
-| desktop 1440x820 | 50% black | left   | 10.98:1 | 7.74:1 | 5.84:1 | 5.36:1 | pass   |
-| desktop 1440x820 | 50% black | right  | 9.89:1  | 7.19:1 | 5.71:1 | 4.74:1 | pass   |
-| tablet 820x600   | 50% black | left   | 10.85:1 | 7.64:1 | 5.85:1 | 5.36:1 | pass   |
-| tablet 820x600   | 50% black | right  | 9.91:1  | 7.09:1 | 5.70:1 | 4.74:1 | pass   |
-| mobile 390x780   | 50% black | left   | 10.01:1 | 6.55:1 | 4.97:1 | 5.22:1 | pass   |
-| mobile 390x780   | 50% black | right  | 9.98:1  | 6.65:1 | 5.60:1 | 5.32:1 | pass   |
+| Viewport         | Scrim     | Column | muted p50 | muted p99 | muted max | fg max | panel  | Result |
+| ---------------- | --------- | ------ | --------- | --------- | --------- | ------ | ------ | ------ |
+| desktop 1440x820 | 62% black | left   | 12.48:1   | 6.98:1    | 4.76:1    | 6.26:1 | 9.08:1 | pass   |
+| desktop 1440x820 | 62% black | right  | 11.68:1   | 6.83:1    | 4.75:1    | 6.24:1 | 9.06:1 | pass   |
+| tablet 820x600   | 62% black | left   | 12.35:1   | 7.00:1    | 4.75:1    | 6.24:1 | 9.06:1 | pass   |
+| tablet 820x600   | 62% black | right  | 11.68:1   | 6.78:1    | 4.75:1    | 6.24:1 | 9.07:1 | pass   |
+| mobile 390x780   | 62% black | left   | 11.76:1   | 6.33:1    | 4.76:1    | 6.26:1 | 9.08:1 | pass   |
+| mobile 390x780   | 62% black | right  | 11.89:1   | 6.43:1    | 4.75:1    | 6.24:1 | 9.07:1 | pass   |
 
-The muted text token is measured because it is the lighter of the two and therefore the tightest.
+The muted token is the tighter of the two: `#DCE1E8` is darker than `--color-hero-foreground`
+(`#FFFFFF`), so it is the pair that decides each row.
 
 - **No actions.** The hero carries no buttons: the statement is the whole message, and the first
   call to action on the page is the "More About Me" button in the Engineering section.

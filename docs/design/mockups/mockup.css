@@ -367,7 +367,7 @@ h4 {
 }
 
 /* Masked background photograph: the image is the hero backdrop with a black
-   overlay at 50% in front of it. The crop starts low in the frame so the
+   overlay at 62% in front of it. The crop starts low in the frame so the
    bright sky strip of the photograph stays out of the text band. */
 
 .hero--brand::before {
