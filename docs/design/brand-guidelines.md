@@ -70,11 +70,17 @@ component tokens and the dark overrides; `docs/design/design-tokens.css` is gene
 2. Component colour tokens are declared as `var(--color-…)`, never as a resolved value, so a single
    `.dark` block re-themes everything. Component geometry (padding, radius, shadow) is fine to pin
    to a primitive.
-3. Every semantic colour token has a dark value. The generator inlines primitive references, so
+3. Every semantic colour token that paints a page surface or text on one has a dark value. Five
+   tokens are theme-invariant by design — `overlay`, `hero-scrim`, `hero-foreground`,
+   `hero-muted-foreground` and `hero-quote-bg` — because the hero is a dark band over a photograph
+   in both themes and its text is light in both. The generator inlines primitive references, so
    `dark.semantic.color` in the JSON is the one place a dark value is written.
+   `check-contrast.mjs` fails if the set of tokens without a dark value stops being exactly those
+   five, so a new token cannot quietly join the exemption list.
 4. The semantic names match the Starwind UI / shadcn convention (`background`, `foreground`, `card`,
    `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`) so
-   GC-11 can point Starwind's own variables at them without duplicating a single colour value.
+   GC-11 can point Starwind's own variables at them without duplicating a single colour value. The
+   full mapping is in "Tailwind and Starwind mapping" below.
 
 **Palette roles**
 
@@ -274,12 +280,20 @@ The muted text token is measured because it is the lighter of the two and theref
   override** (GC-9, Epic 1 acceptance criterion).
 - Mechanism: `.dark` on the root element, matching Starwind UI's dark mode. `design-tokens.css`
   carries the `.dark` block; GC-9's `ThemeInitScript` sets the class before first paint.
-- Every semantic colour token has a dark value, so `.dark` alone re-themes the page.
+- Every semantic colour token that paints a page surface or text on one has a dark value, so `.dark`
+  alone re-themes the page. The five theme-invariant hero and overlay tokens (rule 3) are the
+  exception: the hero is a dark band over a photograph in both themes.
 
 ## Accessibility
 
 - WCAG AA is the floor: 4.5:1 for text, 3:1 for UI boundaries. Every pair is measured below by
-  `node docs/design/scripts/check-contrast.mjs`, which exits non-zero on a regression.
+  `node docs/design/scripts/check-contrast.mjs`, which exits non-zero on a regression. The same run
+  also refuses to measure a translucent token, checks the dark-value coverage from rule 3, and
+  rejects this document's numbers when they disagree with the measurement
+  (`--write-docs` refreshes them).
+- The WCAG maths lives once, in `docs/design/scripts/color.mjs`: the JS checks import it and
+  `check-hero-image.py` reads the same constants through `color.mjs --wcag-constants`, so the two
+  languages cannot drift apart on a typo.
 - Focus is always visible: `--focus-width` (2px) `--focus-ring` with `--focus-offset`, on a
   `:focus-visible` selector.
 - Interactive targets meet `--primitive-touch-target` (2.75rem) minimum height.
