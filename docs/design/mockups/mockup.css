@@ -365,7 +365,7 @@ h4 {
 }
 
 /* Masked background photograph: the image is the hero backdrop with a black
-   overlay at 33% in front of it. The crop starts low in the frame so the
+   overlay at 50% in front of it. The crop starts low in the frame so the
    bright sky strip of the photograph stays out of the text band. */
 
 .hero--brand::before {
@@ -435,11 +435,12 @@ h4 {
 .hero--brand .quote {
   max-width: none;
   color: var(--color-hero-foreground);
-  font-size: var(--font-size-small);
+  font-size: var(--hero-quote-size);
 }
 
 .hero--brand .quote__attribution {
   color: var(--color-hero-muted-foreground);
+  font-size: var(--hero-quote-size);
 }
 
 .hero--brand .quote a {
@@ -628,6 +629,11 @@ h4 {
   line-height: var(--line-height-body);
 }
 
+/* The quotation itself is flush; only the attribution is indented. */
+.quote blockquote {
+  margin: 0;
+}
+
 .quote p {
   margin: 0 0 var(--spacing-stack-md);
 }
@@ -644,6 +650,7 @@ h4 {
 .quote__attribution {
   display: block;
   margin-top: var(--spacing-stack-sm);
+  padding-left: var(--spacing-stack-md);
   color: var(--quote-attribution);
   font-size: var(--font-size-small);
   font-style: normal;
@@ -786,12 +793,6 @@ h4 {
   .hero--brand .hero__inner {
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
-  }
-
-  /* Text fills more of a narrow frame, so the overlay steps up from 33% to
-     42% to keep the measured contrast over the photograph. */
-  .hero--brand::after {
-    background: var(--hero-scrim-compact);
   }
 }
 

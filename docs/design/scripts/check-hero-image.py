@@ -30,10 +30,10 @@ BACKGROUND_POSITION_Y = 0.70
 TEXT_BAND = (0.30, 0.80)          # vertical slice of the hero the copy occupies
 COLUMNS = [("left", 0.00, 0.46), ("right", 0.54, 1.00)]
 VIEWPORTS = [
-    # name, width, height, scrim token used at that width
+    # name, width, height, scrim token (one overlay at every width)
     ("desktop 1440x820", 1440, 820, "hero-scrim"),
     ("tablet 820x600", 820, 600, "hero-scrim"),
-    ("mobile 390x780", 390, 780, "hero-scrim-compact"),
+    ("mobile 390x780", 390, 780, "hero-scrim"),
 ]
 AA_TEXT = 4.5
 

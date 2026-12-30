@@ -226,12 +226,14 @@ interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
 | Property | Value | Token |
 | --- | --- | --- |
 | Text | body, larger than prose | `--quote-fg`, `--quote-font-size` |
-| Attribution | small, muted, under the quote | `--quote-attribution`, `--font-size-small` |
+| Attribution | small, muted, under the quote, indented by `--spacing-stack-md` | `--quote-attribution`, `--font-size-small` |
 | Border / outline | **none** | — |
 | Max width | prose measure | `--container-measure` |
 
 - No left rule, no border, no box and no quote-mark decoration. The quote is set in larger type with
   the attribution underneath.
+- The quotation is **flush left**: the browser's default `blockquote` margin is reset. The
+  **attribution** carries the indent, `padding-left: --spacing-stack-md`.
 - Renders `<figure>` + `<blockquote>` + `<figcaption>`, so the attribution is part of the quotation
   for assistive technology.
 - Used by: the Home hero testimonial (three paragraphs, David Tian, in the hero's left column under
@@ -258,13 +260,13 @@ There is **no action slot**: the hero carries no buttons.
 
 | Part | Column | Element | Tokens |
 | --- | --- | --- | --- |
-| Identity | left | `h1` | `--hero-identity-size` (2.75rem), `--line-height-heading`, `--color-hero-foreground` |
-| Tagline | left | `p` | `--hero-tagline-size` (1.5rem), `--color-hero-muted-foreground` |
-| Quote | left | `figure.quote` | `--font-size-small`, `--color-hero-foreground`, attribution `--color-hero-muted-foreground` |
-| Statement | right | `p` | `--hero-statement-size`, `--hero-statement-line-height`, `--tracking-display`, `--color-hero-foreground` |
+| Identity | left | `h1` | `--hero-identity-size` (3.25rem), `--line-height-heading`, `--color-hero-foreground` |
+| Tagline | left | `p` | `--hero-tagline-size` (1.75rem), `--color-hero-muted-foreground` |
+| Quote | left | `figure.quote` | `--hero-quote-size` (1rem), `--color-hero-foreground`, attribution `--color-hero-muted-foreground` |
+| Statement | right | `p` | `--hero-statement-size` (clamp 3rem–4.75rem), `--hero-statement-line-height`, `--tracking-display`, `--color-hero-foreground` |
 | Grid | — | `div` | `repeat(2, minmax(0, 1fr))`, `--spacing-gutter-lg` gap, `--container-wide` |
 | Backdrop | — | `::before` | the hero photograph, `cover`, `center 70%` |
-| Scrim | — | `::after` | `--hero-scrim` — black at 33%; `--hero-scrim-compact` (42%) below 768px |
+| Scrim | — | `::after` | `--hero-scrim` — black at 50%, one value at every width |
 | Band | — | `section` | `min-height: --hero-full-height`, `--color-surface-subtle` fallback while loading, `--hero-padding-y`, bottom rule |
 
 - The band fills the viewport below the sticky header: `--hero-full-height` is
@@ -277,8 +279,11 @@ There is **no action slot**: the hero carries no buttons.
   dark, and the hero text tokens (`--color-hero-foreground`, `--color-hero-muted-foreground`) are
   light regardless of theme. Do not use the surface text tokens inside the hero.
 - Contrast over the photograph is measured, not assumed: `check-hero-image.py` crops the real image
-  the way the CSS does, applies the scrim, and requires AA at the 99th percentile in both columns.
-  Below 768px the scrim steps to 42% (`--hero-scrim-compact`) to hold that line.
+  the way the CSS does, applies the scrim, and requires AA at the 99th percentile in both columns —
+  at 50% the text clears AA even at the brightest single pixel.
+- Every hero text size steps up together from the page scale (`--hero-statement-size`,
+  `--hero-identity-size`, `--hero-tagline-size`, `--hero-quote-size`), so the hero keeps its own
+  ratio rather than borrowing body tokens.
 - Test: renders the `h1` identity, the tagline when given, the statement, and the quote when given;
   renders no button.
 

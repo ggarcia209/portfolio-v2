@@ -95,17 +95,20 @@ directly, which is why those tokens carry no theme variants.
   `<details>` disclosure so it opens without client JavaScript.
 - **The Home page opens with a full-screen brand hero**, filling the viewport below the sticky
   header (`--hero-full-height`), over a **masked background photograph** (`docs/sample-img.jpg`)
-  with a **black overlay at 33%** (`--color-hero-scrim`; 42% below 768px) in front of it. Two text
+  with a **black overlay at 50%** (`--color-hero-scrim`, one value at every width) in front of it. Two text
   columns: name, titles and the David Tian testimonial on the left, the statement
-  `Let's build something they'll remember` on the right. Hero text is light in both themes
-  (`--color-hero-foreground`, `--color-hero-muted-foreground`). No buttons in the hero.
+  `Let's build something they'll remember` on the right. Every hero text size runs larger than the
+  page scale, hero text is light in both themes (`--color-hero-foreground`,
+  `--color-hero-muted-foreground`), the quotation is flush with the attribution indented, and there
+  are no buttons in the hero.
 - **The hero image is a mockup asset.** `docs/sample-img.jpg` is 3840x2560 and 2.8 MB; the live hero
   needs a resized, compressed derivative (GC-22 owns photo assets), with `--color-surface-subtle`
   behind it while it loads.
 - **The profile photograph lives in the About Me introduction card**, beside the "Thank you for
   visiting my website!" text (`card--media`), not in the Home hero.
-- **Quotes carry no border.** `--quote-border` and `--quote-border-width` were removed with the
-  left-rule motif; a quote is set larger with its attribution underneath.
+- **Quotes carry no border and no indent.** `--quote-border` and `--quote-border-width` were removed
+  with the left-rule motif; the quotation is flush (the `blockquote` margin is reset) and only the
+  attribution line is indented.
 - **Copy fixes for GC-19:** v1 contains "inlcuding" and "Addtional".
 - **Link fixes for GC-20:** in v1 the "Think and Grow Rich" and "The Investment Answer" resource
   cards both link to The Alchemist's Barnes & Noble page. The mockup carries the hrefs unchanged and

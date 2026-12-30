@@ -127,34 +127,35 @@ The Home page opens with a **full-screen** brand hero that sits at the top of `<
   vertically centred, and the hero grows past one screen rather than clipping if the columns need it.
 - **Layout:** two equal text columns, `repeat(2, minmax(0, 1fr))` at `--spacing-gutter-lg` gap,
   inside `--container-wide`. Below 768px they stack into one column.
+- **Type:** the hero runs larger than the page scale, every element stepped up together — statement
+  `clamp(3rem, 7.2vw, 4.75rem)`, name 3.25rem, titles 1.75rem, testimonial 1rem.
 
 | Column | Element | Size | Note |
 | --- | --- | --- | --- |
-| Left | `h1` name | `--hero-identity-size` (2.75rem) | `Gilberto Garcia` — stays the document heading, on `--color-hero-foreground` |
-| Left | `p` titles | `--hero-tagline-size` (1.5rem) | `Engineer \| Designer \| Photographer`, verbatim, on `--color-hero-muted-foreground` |
-| Left | `figure.quote` | `--font-size-small` | The David Tian testimonial, under the name and titles |
-| Right | `p` statement | `--hero-statement-size` (clamp 2.5–4rem) | `Let's build something they'll remember`, the loudest line on the page |
+| Left | `h1` name | `--hero-identity-size` (3.25rem) | `Gilberto Garcia` — stays the document heading, on `--color-hero-foreground` |
+| Left | `p` titles | `--hero-tagline-size` (1.75rem) | `Engineer \| Designer \| Photographer`, verbatim, on `--color-hero-muted-foreground` |
+| Left | `figure.quote` | `--hero-quote-size` (1rem) | The David Tian testimonial, under the name and titles; quotation flush, attribution indented |
+| Right | `p` statement | `--hero-statement-size` (clamp 3rem–4.75rem) | `Let's build something they'll remember`, the loudest line on the page |
 
 ### Masked background image
 
 The hero has a photograph behind it, `docs/sample-img.jpg`, referenced once from `mockup.css`, with
-a **black overlay at 33%** (`#00000054`) in front of it. The image stays clearly visible; the text
-sits on top in light type.
+a **black overlay at 50%** (`#00000080`) in front of it. The image stays visible; the text sits on
+top in light type.
 
 ```css
 .hero--brand::before { background-image: url('../../sample-img.jpg'); background-position: center 70%; background-size: cover; }
-.hero--brand::after  { background: var(--hero-scrim); }          /* black, 33% */
+.hero--brand::after  { background: var(--hero-scrim); }          /* black, 50% */
 ```
 
-- **One overlay, both themes.** The hero is a dark band over a photograph, so `--color-hero-scrim`
-  is `#00000054` in light and dark alike — no theme variant.
+- **One overlay, both themes, every width.** The hero is a dark band over a photograph, so
+  `--color-hero-scrim` is `#00000080` in light and dark alike — no theme variant and no responsive
+  variant.
 - **Light hero text.** The text tokens are hero-specific because the backdrop is a photograph, not a
   surface: `--color-hero-foreground` (`#FFFFFF`) for the name and the statement,
   `--color-hero-muted-foreground` (`#F7F8FA`) for the titles and the testimonial attribution.
 - **Crop starts low.** `background-position: center 70%` keeps the photograph's bright sky strip out
   of the text band on wide viewports.
-- **Below 768px the overlay steps up to 42%** (`--hero-scrim-compact`, `#0000006B`): text fills more
-  of a narrow frame, which is where 33% stopped clearing AA over the brightest parts of the image.
 - `--color-surface-subtle` stays on the section as the tone shown while the photograph loads.
 - **Production note for GC-17 / GC-22:** the committed sample is 3840x2560 and 2.8 MB. The live hero
   needs a resized, compressed derivative rather than this file as-is.
@@ -163,16 +164,17 @@ sits on top in light type.
 
 `python3 docs/design/scripts/check-hero-image.py` crops the real image the way the CSS does, applies
 the scrim, and reads the text-band contrast. It requires **AA at the 99th percentile**; the absolute
-brightest pixel is shown for context.
+brightest pixel is shown for context. At 50% the overlay now clears AA even at the brightest single
+pixel in every viewport.
 
 | Viewport | Scrim | Column | p50 | p90 | p99 | max | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| desktop 1440x820 | 33% black | left | 11.03:1 | 6.71:1 | 4.66:1 | 3.21:1 | pass |
-| desktop 1440x820 | 33% black | right | 9.44:1 | 6.09:1 | 4.53:1 | 2.78:1 | pass |
-| tablet 820x600 | 33% black | left | 10.84:1 | 6.60:1 | 4.67:1 | 3.21:1 | pass |
-| tablet 820x600 | 33% black | right | 9.47:1 | 5.98:1 | 4.53:1 | 2.78:1 | pass |
-| mobile 390x780 | 42% black | left | 11.00:1 | 6.66:1 | 4.87:1 | 4.04:1 | pass |
-| mobile 390x780 | 42% black | right | 10.96:1 | 6.77:1 | 5.56:1 | 4.12:1 | pass |
+| desktop 1440x820 | 50% black | left | 13.58:1 | 9.57:1 | 7.22:1 | 5.36:1 | pass |
+| desktop 1440x820 | 50% black | right | 12.23:1 | 8.90:1 | 7.06:1 | 4.74:1 | pass |
+| tablet 820x600 | 50% black | left | 13.42:1 | 9.45:1 | 7.23:1 | 5.36:1 | pass |
+| tablet 820x600 | 50% black | right | 12.25:1 | 8.77:1 | 7.05:1 | 4.74:1 | pass |
+| mobile 390x780 | 50% black | left | 12.38:1 | 8.11:1 | 6.14:1 | 5.22:1 | pass |
+| mobile 390x780 | 50% black | right | 12.34:1 | 8.23:1 | 6.92:1 | 5.32:1 | pass |
 
 The muted text token is measured because it is the lighter of the two and therefore the tightest.
 
@@ -200,6 +202,8 @@ The muted text token is measured because it is the lighter of the two and theref
 - Quotes carry **no border and no outline motif** — no left rule, no quote-mark decoration, no box.
   The quote is simply set larger than body copy with its attribution underneath in
   `--quote-attribution`.
+- The quotation is flush left — the browser's default `blockquote` indent is reset — and only the
+  attribution line is indented, by `--spacing-stack-md`.
 - The attribution is a real `<figcaption>` inside a `<figure>`, so the name and credit sit with the
   quotation in the accessibility tree.
 - Callout notes (`.note`) use the same rule: `--color-surface-subtle` panel with `--radius-control`

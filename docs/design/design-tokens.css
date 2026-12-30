@@ -39,8 +39,7 @@
   --primitive-color-white: #FFFFFF;
   --primitive-color-black: #000000;
   --primitive-color-overlay-80: #0B0E13CC;
-  --primitive-color-black-33: #00000054;
-  --primitive-color-black-42: #0000006B;
+  --primitive-color-black-50: #00000080;
   --primitive-spacing-0: 0;
   --primitive-spacing-1: 0.25rem;
   --primitive-spacing-2: 0.5rem;
@@ -129,10 +128,9 @@
   --color-input: #6E7A8A;
   --color-ring: #1E5BCB;
   --color-overlay: #0B0E13CC;
-  --color-hero-scrim: #00000054;
+  --color-hero-scrim: #00000080;
   --color-hero-foreground: #FFFFFF;
   --color-hero-muted-foreground: #F7F8FA;
-  --color-hero-scrim-compact: #0000006B;
   --spacing-section-y: 4rem;
   --spacing-section-y-sm: 2.5rem;
   --spacing-stack-sm: 0.5rem;
@@ -253,12 +251,12 @@
   --focus-offset: 2px;
   --hero-full-height: calc(100svh - var(--nav-height));
   --hero-padding-y: 4rem;
-  --hero-statement-size: clamp(2.5rem, 6vw, 4rem);
+  --hero-statement-size: clamp(3rem, 7.2vw, 4.75rem);
   --hero-statement-line-height: 1.1;
-  --hero-identity-size: 2.75rem;
-  --hero-tagline-size: 1.5rem;
+  --hero-identity-size: 3.25rem;
+  --hero-tagline-size: 1.75rem;
+  --hero-quote-size: 1rem;
   --hero-scrim: var(--color-hero-scrim);
-  --hero-scrim-compact: var(--color-hero-scrim-compact);
   --profile-image-size: 8rem;
   --profile-image-radius: 9999px;
   --menu-bg: var(--color-popover);
