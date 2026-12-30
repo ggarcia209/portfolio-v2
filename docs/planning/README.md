@@ -62,6 +62,13 @@ Implementation Plan pages for these Epics are deferred. The Atlassian connector 
 These apply across all Epics.
 
 - **Preserved quotes:** the About Me quote "The future belongs to those who prepare for it today" - Malcom X and the Home tagline "Engineer | Designer | Photographer" must appear in v2.
+- **Primitive containment:** HTML primitives such as `<p>`, `<div>`, and `<a>` belong only in `src/components/core/`. Page and feature components compose core components.
+- **Component library:** styled components come from Starwind UI. Handrolled layout and typography primitives live in `src/components/core/`.
+- **Theme source:** the theme follows the user operating system setting only. No theme toggle and no stored preference.
 - **Deployment model:** deployments run manually through the AWS CLI. GitHub Actions does not deploy.
 - **Action pinning:** every GitHub Actions `uses:` reference pins a full commit SHA from the latest stable release.
 - **V1 reference:** the v1 source lives at `../portfolio`. Treat it as the content and behaviour baseline.
+
+## Styling Stack Note
+
+`PROJECT.md` names Astro native scoped CSS for styling. Starwind UI requires Astro 5 or newer and Tailwind, which is added by the Starwind CLI. GC-13 carries the requirement to record this change against the `PROJECT.md` frontend stack. The design token layer in GC-11 stays the single colour source, and Starwind theme variables extend from it.
