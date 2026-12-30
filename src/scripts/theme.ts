@@ -1,13 +1,14 @@
 import { initThemeController } from '@starwind-ui/astro/theme';
 
 /**
- * Starwind's storage key for the theme it resolved before first paint.
+ * Starwind's storage key for the theme it resolved before first paint
+ * (`DEFAULT_STORAGE_KEY` in @starwind-ui/runtime).
  *
  * `ThemeInitScript` writes the theme it applied here. The site has no theme
  * control and no stored preference, so the key is cleared rather than kept:
  * the operating system setting is the only theme source.
  */
-const STORAGE_KEY = 'starwind-theme';
+const STORAGE_KEY = 'colorTheme';
 
 /**
  * Follow the operating system colour preference for the life of the page.

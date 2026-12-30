@@ -416,9 +416,10 @@ interface SEOHeadProps {
 
 ## Starwind UI components the pages use
 
-These are added through the Starwind CLI into `src/components/starwind/` and wrapped by a core
-component when a page needs them (GC-13). Their colours are mapped to the token layer by GC-11, so
-no colour literal is introduced.
+These are added through the Starwind CLI into `src/components/core/starwind/` — inside the core
+package, because they render HTML elements themselves and nothing outside `src/components/core/`
+may — and wrapped by a core component when a page needs them (GC-13). Their colours are mapped to
+the token layer by GC-11, so no colour literal is introduced.
 
 ### Button
 

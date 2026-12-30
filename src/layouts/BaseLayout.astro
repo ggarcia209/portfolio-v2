@@ -1,8 +1,12 @@
 ---
 import { ThemeInitScript } from '@starwind-ui/astro/theme';
+import Document from '../components/core/Document.astro';
+import Main from '../components/core/Main.astro';
 import SEOHead from '../components/core/SEOHead.astro';
 import SiteFooter from '../components/core/SiteFooter.astro';
 import SiteNav, { type NavItem } from '../components/core/SiteNav.astro';
+import SkipLink from '../components/core/SkipLink.astro';
+import ThemeScript from '../components/core/ThemeScript.astro';
 import '../styles/starwind.css';
 
 interface Props {
@@ -39,14 +43,8 @@ const navItems: NavItem[] = [
 ];
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<Document lang="en">
+  <Fragment slot="head">
     <ThemeInitScript defaultTheme="system" />
     <SEOHead
       title={title}
@@ -56,23 +54,12 @@ const navItems: NavItem[] = [
       noindex={noindex}
     />
     <slot name="head" />
-  </head>
-  <body>
-    <a
-      href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-stack-md focus:top-stack-md focus:z-50 focus:rounded-[length:var(--skip-link-radius)] focus:bg-[color:var(--skip-link-bg)] focus:px-[length:var(--skip-link-padding-x)] focus:py-[length:var(--skip-link-padding-y)] focus:text-[color:var(--skip-link-fg)]"
-    >
-      Skip to content
-    </a>
-    <SiteNav items={navItems} currentPath={currentPath} />
-    <main id="main" class="min-h-[calc(100svh-var(--nav-height))] w-full">
-      <slot />
-    </main>
-    <SiteFooter />
-    <script>
-      import { applySystemTheme } from '../scripts/theme';
-
-      applySystemTheme();
-    </script>
-  </body>
-</html>
+  </Fragment>
+  <SkipLink />
+  <SiteNav items={navItems} currentPath={currentPath} />
+  <Main>
+    <slot />
+  </Main>
+  <SiteFooter />
+  <ThemeScript />
+</Document>

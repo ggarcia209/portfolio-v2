@@ -61,6 +61,6 @@
     "baseColor": "neutral",
     "cssVariables": true
   },
-  "componentDir": "src/components/starwind",
+  "componentDir": "src/components/core/starwind",
   "utilsDir": "src/lib/utils"
 }

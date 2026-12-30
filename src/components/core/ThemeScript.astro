@@ -1,0 +1,14 @@
+---
+/**
+ * Client entry for the system theme.
+ *
+ * The document head already applied the theme before first paint; this keeps
+ * it in step with the operating system for the life of the page.
+ */
+---
+
+<script>
+  import { applySystemTheme } from '../../scripts/theme';
+
+  applySystemTheme();
+</script>

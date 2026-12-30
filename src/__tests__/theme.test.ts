@@ -33,7 +33,7 @@ describe('system theme', () => {
 
   it('removes any stored theme so the system setting wins', () => {
     clearStoredPreference();
-    expect(removed).toContain('starwind-theme');
+    expect(removed).toContain('colorTheme');
   });
 
   it('connects a controller that follows the system setting and stores nothing', () => {
