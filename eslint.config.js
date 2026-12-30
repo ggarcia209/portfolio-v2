@@ -16,10 +16,11 @@ export default tseslint.config(
   {
     name: 'portfolio-v2/server-globals',
     files: [
-      // Astro frontmatter, tool configs and tests run in Node.
+      // Astro frontmatter, endpoints, tool configs and tests run in Node.
       '**/*.astro',
       '**/*.{js,mjs,cjs}',
       '*.config.{ts,mts,cts}',
+      'src/pages/**/*.{ts,tsx}',
       'src/**/*.{test,spec}.{ts,tsx}',
       'src/test-utils/**/*.{ts,tsx}',
     ],
@@ -30,7 +31,11 @@ export default tseslint.config(
   {
     name: 'portfolio-v2/browser-globals',
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/**/*.{test,spec}.{ts,tsx}', 'src/test-utils/**'],
+    ignores: [
+      'src/pages/**/*.{ts,tsx}',
+      'src/**/*.{test,spec}.{ts,tsx}',
+      'src/test-utils/**',
+    ],
     languageOptions: {
       globals: { ...globals.browser },
     },
