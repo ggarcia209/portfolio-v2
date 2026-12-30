@@ -1,16 +1,19 @@
 ---
+import PageHeading from '../components/core/PageHeading.astro';
+import Section from '../components/core/Section.astro';
+import Text from '../components/core/Text.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-    <title>gcodes.io</title>
-  </head>
-  <body>
-    <h1>gcodes.io</h1>
-  </body>
-</html>
+<BaseLayout
+  title="gcodes.io"
+  description="Gilberto Garcia — engineer, designer and photographer."
+  currentPath="/"
+>
+  <Section labelledBy="home-heading" size="lg" container="default">
+    <PageHeading id="home-heading">gcodes.io</PageHeading>
+    <Text size="body-lg" tone="subheader">
+      Engineer | Designer | Photographer
+    </Text>
+  </Section>
+</BaseLayout>

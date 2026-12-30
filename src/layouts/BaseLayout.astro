@@ -1,0 +1,78 @@
+---
+import { ThemeInitScript } from '@starwind-ui/astro/theme';
+import SEOHead from '../components/core/SEOHead.astro';
+import SiteFooter from '../components/core/SiteFooter.astro';
+import SiteNav, { type NavItem } from '../components/core/SiteNav.astro';
+import '../styles/starwind.css';
+
+interface Props {
+  /** Document title. */
+  title: string;
+  /** Meta description. */
+  description?: string;
+  /** Absolute canonical URL. */
+  canonical?: string;
+  /** Absolute social preview image URL. */
+  image?: string;
+  /** Ask crawlers not to index the page. */
+  noindex?: boolean;
+  /** Path of the page being rendered, so the nav can mark it current. */
+  currentPath?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  image,
+  noindex = false,
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const navItems: NavItem[] = [
+  { href: '/', label: 'Home' },
+  { href: '/photography', label: 'Photography' },
+  { href: '/services', label: 'Services' },
+  { href: '/about', label: 'About Me' },
+  { href: '/resources', label: 'Resources' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <ThemeInitScript defaultTheme="system" />
+    <SEOHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      image={image}
+      noindex={noindex}
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-stack-md focus:top-stack-md focus:z-50 focus:rounded-[length:var(--skip-link-radius)] focus:bg-[color:var(--skip-link-bg)] focus:px-[length:var(--skip-link-padding-x)] focus:py-[length:var(--skip-link-padding-y)] focus:text-[color:var(--skip-link-fg)]"
+    >
+      Skip to content
+    </a>
+    <SiteNav items={navItems} currentPath={currentPath} />
+    <main id="main" class="min-h-[calc(100svh-var(--nav-height))] w-full">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import { applySystemTheme } from '../scripts/theme';
+
+      applySystemTheme();
+    </script>
+  </body>
+</html>

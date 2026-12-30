@@ -1,0 +1,11 @@
+---
+import PageHeading from '../components/core/PageHeading.astro';
+import Section from '../components/core/Section.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="About Me" currentPath="/about">
+  <Section labelledBy="about-heading" size="lg" container="default">
+    <PageHeading id="about-heading">About Me</PageHeading>
+  </Section>
+</BaseLayout>
