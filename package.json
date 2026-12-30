@@ -18,7 +18,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "design:check": "node docs/design/scripts/generate-tokens.mjs --check && node docs/design/scripts/check-contrast.mjs && node docs/design/scripts/check-token-usage.mjs && python3 docs/design/scripts/check-hero-image.py"
   },
   "dependencies": {
     "astro": "7.5.3"

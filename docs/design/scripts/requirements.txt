@@ -1,0 +1,11 @@
+# Python dependencies for docs/design/scripts/check-hero-image.py.
+#
+# Pinned exactly, the same discipline package.json applies to npm: the check
+# reads real image pixels, and a silent Pillow major bump can change decoder
+# output.
+#
+# Install into a virtual environment before running the check:
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r docs/design/scripts/requirements.txt
+#   .venv/bin/python docs/design/scripts/check-hero-image.py
+Pillow==12.3.0

@@ -1,0 +1,82 @@
+/* Design Tokens — Tailwind theme mapping - Auto-generated */
+/* Do not edit directly - modify tokens.json instead */
+/* Import after design-tokens.css; the utilities resolve through the custom
+   properties, so the .dark block re-themes every utility. */
+
+@theme inline {
+  --color-background: var(--color-background);
+  --color-foreground: var(--color-foreground);
+  --color-heading: var(--color-heading);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-popover: var(--color-popover);
+  --color-popover-foreground: var(--color-popover-foreground);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-muted: var(--color-muted);
+  --color-muted-foreground: var(--color-muted-foreground);
+  --color-subheader-foreground: var(--color-subheader-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-destructive: var(--color-destructive);
+  --color-destructive-foreground: var(--color-destructive-foreground);
+  --color-success: var(--color-success);
+  --color-success-foreground: var(--color-success-foreground);
+  --color-warning: var(--color-warning);
+  --color-warning-foreground: var(--color-warning-foreground);
+  --color-link: var(--color-link);
+  --color-link-hover: var(--color-link-hover);
+  --color-border: var(--color-border);
+  --color-input: var(--color-input);
+  --color-ring: var(--color-ring);
+  --color-overlay: var(--color-overlay);
+  --color-hero-scrim: var(--color-hero-scrim);
+  --color-hero-foreground: var(--color-hero-foreground);
+  --color-hero-muted-foreground: var(--color-hero-muted-foreground);
+  --color-hero-quote-bg: var(--color-hero-quote-bg);
+
+  --spacing-section-y: var(--spacing-section-y);
+  --spacing-section-y-sm: var(--spacing-section-y-sm);
+  --spacing-stack-sm: var(--spacing-stack-sm);
+  --spacing-stack-md: var(--spacing-stack-md);
+  --spacing-stack-lg: var(--spacing-stack-lg);
+  --spacing-gutter: var(--spacing-gutter);
+  --spacing-gutter-lg: var(--spacing-gutter-lg);
+
+  --text-display: clamp(2.5rem, 6vw, 4rem); --text-display--line-height: 1.1;
+  --text-h1: 2.75rem;
+  --text-h2: 1.875rem;
+  --text-h3: 1.25rem;
+  --text-h4: 1.125rem;
+  --text-body: 1rem; --text-body--line-height: 1.5;
+  --text-body-lg: 1.125rem;
+  --text-small: 0.875rem;
+  --text-caption: 0.75rem;
+
+  --tracking-display: var(--tracking-display);
+  --tracking-body: var(--tracking-body);
+
+  --font-heading: var(--font-family-heading);
+  --font-body: var(--font-family-body);
+  --font-code: var(--font-family-code);
+
+  --radius-sm: var(--radius-sm);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-image: var(--radius-image);
+  --radius-xl: var(--radius-xl);
+  --radius-pill: var(--radius-pill);
+
+  --container-prose: var(--container-prose);
+  --container-default: var(--container-default);
+  --container-wide: var(--container-wide);
+  --container-measure: var(--container-measure);
+  --container-ultra: var(--container-ultra);
+
+  --ease-standard: var(--easing-standard);
+  --ease-decelerate: var(--easing-decelerate);
+}

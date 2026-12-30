@@ -3,3 +3,9 @@ coverage/
 dist/
 node_modules/
 pnpm-lock.yaml
+
+# Generated from docs/design/design-tokens.json by
+# docs/design/scripts/generate-tokens.mjs; regenerating replaces the file.
+docs/design/design-tokens.css
+docs/design/tailwind-theme.css
+docs/design/mockups/swatch-utilities.css

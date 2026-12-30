@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design system specimen — GC-59</title>
+    <link rel="stylesheet" href="../design-tokens.css" />
+    <link rel="stylesheet" href="swatch-utilities.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <script>
+      (function () {
+        var query = window.matchMedia('(prefers-color-scheme: dark)');
+        var apply = function () {
+          document.documentElement.classList.toggle('dark', query.matches);
+        };
+        apply();
+        query.addEventListener('change', apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-header__brand" href="index.html">gcodes.io</a>
+        <nav aria-label="Mockups">
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="home.html">Home</a></li>
+            <li>
+              <a class="site-nav__link" href="photography.html">Photography</a>
+            </li>
+            <li><a class="site-nav__link" href="services.html">Services</a></li>
+            <li><a class="site-nav__link" href="about.html">About Me</a></li>
+            <li>
+              <a class="site-nav__link" href="resources.html">Resources</a>
+            </li>
+            <li><a class="site-nav__link" href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero__inner">
+          <h1 class="display">Specimen</h1>
+          <p class="hero__tagline">
+            Tokens, scales and components that drive the five page mockups.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container container--wide">
+          <div class="section__head">
+            <h2>Semantic layer, both themes</h2>
+            <p class="lead">
+              Each pair shows the token on the light theme and on the dark
+              theme. The theme follows the operating system setting; there is no
+              toggle in the product.
+            </p>
+          </div>
+
+          <ul class="swatch-grid">
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--background"></span>
+                <span class="swatch__chip dark swatch--background"></span>
+              </span>
+              <span class="swatch__meta">--color-background</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--foreground"></span>
+                <span class="swatch__chip dark swatch--foreground"></span>
+              </span>
+              <span class="swatch__meta">--color-foreground</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--heading"></span>
+                <span class="swatch__chip dark swatch--heading"></span>
+              </span>
+              <span class="swatch__meta">--color-heading</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--card"></span>
+                <span class="swatch__chip dark swatch--card"></span>
+              </span>
+              <span class="swatch__meta">--color-card</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--surface-subtle"></span>
+                <span class="swatch__chip dark swatch--surface-subtle"></span>
+              </span>
+              <span class="swatch__meta">--color-surface-subtle</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--primary"></span>
+                <span class="swatch__chip dark swatch--primary"></span>
+              </span>
+              <span class="swatch__meta">--color-primary</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--primary-hover"></span>
+                <span class="swatch__chip dark swatch--primary-hover"></span>
+              </span>
+              <span class="swatch__meta">--color-primary-hover</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--primary-foreground"></span>
+                <span
+                  class="swatch__chip dark swatch--primary-foreground"
+                ></span>
+              </span>
+              <span class="swatch__meta">--color-primary-foreground</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--secondary"></span>
+                <span class="swatch__chip dark swatch--secondary"></span>
+              </span>
+              <span class="swatch__meta">--color-secondary</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--muted-foreground"></span>
+                <span class="swatch__chip dark swatch--muted-foreground"></span>
+              </span>
+              <span class="swatch__meta">--color-muted-foreground</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--accent"></span>
+                <span class="swatch__chip dark swatch--accent"></span>
+              </span>
+              <span class="swatch__meta">--color-accent</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--accent-foreground"></span>
+                <span
+                  class="swatch__chip dark swatch--accent-foreground"
+                ></span>
+              </span>
+              <span class="swatch__meta">--color-accent-foreground</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--destructive"></span>
+                <span class="swatch__chip dark swatch--destructive"></span>
+              </span>
+              <span class="swatch__meta">--color-destructive</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--success"></span>
+                <span class="swatch__chip dark swatch--success"></span>
+              </span>
+              <span class="swatch__meta">--color-success</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--warning"></span>
+                <span class="swatch__chip dark swatch--warning"></span>
+              </span>
+              <span class="swatch__meta">--color-warning</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--link"></span>
+                <span class="swatch__chip dark swatch--link"></span>
+              </span>
+              <span class="swatch__meta">--color-link</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--border"></span>
+                <span class="swatch__chip dark swatch--border"></span>
+              </span>
+              <span class="swatch__meta">--color-border</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--input"></span>
+                <span class="swatch__chip dark swatch--input"></span>
+              </span>
+              <span class="swatch__meta">--color-input</span>
+            </li>
+            <li class="swatch">
+              <span class="swatch__pair">
+                <span class="swatch__chip swatch--ring"></span>
+                <span class="swatch__chip dark swatch--ring"></span>
+              </span>
+              <span class="swatch__meta">--color-ring</span>
+            </li>
+          </ul>
+
+          <p class="note mt-stack-lg">
+            Every pair is measured by
+            <code>node docs/design/scripts/check-contrast.mjs</code>; the ratios
+            live in <code>docs/design/brand-guidelines.md</code>.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section">
+        <div class="container container--wide">
+          <div class="section__head">
+            <h2>Type scale</h2>
+            <p class="lead">
+              System font stacks only — no webfont request, so the mobile
+              Lighthouse budget stays intact. Headings track tighter as they
+              grow.
+            </p>
+          </div>
+
+          <div class="specimen__panel">
+            <div class="type-row">
+              <span class="type-display">Display</span>
+              <span class="caption">--font-size-display</span>
+            </div>
+            <div class="type-row">
+              <span class="type-h1">Heading 1</span>
+              <span class="caption">--font-size-h1</span>
+            </div>
+            <div class="type-row">
+              <span class="type-h2">Heading 2</span>
+              <span class="caption">--font-size-h2</span>
+            </div>
+            <div class="type-row">
+              <span class="type-h3">Heading 3</span>
+              <span class="caption">--font-size-h3</span>
+            </div>
+            <div class="type-row">
+              <span class="type-body-lg">Body large</span>
+              <span class="caption">--font-size-body-lg</span>
+            </div>
+            <div class="type-row">
+              <span class="type-body">Body</span>
+              <span class="caption">--font-size-body</span>
+            </div>
+            <div class="type-row">
+              <span class="type-small">Small</span>
+              <span class="caption">--font-size-small</span>
+            </div>
+            <div class="type-row">
+              <span class="type-caption">Caption</span>
+              <span class="caption">--font-size-caption</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section">
+        <div class="container container--wide">
+          <div class="section__head">
+            <h2>4px base scale</h2>
+          </div>
+
+          <div class="specimen__panel">
+            <div class="type-row">
+              <span class="spacing-bar spacing-bar--w8"></span>
+              <span class="caption">--primitive-spacing-2</span>
+            </div>
+            <div class="type-row">
+              <span class="spacing-bar spacing-bar--w16"></span>
+              <span class="caption">--primitive-spacing-16</span>
+            </div>
+            <div class="type-row">
+              <span class="spacing-bar spacing-bar--w32"></span>
+              <span class="caption">--primitive-spacing-32</span>
+            </div>
+            <div class="type-row">
+              <span class="caption">--section-padding-y</span>
+              <span class="caption">--spacing-section-y</span>
+              <span class="caption">--container-default</span>
+              <span class="caption">--container-measure</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section">
+        <div class="container container--wide">
+          <div class="section__head">
+            <h2>Core elements</h2>
+            <p class="lead">
+              GC-13 builds these as typed Astro components; the specs live in
+              <code>docs/design/component-specs.md</code>.
+            </p>
+          </div>
+
+          <div class="specimen">
+            <div class="specimen__panel">
+              <h3>Buttons</h3>
+              <p class="button-row">
+                <a class="btn" href="#main">Primary action</a>
+                <a class="btn btn--secondary" href="#main">Secondary</a>
+                <button class="btn" type="button" disabled>Disabled</button>
+              </p>
+            </div>
+
+            <div class="specimen__panel">
+              <h3>Field</h3>
+              <div class="field">
+                <label class="field__label" for="specimen-email"
+                  >Email Address</label
+                >
+                <input
+                  class="input"
+                  id="specimen-email"
+                  type="email"
+                  placeholder="you@example.com"
+                />
+              </div>
+            </div>
+
+            <div class="specimen__panel">
+              <h3>Card</h3>
+              <article class="card">
+                <h3>uBook</h3>
+                <p class="card__subtitle">
+                  IT Appointment Scheduling for Uber Technologies, Inc.
+                  employees.
+                </p>
+                <p class="card__text">
+                  Card body copy sits on the card surface token.
+                </p>
+              </article>
+            </div>
+
+            <div class="specimen__panel">
+              <h3>Menu</h3>
+              <details class="menu-dropdown">
+                <summary class="menu-dropdown__trigger">
+                  Jump to section
+                  <svg
+                    class="menu-dropdown__chevron"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+                <ul class="menu-dropdown__content">
+                  <li>
+                    <a class="menu-dropdown__item" href="photography.html#om"
+                      >You Are My Other Me</a
+                    >
+                  </li>
+                  <li>
+                    <a class="menu-dropdown__item" href="photography.html#fom"
+                      >Faces of Mission</a
+                    >
+                  </li>
+                  <li>
+                    <a class="menu-dropdown__item" href="photography.html#njnp"
+                      >No Justice, No Peace</a
+                    >
+                  </li>
+                </ul>
+              </details>
+            </div>
+
+            <div class="specimen__panel">
+              <h3>Service row</h3>
+              <ol class="service-list">
+                <li class="service">
+                  <p class="service__index">01</p>
+                  <div class="service__body">
+                    <h3 class="service__title">Software engineering</h3>
+                    <ul class="service__items">
+                      <li>Full stack application development</li>
+                      <li>System design</li>
+                      <li>Security review</li>
+                    </ul>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <div class="specimen__panel">
+              <h3>Quote</h3>
+              <blockquote class="quote quote--centered">
+                "The future belongs to those who prepare for it today" - Malcom
+                X
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container container--wide site-footer__inner">
+        <p class="muted">GC-59 design system &middot; gcodes.io v2 mockups</p>
+        <p class="muted"><a href="home.html">Home mockup</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

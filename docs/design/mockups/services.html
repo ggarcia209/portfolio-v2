@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Professional Services — mockup (GC-59)</title>
+    <link rel="stylesheet" href="../design-tokens.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <script>
+      (function () {
+        var query = window.matchMedia('(prefers-color-scheme: dark)');
+        var apply = function () {
+          document.documentElement.classList.toggle('dark', query.matches);
+        };
+        apply();
+        query.addEventListener('change', apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-header__brand" href="home.html">gcodes.io</a>
+        <nav aria-label="Primary">
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="home.html">Home</a></li>
+            <li>
+              <a class="site-nav__link" href="photography.html">Photography</a>
+            </li>
+            <li>
+              <a class="site-nav__link" href="services.html" aria-current="page"
+                >Services</a
+              >
+            </li>
+            <li><a class="site-nav__link" href="about.html">About Me</a></li>
+            <li>
+              <a class="site-nav__link" href="resources.html">Resources</a>
+            </li>
+            <li><a class="site-nav__link" href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero__inner">
+          <h1 class="display">Professional Services</h1>
+          <p class="hero__tagline">
+            Placeholder copy: I build, secure, and host web software end to end,
+            and I photograph the work when it is ready. Replace these two
+            sentences with final copy before this page ships.
+          </p>
+        </div>
+      </section>
+
+      <!-- Service rows: vertical single column, numbered, rule-separated. Not a card grid. -->
+      <section class="section section--lg">
+        <div class="container container--default">
+          <div class="section__head">
+            <h2>Services</h2>
+          </div>
+
+          <ol class="service-list">
+            <li class="service" id="software-engineering">
+              <p class="service__index">01</p>
+              <div class="service__body">
+                <h3 class="service__title">Software engineering</h3>
+                <ul class="service__items">
+                  <li>Full stack application development</li>
+                  <li>AI integration</li>
+                  <li>System design</li>
+                  <li>Security review</li>
+                  <li>Performance optimization</li>
+                </ul>
+              </div>
+            </li>
+
+            <li class="service" id="web-development">
+              <p class="service__index">02</p>
+              <div class="service__body">
+                <h3 class="service__title">Web development</h3>
+                <ul class="service__items">
+                  <li>Website design and development</li>
+                  <li>Online branding</li>
+                  <li>SEO optimization</li>
+                  <li>Web hosting</li>
+                </ul>
+                <div class="service__links">
+                  <a class="service__link" href="https://abacaxiapp.com"
+                    >Abacaxi Resume Builder</a
+                  >
+                  <a class="service__link" href="https://ggarciaphoto.com">
+                    Gilberto Garcia Photography
+                  </a>
+                </div>
+              </div>
+            </li>
+
+            <li class="service" id="photography">
+              <p class="service__index">03</p>
+              <div class="service__body">
+                <h3 class="service__title">Photography</h3>
+                <ul class="service__items">
+                  <li>Photography</li>
+                  <li>Videography</li>
+                  <li>Drone</li>
+                </ul>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section" aria-labelledby="inquiry">
+        <div class="container container--prose">
+          <div class="section__head">
+            <h2 id="inquiry">Send an inquiry</h2>
+            <p class="lead">
+              Tell me which service you need and a sentence about the work. I
+              reply by email.
+            </p>
+          </div>
+
+          <form class="form">
+            <div class="field">
+              <label class="field__label" for="inquiry-name">Name</label>
+              <input
+                class="input"
+                id="inquiry-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                placeholder="Your name"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="inquiry-email"
+                >Email Address</label
+              >
+              <input
+                class="input"
+                id="inquiry-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="inquiry-service">Service</label>
+              <select class="input" id="inquiry-service" name="service">
+                <option>Software engineering</option>
+                <option>Web development</option>
+                <option>Photography</option>
+                <option>Not sure yet</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="inquiry-message">Message</label>
+              <textarea
+                class="textarea"
+                id="inquiry-message"
+                name="message"
+                rows="8"
+                placeholder="What are you building, and by when?"
+                required
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <button class="btn" type="submit">Send inquiry</button>
+              <p class="form__hint">
+                Submission routes to the inquiry endpoint; delivery belongs to
+                the Epic 3 service, and validated, error and sent states use the
+                destructive and success tokens.
+              </p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container container--wide site-footer__inner">
+        <p class="muted">
+          Copyright &copy; Gilberto Garcia 2022 &middot; All Rights Reserved
+        </p>
+        <p class="muted"><a href="index.html">Design system</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
