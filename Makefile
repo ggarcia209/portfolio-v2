@@ -1,4 +1,4 @@
-# Developer commands for portfolio-v2. Run locally and in CI.
+# Developer commands for portfolio-v2. GC-44 wires these targets into CI.
 PNPM ?= pnpm
 
 .DEFAULT_GOAL := help
@@ -35,4 +35,4 @@ test: ## Run the unit test suite
 coverage: ## Run the unit test suite and report coverage
 	$(PNPM) test:coverage
 
-ci: format-check lint typecheck test ## Run the checks CI runs
+ci: format-check lint typecheck test build ## Run the full project gate
