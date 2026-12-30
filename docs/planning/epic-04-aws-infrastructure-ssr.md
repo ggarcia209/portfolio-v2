@@ -4,6 +4,7 @@
 
 - **Project:** GC (portfolio-refactor)
 - **Issue type:** Epic
+- **Ticket:** GC-4
 - **Summary:** AWS infrastructure and server side rendering deployment
 - **Team:** Dev
 - **Assignee:** Unassigned
@@ -36,7 +37,7 @@ Deploy the v2 Astro application on AWS Lambda behind CloudFront and API Gateway.
 
 ## Dependencies
 
-- **Blockers:** Epic 1 supplies the adapter build artifact. Epic 3 supplies the contact function.
+- **Blockers:** GC-1 supplies the adapter build artifact. GC-3 supplies the contact function.
 - **Blocks:** none.
 
 ## Current v1 Infrastructure
@@ -93,6 +94,8 @@ The source leaves the Lambda packaging section of `PROJECT.md` empty. `PROJECT.m
 
 ### Task: Add the SSR Lambda function and its IAM role to deployment.yaml
 
+- **Ticket:** GC-34
+
 **Description**
 
 Add a single Lambda function that runs the Astro server build. The function replaces the per-page serving done today by `index`, `photography`, `about`, `resources`, and `contact`. It joins `contactSubmit` in the same stack.
@@ -119,6 +122,8 @@ Add a single Lambda function that runs the Astro server build. The function repl
 
 ### Task: Package the SSR build artifact as a zip file
 
+- **Ticket:** GC-35
+
 **Description**
 
 Add a repeatable script that produces the deployment `.zip` from the `@astro-aws/adapter` build output. `PROJECT.md` states the Lambda functions are packaged as `.zip` files. The existing Go functions use `exec/serve/*.zip` and `exec/contact/contactSubmit.zip`.
@@ -141,6 +146,8 @@ Add a repeatable script that produces the deployment `.zip` from the `@astro-aws
 - [ ] The script exits non-zero when the archive exceeds the size limit.
 
 ### Task: Configure API Gateway routes for the SSR function
+
+- **Ticket:** GC-36
 
 **Description**
 
@@ -167,6 +174,8 @@ Route every rendered page path to the SSR function on `ApiGatewayDeployment`. Us
 - [ ] Adding a new Astro page needs no change to `deployment.yaml`.
 
 ### Task: Update CloudFront origins and cache behaviours
+
+- **Ticket:** GC-37
 
 **Description**
 
@@ -195,6 +204,8 @@ Add the API Gateway endpoint as a CloudFront origin for the SSR function. Point 
 
 ### Task: Deprecate the v1 serve Lambda functions
 
+- **Ticket:** GC-38
+
 **Description**
 
 Remove the `index`, `photography`, `about`, `resources`, and `contact` functions and their API events from `deployment.yaml`. Remove them only after the SSR function serves all routes. Keep the old stack reachable until the cutover is verified.
@@ -218,6 +229,8 @@ Remove the `index`, `photography`, `about`, `resources`, and `contact` functions
 - [ ] A verified rollback step is documented and was exercised once.
 
 ### Task: Tighten CORS and security headers
+
+- **Ticket:** GC-39
 
 **Description**
 
@@ -246,6 +259,8 @@ Replace the wildcard origin in `deployment.yaml` with the production origins. Bo
 
 ### Task: Add CloudWatch log groups with retention for every function
 
+- **Ticket:** GC-40
+
 **Description**
 
 Declare an explicit `AWS::Logs::LogGroup` per function with a retention period. Follow the pattern already used by `ApiAccessLogGroup`, which sets `RetentionInDays: 365`. The v2 log group name uses `placeholder-${ApiStageName}` and needs a real name.
@@ -268,6 +283,8 @@ Declare an explicit `AWS::Logs::LogGroup` per function with a retention period. 
 - [ ] No log group is left with an infinite retention period.
 
 ### Task: Write the manual deployment runbook
+
+- **Ticket:** GC-41
 
 **Description**
 
@@ -296,6 +313,8 @@ Write `docs/deployment.md` with the ordered CLI command sequence. The runbook co
 - [ ] A reviewer with stack access completes the runbook end to end without asking questions.
 
 ### Task: Verify the deployed site end to end
+
+- **Ticket:** GC-42
 
 **Description**
 

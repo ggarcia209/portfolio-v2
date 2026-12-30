@@ -4,6 +4,7 @@
 
 - **Project:** GC (portfolio-refactor)
 - **Issue type:** Epic
+- **Ticket:** GC-2
 - **Summary:** Content migration and page implementation
 - **Team:** Dev
 - **Assignee:** Unassigned
@@ -36,8 +37,8 @@ Port every v1 page into the v2 Astro application using the components from Epic 
 
 ## Dependencies
 
-- **Blockers:** Epic 1 supplies the layout, components, and content collections.
-- **Blocks:** Epic 6 measures the finished pages.
+- **Blockers:** GC-1 supplies the layout, components, and content collections.
+- **Blocks:** GC-6 measures the finished pages.
 
 ## Content Inventory
 
@@ -86,6 +87,8 @@ Elevator Pitch, Background, Modesto Junior College, Mobile Device Repair, Web De
 
 ### Story: As a visitor, I want the home page to lead with engineering work so that I see the primary portfolio first.
 
+- **Ticket:** GC-17
+
 **Description**
 
 As a visitor, I want the home page to lead with engineering work so that I see the primary portfolio first. Photography stays secondary and reads as a preview at the bottom of the page. The JIRA summary for this story is the full "As a..." sentence as written above.
@@ -105,6 +108,8 @@ As a visitor, I want the home page to lead with engineering work so that I see t
 - [ ] The preview links to the Photography route.
 
 ### Story: As a visitor, I want to browse photos grouped by theme and open any photo full size so that I can study the images.
+
+- **Ticket:** GC-18
 
 **Description**
 
@@ -128,6 +133,8 @@ As a visitor, I want to browse photos grouped by theme and open any photo full s
 
 ### Story: As a visitor, I want to read the About Me narrative so that I can understand the professional history.
 
+- **Ticket:** GC-19
+
 **Description**
 
 As a visitor, I want to read the About Me narrative so that I can understand the professional history. The page narrates a career across multiple sections rather than one block of text. The JIRA summary for this story is the full "As a..." sentence as written above.
@@ -148,6 +155,8 @@ As a visitor, I want to read the About Me narrative so that I can understand the
 
 ### Story: As a visitor, I want a resources page grouped by topic so that I can find books and websites for a subject.
 
+- **Ticket:** GC-20
+
 **Description**
 
 As a visitor, I want a resources page grouped by topic so that I can find books and websites for a subject. Each entry names the resource and credits the author or source. The JIRA summary for this story is the full "As a..." sentence as written above.
@@ -167,6 +176,8 @@ As a visitor, I want a resources page grouped by topic so that I can find books 
 - [ ] No external link returns a failure status.
 
 ### Story: As a visitor, I want a contact page with a working form so that I can send a message.
+
+- **Ticket:** GC-21
 
 **Description**
 
@@ -190,6 +201,8 @@ As a visitor, I want a contact page with a working form so that I can send a mes
 
 ### Task: Migrate the photo assets and generate responsive derivatives
 
+- **Ticket:** GC-22
+
 **Description**
 
 Move the v1 photo assets into `public/` and generate the derivatives the Photography page needs. The v1 assets live under `../portfolio`.
@@ -211,6 +224,8 @@ Move the v1 photo assets into `public/` and generate the derivatives the Photogr
 
 ### Task: Verify content parity against the v1 pages
 
+- **Ticket:** GC-23
+
 **Description**
 
 Confirm every v1 section, heading, and link survives in v2. Record the result in a parity table committed under `docs/`.
@@ -228,6 +243,8 @@ Confirm every v1 section, heading, and link survives in v2. Record the result in
 - [ ] The two preserved quotes appear in the parity table as verified verbatim.
 
 ### Task: Verify responsive behaviour from 320px to 1920px
+
+- **Ticket:** GC-24
 
 **Description**
 

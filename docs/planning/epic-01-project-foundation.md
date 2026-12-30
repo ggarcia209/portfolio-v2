@@ -4,6 +4,7 @@
 
 - **Project:** GC (portfolio-refactor)
 - **Issue type:** Epic
+- **Ticket:** GC-1
 - **Summary:** Astro and TypeScript project foundation with design system
 - **Team:** Dev
 - **Assignee:** Unassigned
@@ -37,7 +38,7 @@ Stand up the portfolio v2 application on Astro with TypeScript and pnpm. Deliver
 ## Dependencies
 
 - **Blockers:** none.
-- **Blocks:** Epic 2, Epic 4, Epic 5, Epic 6.
+- **Blocks:** GC-2, GC-4, GC-5, GC-6.
 
 ## Epic Acceptance Criteria
 
@@ -50,6 +51,8 @@ Stand up the portfolio v2 application on Astro with TypeScript and pnpm. Deliver
 ## Work Items
 
 ### Task: Initialize the Astro project scaffold
+
+- **Ticket:** GC-7
 
 **Description**
 
@@ -72,6 +75,8 @@ Create the Astro project at the `portfolio-v2` repository root. The scaffold is 
 
 ### Task: Configure the @astro-aws/adapter for server output
 
+- **Ticket:** GC-8
+
 **Description**
 
 Install and configure `@astro-aws/adapter` so the built site targets AWS Lambda. Epic 4 packages the adapter output for deployment.
@@ -92,6 +97,8 @@ Install and configure `@astro-aws/adapter` so the built site targets AWS Lambda.
 
 ### Story: As a visitor, I want the site to follow my system colour preference so that it matches my device.
 
+- **Ticket:** GC-9
+
 **Description**
 
 A first-time visitor sees a theme that matches the device setting. The JIRA summary for this story is the full "As a..." sentence as written above.
@@ -110,6 +117,8 @@ A first-time visitor sees a theme that matches the device setting. The JIRA summ
 - [ ] Theme resolution adds no render-blocking step before largest contentful paint.
 
 ### Story: As a returning visitor, I want my chosen theme remembered so that I do not have to toggle it again.
+
+- **Ticket:** GC-10
 
 **Description**
 
@@ -130,6 +139,8 @@ A returning visitor keeps the theme chosen in an earlier session. An explicit ch
 
 ### Task: Define the design token layer
 
+- **Ticket:** GC-11
+
 **Description**
 
 Define one token source that light and dark themes both read from. Components consume semantic tokens only.
@@ -149,6 +160,8 @@ Define one token source that light and dark themes both read from. Components co
 - [ ] No component file contains a colour literal.
 
 ### Task: Build the BaseLayout shell
+
+- **Ticket:** GC-12
 
 **Description**
 
@@ -172,6 +185,8 @@ Build the shared layout that every page renders inside. The shell carries the do
 
 ### Task: Build the shared UI components
 
+- **Ticket:** GC-13
+
 **Description**
 
 Build the reusable components that later pages compose. Each component owns its own markup and state.
@@ -191,6 +206,8 @@ Build the reusable components that later pages compose. Each component owns its 
 - [ ] Component styling uses semantic tokens only.
 
 ### Task: Define the content collections and schemas
+
+- **Ticket:** GC-14
 
 **Description**
 
@@ -214,6 +231,8 @@ Define the content collections that pages read from in Epic 2. Zod schemas guard
 
 ### Task: Configure ESLint with eslint-plugin-astro
 
+- **Ticket:** GC-15
+
 **Description**
 
 Add lint coverage for the Astro and TypeScript sources. Lint passes become a merge requirement for later Epics.
@@ -232,6 +251,8 @@ Add lint coverage for the Astro and TypeScript sources. Lint passes become a mer
 - [ ] `pnpm lint` passes on a clean checkout.
 
 ### Task: Configure the Vitest unit test harness
+
+- **Ticket:** GC-16
 
 **Description**
 

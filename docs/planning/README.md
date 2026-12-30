@@ -8,25 +8,21 @@ All requirements trace to [`../../PROJECT.md`](../../PROJECT.md).
 
 ## Epic Index
 
-| File | Epic | Area | Priority | Items | Depends on |
+| Ticket | File | Epic | Priority | Items | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| [epic-01-project-foundation.md](epic-01-project-foundation.md) | Astro and TypeScript project foundation with design system | Frontend | Highest | 8 tasks, 2 stories | None |
-| [epic-02-content-and-pages.md](epic-02-content-and-pages.md) | Content migration and page implementation | Frontend | High | 3 tasks, 5 stories | Epic 1 |
-| [epic-03-contact-email-service.md](epic-03-contact-email-service.md) | Go contact form email service | Backend | High | 8 tasks, 1 story | None |
-| [epic-04-aws-infrastructure-ssr.md](epic-04-aws-infrastructure-ssr.md) | AWS infrastructure and server-side rendering deployment | Cloud | Highest | 9 tasks | Epic 1, Epic 3 |
-| [epic-05-cicd-github-actions.md](epic-05-cicd-github-actions.md) | CI/CD pipeline with GitHub Actions | DevOps | High | 13 tasks | Epic 1, Epic 3 |
-| [epic-06-seo-accessibility-performance.md](epic-06-seo-accessibility-performance.md) | SEO, accessibility, and performance | Frontend | Medium | 8 tasks, 2 stories | Epic 2 |
+| [GC-1](https://ggarciadev.atlassian.net/browse/GC-1) | [epic-01-project-foundation.md](epic-01-project-foundation.md) | Astro and TypeScript project foundation with design system | Highest | GC-7 to GC-16 (8 tasks, 2 stories) | None |
+| [GC-2](https://ggarciadev.atlassian.net/browse/GC-2) | [epic-02-content-and-pages.md](epic-02-content-and-pages.md) | Content migration and page implementation | High | GC-17 to GC-24 (3 tasks, 5 stories) | GC-1 |
+| [GC-3](https://ggarciadev.atlassian.net/browse/GC-3) | [epic-03-contact-email-service.md](epic-03-contact-email-service.md) | Go contact form email service | High | GC-25 to GC-33 (8 tasks, 1 story) | None |
+| [GC-4](https://ggarciadev.atlassian.net/browse/GC-4) | [epic-04-aws-infrastructure-ssr.md](epic-04-aws-infrastructure-ssr.md) | AWS infrastructure and server side rendering deployment | Highest | GC-34 to GC-42 (9 tasks) | GC-1, GC-3 |
+| [GC-5](https://ggarciadev.atlassian.net/browse/GC-5) | [epic-05-cicd-github-actions.md](epic-05-cicd-github-actions.md) | CI/CD pipeline with GitHub Actions | High | GC-43 to GC-45 (3 tasks) | GC-1, GC-3 |
+| [GC-6](https://ggarciadev.atlassian.net/browse/GC-6) | [epic-06-seo-accessibility-performance.md](epic-06-seo-accessibility-performance.md) | SEO, accessibility, and performance | Medium | GC-46 to GC-55 (8 tasks, 2 stories) | GC-2 |
 
 ## Totals
 
-- **Epics:** 6.
-- **Top level items:** 59.
-- **Tasks:** 49.
+- **Epics:** 6, spanning `GC-1` to `GC-6`.
+- **Top level items:** 49, spanning `GC-7` to `GC-55`.
+- **Tasks:** 39.
 - **Stories:** 10.
-
-## Confluence
-
-Implementation Plan pages for these Epics are deferred. The Atlassian connector scopes in this environment do not allow space creation, and no Confluence space exists for `portfolio-refactor`. Revisit after a space is created.
 
 ## Ticket Conventions
 
@@ -34,7 +30,23 @@ Implementation Plan pages for these Epics are deferred. The Atlassian connector 
 - **Team:** `Dev`.
 - **Assignee:** left unassigned. Sprint planners assign during sprint planning.
 - **Priority:** Epic 1 and Epic 4 are highest because every other Epic depends on them.
-- **Links:** each Epic file lists known blockers. Convert these to JIRA issue links after ticket creation.
+- **Ticket numbers:** every work item carries a `- **Ticket:** GC-nn` line, and every Epic file carries its own Epic ticket in the metadata block.
+- **Issue links:** the Epic blockers are recorded in JIRA as `Blocks` links. The same links appear in the Dependencies section of each Epic file.
+
+## Blocking Links Recorded in JIRA
+
+| Blocker | Blocked | Scope |
+| --- | --- | --- |
+| GC-1 | GC-2, GC-4, GC-5, GC-6 | Epic 1 blocks the four Epics that build on the foundation |
+| GC-2 | GC-6 | Epic 2 supplies the finished pages for the quality checks |
+| GC-3 | GC-4, GC-5 | Epic 3 supplies the contact function and the Go module |
+| GC-25 | GC-21 | The contact API contract precedes the form binding |
+| GC-34 | GC-45 | The SSR runtime choice sets the backend build target |
+| GC-43 | GC-53 | The workflow mechanics precede the Lighthouse step |
+
+## Confluence
+
+Implementation Plan pages for these Epics are deferred. The Atlassian connector scopes in this environment do not allow space creation, and no Confluence space exists for `portfolio-refactor`. Revisit after a space is created.
 
 ## Epic Level Constraints
 

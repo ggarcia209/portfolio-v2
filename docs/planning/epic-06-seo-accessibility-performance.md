@@ -4,6 +4,7 @@
 
 - **Project:** GC (portfolio-refactor)
 - **Issue type:** Epic
+- **Ticket:** GC-6
 - **Summary:** SEO, accessibility, and performance
 - **Team:** Dev
 - **Assignee:** Unassigned
@@ -36,7 +37,7 @@ Meet the `PROJECT.md` quality bar of Lighthouse scores above 90 on mobile and de
 
 ## Dependencies
 
-- **Blockers:** Epic 2 supplies the finished pages.
+- **Blockers:** GC-2 supplies the finished pages.
 - **Blocks:** none.
 
 ## v1 Lighthouse Baseline
@@ -67,6 +68,8 @@ Report paths, all under `../portfolio`:
 
 ### Task: Record the v1 Lighthouse baseline
 
+- **Ticket:** GC-46
+
 **Description**
 
 Commit the v1 Lighthouse scores to `docs/performance/baseline.md` with the report paths and the measurement date. The baseline anchors every later comparison.
@@ -85,6 +88,8 @@ Commit the v1 Lighthouse scores to `docs/performance/baseline.md` with the repor
 - [ ] The file lives at `docs/performance/baseline.md`.
 
 ### Task: Implement per-page SEO metadata
+
+- **Ticket:** GC-47
 
 **Description**
 
@@ -107,6 +112,8 @@ Drive the `SEOHead` component from page props so each route carries its own meta
 
 ### Task: Generate sitemap.xml and robots.txt
 
+- **Ticket:** GC-48
+
 **Description**
 
 Emit both crawl files from the route list at build time. The sitemap stays correct when a route is added.
@@ -128,6 +135,8 @@ Emit both crawl files from the route list at build time. The sitemap stays corre
 
 ### Task: Add JSON-LD structured data
 
+- **Ticket:** GC-49
+
 **Description**
 
 Emit `Person` markup on the Home and About Me pages, and `ImageGallery` markup on the Photography page. The markup mirrors the visible page content only.
@@ -147,6 +156,8 @@ Emit `Person` markup on the Home and About Me pages, and `ImageGallery` markup o
 - [ ] The markup appears in the server-rendered HTML, not only after client hydration.
 
 ### Task: Run a WCAG 2.2 AA accessibility audit and fix findings
+
+- **Ticket:** GC-50
 
 **Description**
 
@@ -171,6 +182,8 @@ Run an automated pass and a manual keyboard and screen reader pass over all five
 
 ### Task: Optimize images for delivery
 
+- **Ticket:** GC-51
+
 **Description**
 
 Serve responsive sizes in modern formats with explicit dimensions. Reserve layout space for every image so nothing shifts on load.
@@ -193,6 +206,8 @@ Serve responsive sizes in modern formats with explicit dimensions. Reserve layou
 
 ### Task: Set and verify Core Web Vitals budgets
 
+- **Ticket:** GC-52
+
 **Description**
 
 Define a budget per Core Web Vital and verify it against a production build on a throttled mobile profile. A metric over budget blocks the change.
@@ -212,6 +227,8 @@ Define a budget per Core Web Vital and verify it against a production build on a
 - [ ] The measured results are committed under `docs/`.
 
 ### Task: Add a Lighthouse CI assertion over every route
+
+- **Ticket:** GC-53
 
 **Description**
 
@@ -235,6 +252,8 @@ Run Lighthouse against all five routes and assert the above 90 threshold in all 
 
 ### Story: As a visitor using a screen reader, I want the site to work with my assistive technology so that I can read and navigate it.
 
+- **Ticket:** GC-54
+
 **Description**
 
 As a visitor using a screen reader, I want the site to work with my assistive technology so that I can read and navigate it. The reader announces the structure, the links, and the gallery state in an order a person can follow. The JIRA summary for this story is the full "As a..." sentence as written above.
@@ -256,6 +275,8 @@ As a visitor using a screen reader, I want the site to work with my assistive te
 - [ ] Every form field has a programmatically associated label.
 
 ### Story: As a search engine crawler, I want clear metadata and structure so that the site ranks correctly.
+
+- **Ticket:** GC-55
 
 **Description**
 

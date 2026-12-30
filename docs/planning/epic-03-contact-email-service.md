@@ -4,6 +4,7 @@
 
 - **Project:** GC (portfolio-refactor)
 - **Issue type:** Epic
+- **Ticket:** GC-3
 - **Summary:** Go contact form email service
 - **Team:** Dev
 - **Assignee:** Unassigned
@@ -38,7 +39,7 @@ Deliver the Go backend that accepts contact form submissions and delivers them b
 ## Dependencies
 
 - **Blockers:** none.
-- **Blocks:** Epic 4 packages the function, and Epic 2 item 5 needs the API contract.
+- **Blocks:** GC-4 packages the function, and GC-21 binds the form to the API contract.
 
 ## Current v1 Behaviour
 
@@ -66,6 +67,8 @@ Known gaps to close in v2:
 
 ### Task: Define the contact submission API contract
 
+- **Ticket:** GC-25
+
 **Description**
 
 Specify `POST /contact/submit` before writing any Go code. Write the contract to `docs/api/contact-submit.md` so Epic 2 can bind the form to it.
@@ -86,6 +89,8 @@ Specify `POST /contact/submit` before writing any Go code. Write the contract to
 - [ ] Epic 2 can bind the form to the contract with no open question.
 
 ### Task: Implement the contact request data model and validation
+
+- **Ticket:** GC-26
 
 **Description**
 
@@ -108,6 +113,8 @@ Define the submission model and a pure validation function that returns a field 
 
 ### Task: Refactor the v1 contact service into the v2 module layout
 
+- **Ticket:** GC-27
+
 **Description**
 
 Move the v1 handler and the reusable helpers into the v2 repository with clear package boundaries. Create the `go.mod` the v1 repository lacks.
@@ -127,6 +134,8 @@ Move the v1 handler and the reusable helpers into the v2 repository with clear p
 - [ ] The v1 handler logic is preserved in behaviour, including the `DisallowUnknownFields` decode.
 
 ### Task: Implement SES email delivery with text and HTML bodies
+
+- **Ticket:** GC-28
 
 **Description**
 
@@ -150,6 +159,8 @@ Render a plain text body and an HTML body from the validated submission, then se
 
 ### Task: Add abuse controls to the submission handler
 
+- **Ticket:** GC-29
+
 **Description**
 
 Add a honeypot field, per-IP rate limiting, and a request body size cap to the handler. These controls run before validation work begins.
@@ -170,6 +181,8 @@ Add a honeypot field, per-IP rate limiting, and a request body size cap to the h
 - [ ] No log line contains an email address or message body.
 
 ### Task: Restrict CORS to the production origins
+
+- **Ticket:** GC-30
 
 **Description**
 
@@ -192,6 +205,8 @@ Replace the wildcard origin in both the handler helper and `deployment.yaml`. Ke
 
 ### Task: Define the SAM function and least privilege IAM role
 
+- **Ticket:** GC-31
+
 **Description**
 
 Add the contact function to `deployment.yaml` and scope its mail permission to the verified SES identity. The v1 template grants `ses:SendEmail` on `Resource: '*'`.
@@ -212,6 +227,8 @@ Add the contact function to `deployment.yaml` and scope its mail permission to t
 
 ### Task: Add a local test harness for the contact service
 
+- **Ticket:** GC-32
+
 **Description**
 
 Provide a way to run the handler locally without AWS credentials. The SES client interface makes this possible.
@@ -230,6 +247,8 @@ Provide a way to run the handler locally without AWS credentials. The SES client
 - [ ] The harness requires no AWS credentials.
 
 ### Story: As a visitor, I want clear feedback after I submit the contact form so that I know my message was sent.
+
+- **Ticket:** GC-33
 
 **Description**
 
