@@ -35,7 +35,7 @@ Cloud resources already exist for live website:
 See `deployment.yaml` for current infrastructure configuration.
 
 ### Lambda packaging
-
+Lambda funcs will be packaged as .zip files
 
 ### Server Side Rendering
 Use `@astro-aws/adapter` to deploy the Astro site on AWS Lambda
@@ -72,3 +72,24 @@ pnpm astro add @astro-aws/adapter`
 ## SEO Performance
 - Site must be optimized for SEO and accessibility 
 - Google `lighthouse` scores >90 for mobile and desktop (baseline reports in v1 repo)
+
+## CI/CD
+GitHub actions CI/CD jobs required for:
+1a. Semgrep security scan (frontend and backend -- blocks all other jobs if fail)
+1b. Trivy security scan (frontend and backend -- blocks all other jobs if fail)
+2. Detect changes 
+  - frontend code: runs downstream frontend jobs
+  - backend code: runs downstream backend jobs
+3a. Frontend package install + cache for downstream jobs
+3b. Backend go mod install + cache for downstream jobs
+4a. Frontend unit testing
+4b. Backend unit testing (Go)
+5a. Frontend linting (ESLint + eslint-plugin-astro)
+5b. Backend linting (Go)
+6a. Frontend build
+6b. Backend build
+
+Notes:
+- Jobs run in both PRs and after merge to main branch.
+- Deployments will be done manually through CLI.
+
