@@ -24,16 +24,16 @@ components and never a raw HTML primitive).
 ```ts
 type HeadingLevel = 'h1' | 'h2' | 'h3' | 'h4';
 interface HeadingProps extends astroHTML.JSX.HTMLAttributes {
-  as?: HeadingLevel;      // default 'h2'
-  size?: 'display' | 'h1' | 'h2' | 'h3' | 'h4';  // default matches `as`
+  as?: HeadingLevel; // default 'h2'
+  size?: 'display' | 'h1' | 'h2' | 'h3' | 'h4'; // default matches `as`
 }
 ```
 
-| Variation | `as` | `size` | Tokens |
-| --- | --- | --- | --- |
-| `PageHeading` | `h1` | `display` | `--font-size-display`, `--line-height-display`, `--tracking-display`, `--color-heading` |
-| `SectionHeading` | `h2` | `h2` | `--font-size-h2`, `--line-height-heading`, `--color-heading` |
-| `Subheading` | `h3` | `h3` | `--font-size-h3`, `--line-height-heading`, `--color-heading` |
+| Variation        | `as` | `size`    | Tokens                                                                                  |
+| ---------------- | ---- | --------- | --------------------------------------------------------------------------------------- |
+| `PageHeading`    | `h1` | `display` | `--font-size-display`, `--line-height-display`, `--tracking-display`, `--color-heading` |
+| `SectionHeading` | `h2` | `h2`      | `--font-size-h2`, `--line-height-heading`, `--color-heading`                            |
+| `Subheading`     | `h3` | `h3`      | `--font-size-h3`, `--line-height-heading`, `--color-heading`                            |
 
 - Rules: `as` and `size` are separate so heading order stays semantic while the visual size can
   differ. `PageHeading`, `SectionHeading` and `Subheading` are the only three canned variations, and
@@ -45,20 +45,20 @@ interface HeadingProps extends astroHTML.JSX.HTMLAttributes {
 
 ```ts
 interface TextProps extends astroHTML.JSX.HTMLAttributes {
-  as?: 'p' | 'span' | 'strong' | 'em' | 'small';  // default 'p'
+  as?: 'p' | 'span' | 'strong' | 'em' | 'small'; // default 'p'
   size?: 'body-lg' | 'body' | 'small' | 'caption'; // default 'body'
   tone?: 'default' | 'muted' | 'destructive' | 'success';
-  prose?: boolean;   // caps measure at --container-measure
+  prose?: boolean; // caps measure at --container-measure
 }
 ```
 
-| `tone` | Token | Use |
-| --- | --- | --- |
-| `default` | `--color-foreground` | Body copy |
-| `subheader` | `--color-subheader-foreground` | The line under a heading: collection descriptions, resource subtitles |
-| `muted` | `--color-muted-foreground` | Metadata, captions, form hints |
-| `destructive` | `--color-destructive` | Field errors |
-| `success` | `--color-success` | Sent confirmation |
+| `tone`        | Token                          | Use                                                                   |
+| ------------- | ------------------------------ | --------------------------------------------------------------------- |
+| `default`     | `--color-foreground`           | Body copy                                                             |
+| `subheader`   | `--color-subheader-foreground` | The line under a heading: collection descriptions, resource subtitles |
+| `muted`       | `--color-muted-foreground`     | Metadata, captions, form hints                                        |
+| `destructive` | `--color-destructive`          | Field errors                                                          |
+| `success`     | `--color-success`              | Sent confirmation                                                     |
 
 - Test: renders `p` by default, `span` when asked, maps `tone` to its token class.
 
@@ -66,16 +66,16 @@ interface TextProps extends astroHTML.JSX.HTMLAttributes {
 
 ```ts
 interface LinkProps extends astroHTML.JSX.AnchorHTMLAttributes {
-  href: string;                       // required
-  external?: boolean;                 // adds target/rel and an accessible hint
-  variant?: 'inline' | 'button';      // default 'inline'
+  href: string; // required
+  external?: boolean; // adds target/rel and an accessible hint
+  variant?: 'inline' | 'button'; // default 'inline'
 }
 ```
 
-| Variant | Tokens |
-| --- | --- |
+| Variant  | Tokens                                                    |
+| -------- | --------------------------------------------------------- |
 | `inline` | `--link-fg`, `--link-hover-fg`, `--link-underline-offset` |
-| `button` | delegates to the Starwind `Button` as a link (see below) |
+| `button` | delegates to the Starwind `Button` as a link (see below)  |
 
 - A11y: `external` renders `target="_blank"` with `rel="noopener noreferrer"` and appends a
   visually-hidden "(opens in a new tab)". Links are never an empty anchor or `href="#"`.
@@ -85,11 +85,11 @@ interface LinkProps extends astroHTML.JSX.AnchorHTMLAttributes {
 
 ```ts
 interface BoxProps extends astroHTML.JSX.HTMLAttributes {
-  as?: 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer';  // default 'div'
-  padding?: 'none' | 'sm' | 'md' | 'lg';   // none | --spacing-stack-md | --card-padding | --spacing-section-y-sm
+  as?: 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer'; // default 'div'
+  padding?: 'none' | 'sm' | 'md' | 'lg'; // none | --spacing-stack-md | --card-padding | --spacing-section-y-sm
   background?: 'none' | 'card' | 'subtle'; // --color-card | --color-surface-subtle
   radius?: 'none' | 'control' | 'card';
-  border?: boolean;                        // --divider-width solid --color-border
+  border?: boolean; // --divider-width solid --color-border
   shadow?: 'none' | 'sm' | 'md';
 }
 ```
@@ -101,10 +101,10 @@ interface BoxProps extends astroHTML.JSX.HTMLAttributes {
 ```ts
 interface StackProps extends astroHTML.JSX.HTMLAttributes {
   as?: 'div' | 'ul' | 'section';
-  direction?: 'column' | 'row';        // default 'column'
-  gap?: 'sm' | 'md' | 'lg';            // --spacing-stack-sm / -md / -lg
+  direction?: 'column' | 'row'; // default 'column'
+  gap?: 'sm' | 'md' | 'lg'; // --spacing-stack-sm / -md / -lg
   align?: 'start' | 'center' | 'end' | 'stretch';
-  wrap?: boolean;                      // row only
+  wrap?: boolean; // row only
 }
 ```
 
@@ -115,9 +115,9 @@ interface StackProps extends astroHTML.JSX.HTMLAttributes {
 ```ts
 interface GridProps extends astroHTML.JSX.HTMLAttributes {
   as?: 'div' | 'ul' | 'section';
-  columns?: 1 | 2;            // default 2; a card grid is never wider than two per row
+  columns?: 1 | 2; // default 2; a card grid is never wider than two per row
   gap?: 'sm' | 'md' | 'lg';
-  equal?: boolean;            // default true: every track is minmax(0, 1fr)
+  equal?: boolean; // default true: every track is minmax(0, 1fr)
 }
 ```
 
@@ -133,12 +133,12 @@ interface GridProps extends astroHTML.JSX.HTMLAttributes {
 
 ```ts
 interface ListProps extends astroHTML.JSX.HTMLAttributes {
-  as?: 'ul' | 'ol';        // default 'ul'
+  as?: 'ul' | 'ol'; // default 'ul'
   variant?: 'plain' | 'bulleted' | 'numbered';
   gap?: 'sm' | 'md';
 }
 interface ListItemProps extends astroHTML.JSX.HTMLAttributes {
-  marker?: boolean;        // keep the marker (default true for bulleted/numbered)
+  marker?: boolean; // keep the marker (default true for bulleted/numbered)
 }
 ```
 
@@ -154,9 +154,9 @@ list and not a row of pill links.
 
 ```ts
 interface NavMenuProps {
-  label: string;                 // trigger text, e.g. "Jump to section"
-  items: NavItem[];              // { href: string; label: string } -> one DropdownLinkItem each
-  align?: 'start' | 'center' | 'end';   // DropdownContent alignment, default 'start'
+  label: string; // trigger text, e.g. "Jump to section"
+  items: NavItem[]; // { href: string; label: string } -> one DropdownLinkItem each
+  align?: 'start' | 'center' | 'end'; // DropdownContent alignment, default 'start'
 }
 ```
 
@@ -168,16 +168,18 @@ Composition (Starwind names, from its Dropdown docs):
     <Button variant="outline">{label}</Button>
   </DropdownTrigger>
   <DropdownContent align="start">
-    {items.map((item) => <DropdownLinkItem href={item.href}>{item.label}</DropdownLinkItem>)}
+    {items.map((item) => (
+      <DropdownLinkItem href={item.href}>{item.label}</DropdownLinkItem>
+    ))}
   </DropdownContent>
 </Dropdown>
 ```
 
-| Part | Token |
-| --- | --- |
-| Trigger | Starwind `Button` variant `outline` (`--button-secondary-bg`, `--button-radius`, `--button-min-height`) |
-| Panel | `--menu-bg`, `--menu-border`, `--menu-radius`, `--menu-shadow`, `--menu-padding`, `--menu-min-width` |
-| Item | `--menu-fg`, `--menu-item-padding-x/y`, `--menu-item-radius`; hover `--menu-item-hover-bg` / `--menu-item-hover-fg` |
+| Part    | Token                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------- |
+| Trigger | Starwind `Button` variant `outline` (`--button-secondary-bg`, `--button-radius`, `--button-min-height`)             |
+| Panel   | `--menu-bg`, `--menu-border`, `--menu-radius`, `--menu-shadow`, `--menu-padding`, `--menu-min-width`                |
+| Item    | `--menu-fg`, `--menu-item-padding-x/y`, `--menu-item-radius`; hover `--menu-item-hover-bg` / `--menu-item-hover-fg` |
 
 - `DropdownLinkItem` renders a native anchor, so the destinations are real links with real hrefs.
 - The trigger carries the accessible name and the menu exposes the Starwind runtime's menu keyboard
@@ -192,8 +194,8 @@ Composition (Starwind names, from its Dropdown docs):
 
 ```ts
 interface SectionProps extends astroHTML.JSX.HTMLAttributes {
-  labelledBy: string;      // required: id of the heading inside the section
-  size?: 'sm' | 'md' | 'lg';   // sm/md use --section-padding-y-sm, lg uses --section-padding-y
+  labelledBy: string; // required: id of the heading inside the section
+  size?: 'sm' | 'md' | 'lg'; // sm/md use --section-padding-y-sm, lg uses --section-padding-y
   container?: 'prose' | 'default' | 'wide' | 'none';
 }
 ```
@@ -206,7 +208,7 @@ interface SectionProps extends astroHTML.JSX.HTMLAttributes {
 
 ```ts
 interface DividerProps extends astroHTML.JSX.HTMLAttributes {
-  spacing?: 'sm' | 'md' | 'lg';   // md = --divider-spacing-y
+  spacing?: 'sm' | 'md' | 'lg'; // md = --divider-spacing-y
 }
 ```
 
@@ -217,20 +219,19 @@ interface DividerProps extends astroHTML.JSX.HTMLAttributes {
 
 ```ts
 interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
-  attribution?: string;        // name and role line
-  source?: { label: string; href: string };   // optional credit link, e.g. "AngelList.co"
-  centered?: boolean;          // hero placement
-  paragraphs?: string[];       // multi-paragraph quotations
+  attribution?: string; // name and role line
+  source?: { label: string; href: string }; // optional credit link, e.g. "AngelList.co"
+  centered?: boolean; // hero placement
+  paragraphs?: string[]; // multi-paragraph quotations
 }
 ```
 
-| Property | Value | Token |
-| --- | --- | --- |
-| Text | body, larger than prose | `--quote-fg`, `--quote-font-size` |
-| Attribution | small, muted, under the quote, indented by `--spacing-stack-md` | `--quote-attribution`, `--font-size-small` |
-| Border / outline | **none** | — |
-| Max width | prose measure | `--container-measure` |
-
+| Property         | Value                                                           | Token                                      |
+| ---------------- | --------------------------------------------------------------- | ------------------------------------------ |
+| Text             | body, larger than prose                                         | `--quote-fg`, `--quote-font-size`          |
+| Attribution      | small, muted, under the quote, indented by `--spacing-stack-md` | `--quote-attribution`, `--font-size-small` |
+| Border / outline | **none**                                                        | —                                          |
+| Max width        | prose measure                                                   | `--container-measure`                      |
 
 - No left rule, no rule of any kind and no quote-mark decoration. The quote is set in larger type
   with the attribution underneath.
@@ -255,21 +256,21 @@ It is deliberately **not** a card grid: no card surface, no shadow, no equal-wid
 
 ```ts
 interface ServiceProps {
-  index: string;            // "01".."03", rendered in --service-index-size on --service-index-fg
-  title: string;            // h3
-  deliverables: string[];   // wrapped inline list, border separator between items
-  links?: { label: string; href: string }[];   // optional outbound links to the products that service ships
+  index: string; // "01".."03", rendered in --service-index-size on --service-index-fg
+  title: string; // h3
+  deliverables: string[]; // wrapped inline list, border separator between items
+  links?: { label: string; href: string }[]; // optional outbound links to the products that service ships
 }
 ```
 
-| Part | Tokens |
-| --- | --- |
-| Row | `--service-padding-y`, `--service-gap`, `--service-rule` top and bottom |
-| Index column | `--service-index-width`, `--service-index-size`, `--service-index-fg`, tabular numerals |
-| Title | `Heading as="h3"` |
-| Deliverables | `--service-items-fg`, wrapped inline list with a `--divider-width` separator between items |
+| Part           | Tokens                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| Row            | `--service-padding-y`, `--service-gap`, `--service-rule` top and bottom                                         |
+| Index column   | `--service-index-width`, `--service-index-size`, `--service-index-fg`, tabular numerals                         |
+| Title          | `Heading as="h3"`                                                                                               |
+| Deliverables   | `--service-items-fg`, wrapped inline list with a `--divider-width` separator between items                      |
 | Outbound links | `--color-link`, `--font-size-small`, weight 600, in a wrapped `.service__links` row at `--spacing-stack-lg` gap |
-| Narrow screens | the index sits above the title and the item separators collapse |
+| Narrow screens | the index sits above the title and the item separators collapse                                                 |
 
 - Used by: `services.html` only. `Card` stays the component for project, resource and photography
   entries — do not reach for it here.
@@ -286,7 +287,7 @@ The inquiry form's service picker is the platform select, styled with the input 
 
 ```ts
 interface NativeSelectProps extends astroHTML.JSX.SelectHTMLAttributes<string> {
-  label: string;            // required, bound with for/id
+  label: string; // required, bound with for/id
   options: { value: string; label: string }[];
 }
 ```
@@ -301,27 +302,27 @@ The Home brand hero that sits at the top of `<main>`.
 
 ```ts
 interface HeroProps {
-  statement: string;      // required: the brand line, right column, largest text on the page
-  identity: string;       // required: the person's name, left column, rendered as the h1
-  tagline?: string;       // the frozen "Engineer | Designer | Photographer", left column
-  quote?: QuoteProps;     // the Home testimonial, left column under the name and titles
-  image?: string;         // masked background photograph, default the hero asset
+  statement: string; // required: the brand line, right column, largest text on the page
+  identity: string; // required: the person's name, left column, rendered as the h1
+  tagline?: string; // the frozen "Engineer | Designer | Photographer", left column
+  quote?: QuoteProps; // the Home testimonial, left column under the name and titles
+  image?: string; // masked background photograph, default the hero asset
 }
 ```
 
 There is **no action slot**: the hero carries no buttons.
 
-| Part | Column | Element | Tokens |
-| --- | --- | --- | --- |
-| Identity | left | `h1` | `--hero-identity-size` (3.25rem), `--line-height-heading`, `--color-hero-foreground` |
-| Tagline | left | `p.hero__tagline` | `--hero-tagline-size` (1.75rem), `--color-hero-muted-foreground` (#DCE1E8) — brand hero only |
-| Quote | left | `figure.quote` | `--hero-quote-size` (1rem), `--color-hero-foreground`, attribution `--color-hero-muted-foreground`, `--hero-quote-gap` (2rem) above, capped at `--container-measure`; **own panel** — `--hero-quote-bg` (dark grey `#0B0E1380`, 50%), `--hero-quote-panel-padding`, `--hero-quote-panel-radius` |
-| Name → titles | left | — | `--hero-title-gap` (0.5rem, the standard stack gap); the column sets gaps per element |
-| Statement | right | `p` | `--hero-statement-size` (clamp 3rem–4.75rem), `--hero-statement-line-height`, `--tracking-display`, `--color-hero-foreground` |
-| Grid | — | `div` | `repeat(2, minmax(0, 1fr))`, `--hero-column-gap` (5rem) gap, `--hero-max-width` (96rem), `--spacing-gutter` side padding; stacks below 768px at `--spacing-stack-lg` |
-| Backdrop | — | `::before` | the hero photograph, `cover`, `center 70%` |
-| Scrim | — | `::after` | `--hero-scrim` — black at 50%, one value at every width |
-| Band | — | `section` | `min-height: --hero-full-height`, `--color-surface-subtle` fallback while loading, `--hero-padding-y`, bottom rule |
+| Part          | Column | Element           | Tokens                                                                                                                                                                                                                                                                                          |
+| ------------- | ------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity      | left   | `h1`              | `--hero-identity-size` (3.25rem), `--line-height-heading`, `--color-hero-foreground`                                                                                                                                                                                                            |
+| Tagline       | left   | `p.hero__tagline` | `--hero-tagline-size` (1.75rem), `--color-hero-muted-foreground` (#DCE1E8) — brand hero only                                                                                                                                                                                                    |
+| Quote         | left   | `figure.quote`    | `--hero-quote-size` (1rem), `--color-hero-foreground`, attribution `--color-hero-muted-foreground`, `--hero-quote-gap` (2rem) above, capped at `--container-measure`; **own panel** — `--hero-quote-bg` (dark grey `#0B0E1380`, 50%), `--hero-quote-panel-padding`, `--hero-quote-panel-radius` |
+| Name → titles | left   | —                 | `--hero-title-gap` (0.5rem, the standard stack gap); the column sets gaps per element                                                                                                                                                                                                           |
+| Statement     | right  | `p`               | `--hero-statement-size` (clamp 3rem–4.75rem), `--hero-statement-line-height`, `--tracking-display`, `--color-hero-foreground`                                                                                                                                                                   |
+| Grid          | —      | `div`             | `repeat(2, minmax(0, 1fr))`, `--hero-column-gap` (5rem) gap, `--hero-max-width` (96rem), `--spacing-gutter` side padding; stacks below 768px at `--spacing-stack-lg`                                                                                                                            |
+| Backdrop      | —      | `::before`        | the hero photograph, `cover`, `center 70%`                                                                                                                                                                                                                                                      |
+| Scrim         | —      | `::after`         | `--hero-scrim` — black at 50%, one value at every width                                                                                                                                                                                                                                         |
+| Band          | —      | `section`         | `min-height: --hero-full-height`, `--color-surface-subtle` fallback while loading, `--hero-padding-y`, bottom rule                                                                                                                                                                              |
 
 - The band fills the viewport below the sticky header: `--hero-full-height` is
   `calc(100svh - var(--nav-height))`, content vertically centred.
@@ -355,20 +356,23 @@ page hero never uses `--color-hero-*` tokens.
 ### SiteNav
 
 ```ts
-interface NavItem { href: string; label: string; }
+interface NavItem {
+  href: string;
+  label: string;
+}
 interface SiteNavProps {
-  items: NavItem[];        // Home, Photography, About Me, Resources, Contact (GC-12 owns the list)
-  currentPath: string;     // marks the active item with aria-current="page"
-  brand?: string;          // default "gcodes.io"
+  items: NavItem[]; // Home, Photography, About Me, Resources, Contact (GC-12 owns the list)
+  currentPath: string; // marks the active item with aria-current="page"
+  brand?: string; // default "gcodes.io"
 }
 ```
 
-| State | Background | Link | Token |
-| --- | --- | --- | --- |
-| Default | `--nav-bg` | `--nav-link` | `--nav-link`, `--nav-padding-x` |
-| Hover | — | `--nav-link-hover` | `--duration-interactive` |
-| Current page | — | `--nav-link-active`, weight 600 | `aria-current="page"` |
-| Focus | ring visible | — | `--focus-width`, `--focus-ring` |
+| State        | Background   | Link                            | Token                           |
+| ------------ | ------------ | ------------------------------- | ------------------------------- |
+| Default      | `--nav-bg`   | `--nav-link`                    | `--nav-link`, `--nav-padding-x` |
+| Hover        | —            | `--nav-link-hover`              | `--duration-interactive`        |
+| Current page | —            | `--nav-link-active`, weight 600 | `aria-current="page"`           |
+| Focus        | ring visible | —                               | `--focus-width`, `--focus-ring` |
 
 - The header spans `--container-ultra` with `--nav-padding-x` side padding, matching the hero capsule
   so the brand lines up with the hero text.
@@ -381,7 +385,7 @@ interface SiteNavProps {
 
 ```ts
 interface SiteFooterProps {
-  copyright?: string;   // default "Copyright © Gilberto Garcia 2022 · All Rights Reserved"
+  copyright?: string; // default "Copyright © Gilberto Garcia 2022 · All Rights Reserved"
   links?: NavItem[];
 }
 ```
@@ -393,11 +397,11 @@ interface SiteFooterProps {
 
 ```ts
 interface SEOHeadProps {
-  title: string;                 // required, rendered as <title>
-  description?: string;          // meta description
-  canonical?: string;            // absolute URL
-  image?: string;                // social preview image
-  noindex?: boolean;             // robots meta
+  title: string; // required, rendered as <title>
+  description?: string; // meta description
+  canonical?: string; // absolute URL
+  image?: string; // social preview image
+  noindex?: boolean; // robots meta
 }
 ```
 
@@ -415,12 +419,12 @@ no colour literal is introduced.
 
 ### Button
 
-| Property | Default | Hover | Active | Focus | Disabled |
-| --- | --- | --- | --- | --- | --- |
-| Background | `--button-bg` | `--button-hover-bg` | `--button-hover-bg` | `--button-bg` | `--button-disabled-bg` |
-| Text | `--button-fg` | `--button-fg` | `--button-fg` | `--button-fg` | `--button-disabled-fg` |
-| Ring | none | none | none | `--focus-ring` | none |
-| Cursor | pointer | pointer | pointer | pointer | not-allowed |
+| Property   | Default       | Hover               | Active              | Focus          | Disabled               |
+| ---------- | ------------- | ------------------- | ------------------- | -------------- | ---------------------- |
+| Background | `--button-bg` | `--button-hover-bg` | `--button-hover-bg` | `--button-bg`  | `--button-disabled-bg` |
+| Text       | `--button-fg` | `--button-fg`       | `--button-fg`       | `--button-fg`  | `--button-disabled-fg` |
+| Ring       | none          | none                | none                | `--focus-ring` | none                   |
+| Cursor     | pointer       | pointer             | pointer             | pointer        | not-allowed            |
 
 Variants: `primary` (above), `secondary` (`--button-secondary-bg/-fg`, hover
 `--button-secondary-hover-bg`). Minimum height `--button-min-height` (2.75rem touch target).
@@ -428,13 +432,13 @@ Used by: Home "More About Me" and "View More", Contact submit, error retry.
 
 ### Input and Textarea
 
-| Property | Default | Focus | Invalid | Disabled |
-| --- | --- | --- | --- | --- |
-| Background | `--input-bg` | `--input-bg` | `--input-bg` | `--color-muted` |
-| Border | `--input-border` | `--input-border-focus` | `--color-destructive` | `--color-border` |
-| Text | `--input-fg` | `--input-fg` | `--input-fg` | `--color-muted-foreground` |
-| Placeholder | `--input-placeholder` | — | — | — |
-| Ring | none | `--focus-ring` | `--focus-ring` | none |
+| Property    | Default               | Focus                  | Invalid               | Disabled                   |
+| ----------- | --------------------- | ---------------------- | --------------------- | -------------------------- |
+| Background  | `--input-bg`          | `--input-bg`           | `--input-bg`          | `--color-muted`            |
+| Border      | `--input-border`      | `--input-border-focus` | `--color-destructive` | `--color-border`           |
+| Text        | `--input-fg`          | `--input-fg`           | `--input-fg`          | `--color-muted-foreground` |
+| Placeholder | `--input-placeholder` | —                      | —                     | —                          |
+| Ring        | none                  | `--focus-ring`         | `--focus-ring`        | none                       |
 
 - Heights: `--input-min-height`, textarea `--input-textarea-min-height`.
 - Every field has a `label for`/`id` pair; errors are announced with `aria-describedby` pointing at
@@ -443,13 +447,13 @@ Used by: Home "More About Me" and "View More", Contact submit, error retry.
 
 ### Card
 
-| Property | Default | Hover |
-| --- | --- | --- |
-| Background | `--card-bg` | `--card-bg` |
-| Border | `--divider-width solid --card-border` | same |
-| Shadow | `--card-shadow` | `--card-shadow-hover` |
-| Radius | `--card-radius` | same |
-| Padding | `--card-padding` | same |
+| Property   | Default                               | Hover                 |
+| ---------- | ------------------------------------- | --------------------- |
+| Background | `--card-bg`                           | `--card-bg`           |
+| Border     | `--divider-width solid --card-border` | same                  |
+| Shadow     | `--card-shadow`                       | `--card-shadow-hover` |
+| Radius     | `--card-radius`                       | same                  |
+| Padding    | `--card-padding`                      | same                  |
 
 - Used by: Home project cards (5), Resources entries (14), Photography collection cards (10).
 - Always sits in a two-column `Grid`, so every card renders at the same width.
@@ -459,18 +463,21 @@ profile row, and the vertical gap between both follows the quotation's own parag
 
 ```ts
 interface CardIntroProps extends CardProps {
-  quote?: QuoteProps;                                                     // rendered above the profile row
-  profile?: { media: { src: string; alt: string; width: number; height: number }; body: string };
+  quote?: QuoteProps; // rendered above the profile row
+  profile?: {
+    media: { src: string; alt: string; width: number; height: number };
+    body: string;
+  };
 }
 ```
 
-| Part | Token |
-| --- | --- |
-| Stack gap | `--card-intro-gap` (`--spacing-stack-md`, the quote's paragraph rhythm) |
-| Quote | pull quote: `--card-intro-quote-size` (1.5rem), `--card-intro-quote-line-height` (1.25), italic, `--card-intro-quote-fg` (`--color-heading`), centred, capped at `--container-measure` |
-| Profile row | `--spacing-stack-lg` gap, stacks and centres below 768px |
-| Image | `--profile-image-size`, `--profile-image-radius`, `background: --gallery-tile-bg` while loading |
-| Text | `--card-fg`, `--card-gap` between paragraphs |
+| Part        | Token                                                                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack gap   | `--card-intro-gap` (`--spacing-stack-md`, the quote's paragraph rhythm)                                                                                                                |
+| Quote       | pull quote: `--card-intro-quote-size` (1.5rem), `--card-intro-quote-line-height` (1.25), italic, `--card-intro-quote-fg` (`--color-heading`), centred, capped at `--container-measure` |
+| Profile row | `--spacing-stack-lg` gap, stacks and centres below 768px                                                                                                                               |
+| Image       | `--profile-image-size`, `--profile-image-radius`, `background: --gallery-tile-bg` while loading                                                                                        |
+| Text        | `--card-fg`, `--card-gap` between paragraphs                                                                                                                                           |
 
 ### Carousel
 
@@ -491,7 +498,9 @@ import PageHeading from './PageHeading.astro';
 
 describe('PageHeading', () => {
   it('renders an h1', async () => {
-    expect(await renderAstro(PageHeading, { children: 'Gilberto Garcia' })).toContain('<h1');
+    expect(
+      await renderAstro(PageHeading, { children: 'Gilberto Garcia' }),
+    ).toContain('<h1');
   });
 });
 ```

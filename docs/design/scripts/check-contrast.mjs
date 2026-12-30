@@ -57,7 +57,10 @@ const pairs = [
 function get(tokens, keyPath) {
   return keyPath
     .split('.')
-    .reduce((node, key) => (node === undefined ? undefined : node[key]), tokens);
+    .reduce(
+      (node, key) => (node === undefined ? undefined : node[key]),
+      tokens,
+    );
 }
 
 function resolveValue(tokens, keyPath) {
@@ -70,7 +73,9 @@ function resolveValue(tokens, keyPath) {
 
 function toRgb(hex) {
   const value = hex.replace('#', '').slice(0, 6);
-  return [0, 2, 4].map((offset) => Number.parseInt(value.slice(offset, offset + 2), 16));
+  return [0, 2, 4].map((offset) =>
+    Number.parseInt(value.slice(offset, offset + 2), 16),
+  );
 }
 
 function luminance(hex) {
@@ -82,7 +87,9 @@ function luminance(hex) {
 }
 
 function contrast(first, second) {
-  const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  const [light, dark] = [luminance(first), luminance(second)].sort(
+    (a, b) => b - a,
+  );
   return (light + 0.05) / (dark + 0.05);
 }
 
@@ -91,9 +98,10 @@ function themeColors(tokens, dark) {
   const overrides = dark ? tokens.dark.semantic.color : {};
   const colors = {};
   for (const name of names) {
-    const keyPath = name in overrides
-      ? `dark.semantic.color.${name}`
-      : `semantic.color.${name}`;
+    const keyPath =
+      name in overrides
+        ? `dark.semantic.color.${name}`
+        : `semantic.color.${name}`;
     colors[name] = resolveValue(tokens, keyPath);
   }
   return colors;
@@ -116,7 +124,8 @@ function report(theme, colors) {
 }
 
 const tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
-const failures = report('light', themeColors(tokens, false)) +
+const failures =
+  report('light', themeColors(tokens, false)) +
   report('dark', themeColors(tokens, true));
 
 if (failures > 0) {

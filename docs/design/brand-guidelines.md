@@ -3,13 +3,13 @@
 Design direction for the portfolio rebuild. The mockups under `docs/design/mockups/` implement
 this document, and `docs/design/design-tokens.json` is the machine-readable source behind it.
 
-| Consumed by | What it takes from here |
-| --- | --- |
+| Consumed by                | What it takes from here                                                           |
+| -------------------------- | --------------------------------------------------------------------------------- |
 | GC-11 (design token layer) | The three-layer token architecture, the semantic colour names, the dark overrides |
-| GC-12 (BaseLayout shell) | Nav, footer, skip link, container widths, page rhythm |
-| GC-13 (shared components) | Type scale, spacing, states, token usage per component |
-| GC-17 to GC-21 (pages) | Page composition, section rhythm, copy treatment |
-| GC-24 (responsive check) | The 320px to 1920px layout rules |
+| GC-12 (BaseLayout shell)   | Nav, footer, skip link, container widths, page rhythm                             |
+| GC-13 (shared components)  | Type scale, spacing, states, token usage per component                            |
+| GC-17 to GC-21 (pages)     | Page composition, section rhythm, copy treatment                                  |
+| GC-24 (responsive check)   | The 320px to 1920px layout rules                                                  |
 
 ## Identity
 
@@ -19,14 +19,14 @@ as a preview at the bottom of the Home page.
 
 **What the v1 site established, and what v2 keeps:**
 
-| v1 | v2 |
-| --- | --- |
-| Dark navbar over a light page | Same contrast idea, expressed as semantic tokens so it flips with the OS theme |
-| Centred hero with name and tagline | Kept — the hero is centred and the tagline stays verbatim |
-| "Engineer \| Designer \| Photographer" | Verbatim, not reworded |
-| Bootstrap blue primary action | A more vibrant cerulean accent, still the single action colour |
-| Card per project / per resource | Kept, with a tighter type scale and 4:3 photo tiles |
-| Lightbox gallery | Starwind UI carousel, opened from a gallery tile (GC-18) |
+| v1                                     | v2                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------ |
+| Dark navbar over a light page          | Same contrast idea, expressed as semantic tokens so it flips with the OS theme |
+| Centred hero with name and tagline     | Kept — the hero is centred and the tagline stays verbatim                      |
+| "Engineer \| Designer \| Photographer" | Verbatim, not reworded                                                         |
+| Bootstrap blue primary action          | A more vibrant cerulean accent, still the single action colour                 |
+| Card per project / per resource        | Kept, with a tighter type scale and 4:3 photo tiles                            |
+| Lightbox gallery                       | Starwind UI carousel, opened from a gallery tile (GC-18)                       |
 
 **What v2 changes:** the type is a system stack instead of Bootstrap defaults, spacing comes from a
 4px scale, colour comes from tokens rather than literals, and the theme follows the operating
@@ -54,10 +54,10 @@ component tokens and the dark overrides; `docs/design/design-tokens.css` is gene
 
 ```css
 /* primitive: raw value */
---primitive-color-cerulean-600: #006BBD;
+--primitive-color-cerulean-600: #006bbd;
 
 /* semantic: purpose, and the only layer components read for colour */
---color-primary: #006BBD;
+--color-primary: #006bbd;
 
 /* component: indirection through the semantic layer so it flips with the theme */
 --button-bg: var(--color-primary);
@@ -78,13 +78,13 @@ component tokens and the dark overrides; `docs/design/design-tokens.css` is gene
 
 **Palette roles**
 
-| Role | Semantic tokens | Note |
-| --- | --- | --- |
-| Page and surfaces | `background`, `card`, `popover`, `surface-subtle` | Photo-forward site: neutrals carry the page so photographs carry the colour |
-| Text | `foreground`, `heading`, `subheader-foreground`, `muted-foreground`, `card-foreground` | `heading` is the darkest neutral; `subheader-foreground` carries the line under a heading (collection descriptions, resource subtitles) at 9.13–9.70:1 in light; `muted-foreground` is for metadata, never body copy |
-| Action | `primary`, `primary-hover`, `primary-foreground` | One action colour per view |
-| Status | `destructive`, `success`, `warning` (+ `-foreground`) | Contact form validation and confirmation only |
-| Lines | `border`, `input`, `ring` | `border` is decorative; `input` and `ring` meet 3:1 as UI boundaries |
+| Role              | Semantic tokens                                                                        | Note                                                                                                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page and surfaces | `background`, `card`, `popover`, `surface-subtle`                                      | Photo-forward site: neutrals carry the page so photographs carry the colour                                                                                                                                          |
+| Text              | `foreground`, `heading`, `subheader-foreground`, `muted-foreground`, `card-foreground` | `heading` is the darkest neutral; `subheader-foreground` carries the line under a heading (collection descriptions, resource subtitles) at 9.13–9.70:1 in light; `muted-foreground` is for metadata, never body copy |
+| Action            | `primary`, `primary-hover`, `primary-foreground`                                       | One action colour per view                                                                                                                                                                                           |
+| Status            | `destructive`, `success`, `warning` (+ `-foreground`)                                  | Contact form validation and confirmation only                                                                                                                                                                        |
+| Lines             | `border`, `input`, `ring`                                                              | `border` is decorative; `input` and `ring` meet 3:1 as UI boundaries                                                                                                                                                 |
 
 The neutral ramp is cool (a touch of blue) so it sits with the cerulean accent without going grey-dead,
 and the status colours are used at most once per page.
@@ -94,22 +94,24 @@ and the status colours are used at most once per page.
 System stacks only — no webfont request, which keeps the mobile Lighthouse budget intact.
 
 ```css
---font-family-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, …;
---font-family-heading: ui-sans-serif, system-ui, …;  /* same stack; the slot for a display face later */
---font-family-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, …;
+--font-family-body:
+  ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, …;
+--font-family-heading:
+  ui-sans-serif, system-ui, …; /* same stack; the slot for a display face later */
+--font-family-code: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, …;
 ```
 
-| Token | Size | Line height | Use |
-| --- | --- | --- | --- |
-| `--font-size-display` | `clamp(2.5rem, 6vw, 4rem)` | `--line-height-display` (1.1) | Hero name, page titles |
-| `--font-size-h1` | 2.75rem | heading (1.25) | One per page, the hero title |
-| `--font-size-h2` | 1.875rem | heading | Section headings |
-| `--font-size-h3` | 1.25rem | heading | Card titles |
-| `--font-size-h4` | 1.125rem | heading | Minor headings |
-| `--font-size-body-lg` | 1.125rem | body (1.5) | Lead paragraphs |
-| `--font-size-body` | 1rem | body | Default |
-| `--font-size-small` | 0.875rem | body | Card copy, nav, buttons |
-| `--font-size-caption` | 0.75rem | body | Captions, photo counts |
+| Token                 | Size                       | Line height                   | Use                          |
+| --------------------- | -------------------------- | ----------------------------- | ---------------------------- |
+| `--font-size-display` | `clamp(2.5rem, 6vw, 4rem)` | `--line-height-display` (1.1) | Hero name, page titles       |
+| `--font-size-h1`      | 2.75rem                    | heading (1.25)                | One per page, the hero title |
+| `--font-size-h2`      | 1.875rem                   | heading                       | Section headings             |
+| `--font-size-h3`      | 1.25rem                    | heading                       | Card titles                  |
+| `--font-size-h4`      | 1.125rem                   | heading                       | Minor headings               |
+| `--font-size-body-lg` | 1.125rem                   | body (1.5)                    | Lead paragraphs              |
+| `--font-size-body`    | 1rem                       | body                          | Default                      |
+| `--font-size-small`   | 0.875rem                   | body                          | Card copy, nav, buttons      |
+| `--font-size-caption` | 0.75rem                    | body                          | Captions, photo counts       |
 
 - Measure is capped at `--container-measure` (68ch) for prose.
 - Tracking: `--tracking-display` (-0.02em) on display and headings, `--tracking-body` (0) elsewhere.
@@ -148,12 +150,12 @@ The Home page opens with a **full-screen** brand hero that sits at the top of `<
   6.95:1 to 12.15:1 at the 99th percentile (desktop, muted token; 10.99:1 at the brightest pixel). No
   border — the panel is a surface, not an outline.
 
-| Column | Element | Size | Note |
-| --- | --- | --- | --- |
-| Left | `h1` name | `--hero-identity-size` (3.25rem) | `Gilberto Garcia` — stays the document heading, on `--color-hero-foreground` |
-| Left | `p` titles | `--hero-tagline-size` (1.75rem) | `Engineer \| Designer \| Photographer`, verbatim, on `--color-hero-muted-foreground` |
-| Left | `figure.quote` | `--hero-quote-size` (1rem) | The David Tian testimonial, under the name and titles, on **its own panel**; quotation flush, attribution indented |
-| Right | `p` statement | `--hero-statement-size` (clamp 3rem–4.75rem) | `Let's build something they'll remember`, the loudest line on the page |
+| Column | Element        | Size                                         | Note                                                                                                               |
+| ------ | -------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Left   | `h1` name      | `--hero-identity-size` (3.25rem)             | `Gilberto Garcia` — stays the document heading, on `--color-hero-foreground`                                       |
+| Left   | `p` titles     | `--hero-tagline-size` (1.75rem)              | `Engineer \| Designer \| Photographer`, verbatim, on `--color-hero-muted-foreground`                               |
+| Left   | `figure.quote` | `--hero-quote-size` (1rem)                   | The David Tian testimonial, under the name and titles, on **its own panel**; quotation flush, attribution indented |
+| Right  | `p` statement  | `--hero-statement-size` (clamp 3rem–4.75rem) | `Let's build something they'll remember`, the loudest line on the page                                             |
 
 ### Masked background image
 
@@ -162,8 +164,14 @@ a **black overlay at 50%** (`#00000080`) in front of it. The image stays visible
 top in light type.
 
 ```css
-.hero--brand::before { background-image: url('../../sample-img.jpg'); background-position: center 70%; background-size: cover; }
-.hero--brand::after  { background: var(--hero-scrim); }          /* black, 50% */
+.hero--brand::before {
+  background-image: url('../../sample-img.jpg');
+  background-position: center 70%;
+  background-size: cover;
+}
+.hero--brand::after {
+  background: var(--hero-scrim);
+} /* black, 50% */
 ```
 
 - **One overlay, both themes, every width.** The hero is a dark band over a photograph, so
@@ -197,14 +205,14 @@ the scrim, and reads the text-band contrast. It requires **AA at the 99th percen
 brightest pixel is shown for context. At 50% the overlay now clears AA even at the brightest single
 pixel in every viewport.
 
-| Viewport | Scrim | Column | p50 | p90 | p99 | max | Result |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| desktop 1440x820 | 50% black | left | 10.98:1 | 7.74:1 | 5.84:1 | 5.36:1 | pass |
-| desktop 1440x820 | 50% black | right | 9.89:1 | 7.19:1 | 5.71:1 | 4.74:1 | pass |
-| tablet 820x600 | 50% black | left | 10.85:1 | 7.64:1 | 5.85:1 | 5.36:1 | pass |
-| tablet 820x600 | 50% black | right | 9.91:1 | 7.09:1 | 5.70:1 | 4.74:1 | pass |
-| mobile 390x780 | 50% black | left | 10.01:1 | 6.55:1 | 4.97:1 | 5.22:1 | pass |
-| mobile 390x780 | 50% black | right | 9.98:1 | 6.65:1 | 5.60:1 | 5.32:1 | pass |
+| Viewport         | Scrim     | Column | p50     | p90    | p99    | max    | Result |
+| ---------------- | --------- | ------ | ------- | ------ | ------ | ------ | ------ |
+| desktop 1440x820 | 50% black | left   | 10.98:1 | 7.74:1 | 5.84:1 | 5.36:1 | pass   |
+| desktop 1440x820 | 50% black | right  | 9.89:1  | 7.19:1 | 5.71:1 | 4.74:1 | pass   |
+| tablet 820x600   | 50% black | left   | 10.85:1 | 7.64:1 | 5.85:1 | 5.36:1 | pass   |
+| tablet 820x600   | 50% black | right  | 9.91:1  | 7.09:1 | 5.70:1 | 4.74:1 | pass   |
+| mobile 390x780   | 50% black | left   | 10.01:1 | 6.55:1 | 4.97:1 | 5.22:1 | pass   |
+| mobile 390x780   | 50% black | right  | 9.98:1  | 6.65:1 | 5.60:1 | 5.32:1 | pass   |
 
 The muted text token is measured because it is the lighter of the two and therefore the tightest.
 
@@ -285,81 +293,81 @@ The muted text token is measured because it is the lighter of the two and theref
 
 Light theme:
 
-| Pair | Ratio | Need | Result |
-| --- | --- | --- | --- |
-| foreground on background | 16.11:1 | 4.5:1 | pass |
-| heading on background | 18.19:1 | 4.5:1 | pass |
-| heading on card | 19.33:1 | 4.5:1 | pass |
-| foreground on card | 17.12:1 | 4.5:1 | pass |
-| card-foreground on card | 17.12:1 | 4.5:1 | pass |
-| popover-foreground on popover | 17.12:1 | 4.5:1 | pass |
-| foreground on surface-subtle | 14.97:1 | 4.5:1 | pass |
-| muted-foreground on background | 6.29:1 | 4.5:1 | pass |
-| muted-foreground on card | 6.69:1 | 4.5:1 | pass |
-| muted-foreground on surface-subtle | 5.85:1 | 4.5:1 | pass |
-| subheader-foreground on background | 9.13:1 | 4.5:1 | pass |
-| subheader-foreground on card | 9.70:1 | 4.5:1 | pass |
-| subheader-foreground on surface-subtle | 8.48:1 | 4.5:1 | pass |
-| primary on background | 5.15:1 | 4.5:1 | pass |
-| primary-foreground on primary | 5.47:1 | 4.5:1 | pass |
-| primary-foreground on primary-hover | 8.19:1 | 4.5:1 | pass |
-| secondary-foreground on secondary | 14.97:1 | 4.5:1 | pass |
-| accent-foreground on accent | 11.19:1 | 4.5:1 | pass |
-| destructive-foreground on destructive | 6.40:1 | 4.5:1 | pass |
-| success-foreground on success | 5.38:1 | 4.5:1 | pass |
-| warning-foreground on warning | 4.69:1 | 4.5:1 | pass |
-| link on background | 7.71:1 | 4.5:1 | pass |
-| link on card | 8.19:1 | 4.5:1 | pass |
-| input on card | 4.36:1 | 3:1 | pass |
-| input on background | 4.11:1 | 3:1 | pass |
-| ring on background | 5.15:1 | 3:1 | pass |
-| ring on card | 5.47:1 | 3:1 | pass |
+| Pair                                   | Ratio   | Need  | Result |
+| -------------------------------------- | ------- | ----- | ------ |
+| foreground on background               | 16.11:1 | 4.5:1 | pass   |
+| heading on background                  | 18.19:1 | 4.5:1 | pass   |
+| heading on card                        | 19.33:1 | 4.5:1 | pass   |
+| foreground on card                     | 17.12:1 | 4.5:1 | pass   |
+| card-foreground on card                | 17.12:1 | 4.5:1 | pass   |
+| popover-foreground on popover          | 17.12:1 | 4.5:1 | pass   |
+| foreground on surface-subtle           | 14.97:1 | 4.5:1 | pass   |
+| muted-foreground on background         | 6.29:1  | 4.5:1 | pass   |
+| muted-foreground on card               | 6.69:1  | 4.5:1 | pass   |
+| muted-foreground on surface-subtle     | 5.85:1  | 4.5:1 | pass   |
+| subheader-foreground on background     | 9.13:1  | 4.5:1 | pass   |
+| subheader-foreground on card           | 9.70:1  | 4.5:1 | pass   |
+| subheader-foreground on surface-subtle | 8.48:1  | 4.5:1 | pass   |
+| primary on background                  | 5.15:1  | 4.5:1 | pass   |
+| primary-foreground on primary          | 5.47:1  | 4.5:1 | pass   |
+| primary-foreground on primary-hover    | 8.19:1  | 4.5:1 | pass   |
+| secondary-foreground on secondary      | 14.97:1 | 4.5:1 | pass   |
+| accent-foreground on accent            | 11.19:1 | 4.5:1 | pass   |
+| destructive-foreground on destructive  | 6.40:1  | 4.5:1 | pass   |
+| success-foreground on success          | 5.38:1  | 4.5:1 | pass   |
+| warning-foreground on warning          | 4.69:1  | 4.5:1 | pass   |
+| link on background                     | 7.71:1  | 4.5:1 | pass   |
+| link on card                           | 8.19:1  | 4.5:1 | pass   |
+| input on card                          | 4.36:1  | 3:1   | pass   |
+| input on background                    | 4.11:1  | 3:1   | pass   |
+| ring on background                     | 5.15:1  | 3:1   | pass   |
+| ring on card                           | 5.47:1  | 3:1   | pass   |
 
 Dark theme:
 
-| Pair | Ratio | Need | Result |
-| --- | --- | --- | --- |
-| foreground on background | 18.19:1 | 4.5:1 | pass |
-| heading on background | 19.33:1 | 4.5:1 | pass |
-| heading on card | 17.12:1 | 4.5:1 | pass |
-| foreground on card | 16.11:1 | 4.5:1 | pass |
-| card-foreground on card | 16.11:1 | 4.5:1 | pass |
-| popover-foreground on popover | 13.24:1 | 4.5:1 | pass |
-| foreground on surface-subtle | 13.24:1 | 4.5:1 | pass |
-| muted-foreground on background | 7.47:1 | 4.5:1 | pass |
-| muted-foreground on card | 6.62:1 | 4.5:1 | pass |
-| muted-foreground on surface-subtle | 5.44:1 | 4.5:1 | pass |
-| subheader-foreground on background | 11.45:1 | 4.5:1 | pass |
-| subheader-foreground on card | 10.14:1 | 4.5:1 | pass |
-| subheader-foreground on surface-subtle | 8.34:1 | 4.5:1 | pass |
-| primary on background | 5.75:1 | 4.5:1 | pass |
-| primary-foreground on primary | 5.75:1 | 4.5:1 | pass |
-| primary-foreground on primary-hover | 6.95:1 | 4.5:1 | pass |
-| secondary-foreground on secondary | 13.24:1 | 4.5:1 | pass |
-| accent-foreground on accent | 14.25:1 | 4.5:1 | pass |
-| destructive-foreground on destructive | 6.59:1 | 4.5:1 | pass |
-| success-foreground on success | 8.74:1 | 4.5:1 | pass |
-| warning-foreground on warning | 10.49:1 | 4.5:1 | pass |
-| link on background | 6.95:1 | 4.5:1 | pass |
-| link on card | 6.15:1 | 4.5:1 | pass |
-| input on card | 6.62:1 | 3:1 | pass |
-| input on background | 7.47:1 | 3:1 | pass |
-| ring on background | 5.75:1 | 3:1 | pass |
-| ring on card | 5.09:1 | 3:1 | pass |
+| Pair                                   | Ratio   | Need  | Result |
+| -------------------------------------- | ------- | ----- | ------ |
+| foreground on background               | 18.19:1 | 4.5:1 | pass   |
+| heading on background                  | 19.33:1 | 4.5:1 | pass   |
+| heading on card                        | 17.12:1 | 4.5:1 | pass   |
+| foreground on card                     | 16.11:1 | 4.5:1 | pass   |
+| card-foreground on card                | 16.11:1 | 4.5:1 | pass   |
+| popover-foreground on popover          | 13.24:1 | 4.5:1 | pass   |
+| foreground on surface-subtle           | 13.24:1 | 4.5:1 | pass   |
+| muted-foreground on background         | 7.47:1  | 4.5:1 | pass   |
+| muted-foreground on card               | 6.62:1  | 4.5:1 | pass   |
+| muted-foreground on surface-subtle     | 5.44:1  | 4.5:1 | pass   |
+| subheader-foreground on background     | 11.45:1 | 4.5:1 | pass   |
+| subheader-foreground on card           | 10.14:1 | 4.5:1 | pass   |
+| subheader-foreground on surface-subtle | 8.34:1  | 4.5:1 | pass   |
+| primary on background                  | 5.75:1  | 4.5:1 | pass   |
+| primary-foreground on primary          | 5.75:1  | 4.5:1 | pass   |
+| primary-foreground on primary-hover    | 6.95:1  | 4.5:1 | pass   |
+| secondary-foreground on secondary      | 13.24:1 | 4.5:1 | pass   |
+| accent-foreground on accent            | 14.25:1 | 4.5:1 | pass   |
+| destructive-foreground on destructive  | 6.59:1  | 4.5:1 | pass   |
+| success-foreground on success          | 8.74:1  | 4.5:1 | pass   |
+| warning-foreground on warning          | 10.49:1 | 4.5:1 | pass   |
+| link on background                     | 6.95:1  | 4.5:1 | pass   |
+| link on card                           | 6.15:1  | 4.5:1 | pass   |
+| input on card                          | 6.62:1  | 3:1   | pass   |
+| input on background                    | 7.47:1  | 3:1   | pass   |
+| ring on background                     | 5.75:1  | 3:1   | pass   |
+| ring on card                           | 5.09:1  | 3:1   | pass   |
 
 ## Do and don't
 
-| Do | Don't |
-| --- | --- |
-| Read colour through `--color-*` | Write a hex, `rgb()` or `hsl()` value in a component |
-| Use `--color-muted-foreground` for metadata | Use it for body copy |
-| Keep one primary action per view | Put two primary buttons side by side |
-| Add a new semantic token when a new purpose appears | Reuse `--color-primary` for a status |
-| Let the OS pick the theme | Add a theme toggle or persist a preference |
-| Keep the frozen copy verbatim | Re-word the tagline, the testimonial or the quote |
-| Start a section with its heading | Put an uppercase label above a heading |
-| Two equal cards per row | Three or more cards on one row |
-| Set a quote in larger type with attribution below | Give a quote a left rule, border or box |
+| Do                                                  | Don't                                                |
+| --------------------------------------------------- | ---------------------------------------------------- |
+| Read colour through `--color-*`                     | Write a hex, `rgb()` or `hsl()` value in a component |
+| Use `--color-muted-foreground` for metadata         | Use it for body copy                                 |
+| Keep one primary action per view                    | Put two primary buttons side by side                 |
+| Add a new semantic token when a new purpose appears | Reuse `--color-primary` for a status                 |
+| Let the OS pick the theme                           | Add a theme toggle or persist a preference           |
+| Keep the frozen copy verbatim                       | Re-word the tagline, the testimonial or the quote    |
+| Start a section with its heading                    | Put an uppercase label above a heading               |
+| Two equal cards per row                             | Three or more cards on one row                       |
+| Set a quote in larger type with attribution below   | Give a quote a left rule, border or box              |
 
 ## Open decisions for review
 

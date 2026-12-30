@@ -5,22 +5,22 @@ implementation tickets read these files, they do not re-decide them.
 
 ## Contents
 
-| File | What it is | Consumed by |
-| --- | --- | --- |
-| `brand-guidelines.md` | Identity, voice, colour roles, typography, spacing, motion, theme, accessibility, measured contrast | GC-11, GC-12, GC-13, GC-17 to GC-21 |
-| `design-tokens.json` | The single token source: primitive, semantic, component and dark layers | GC-11 |
-| `design-tokens.css` | Generated from the JSON — do not edit by hand | GC-11, GC-9 |
-| `component-specs.md` | Typed props, variants, states, tokens, a11y notes and test expectations per component, including `NavMenu` and `Quote` | GC-13, GC-12, GC-17 to GC-21 |
-| `mockups/index.html` | Specimen: every semantic colour in both themes, the type scale, spacing, core components | GC-11, GC-13 |
-| `mockups/home.html` | Home page mockup | GC-17 |
-| `mockups/photography.html` | Photography page mockup | GC-18, GC-22 |
-| `mockups/about.html` | About Me page mockup | GC-19 |
-| `mockups/resources.html` | Resources page mockup | GC-20 |
-| `mockups/contact.html` | Contact page mockup | GC-21 |
-| `mockups/services.html` | Professional Services page mockup: numbered service rows, not cards, plus the inquiry form. Services sits third in the primary nav, after Photography | **no ticket yet** — this page is not in the Epic 2 plan, so it needs one |
-| `scripts/check-contrast.mjs` | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA | GC-11 |
-| `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal, or if a hero-photograph token is used outside a `.hero--brand` rule | GC-11, GC-13 |
-| `scripts/check-hero-image.py` | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports | GC-17, GC-50 |
+| File                            | What it is                                                                                                                                            | Consumed by                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `brand-guidelines.md`           | Identity, voice, colour roles, typography, spacing, motion, theme, accessibility, measured contrast                                                   | GC-11, GC-12, GC-13, GC-17 to GC-21                                      |
+| `design-tokens.json`            | The single token source: primitive, semantic, component and dark layers                                                                               | GC-11                                                                    |
+| `design-tokens.css`             | Generated from the JSON — do not edit by hand                                                                                                         | GC-11, GC-9                                                              |
+| `component-specs.md`            | Typed props, variants, states, tokens, a11y notes and test expectations per component, including `NavMenu` and `Quote`                                | GC-13, GC-12, GC-17 to GC-21                                             |
+| `mockups/index.html`            | Specimen: every semantic colour in both themes, the type scale, spacing, core components                                                              | GC-11, GC-13                                                             |
+| `mockups/home.html`             | Home page mockup                                                                                                                                      | GC-17                                                                    |
+| `mockups/photography.html`      | Photography page mockup                                                                                                                               | GC-18, GC-22                                                             |
+| `mockups/about.html`            | About Me page mockup                                                                                                                                  | GC-19                                                                    |
+| `mockups/resources.html`        | Resources page mockup                                                                                                                                 | GC-20                                                                    |
+| `mockups/contact.html`          | Contact page mockup                                                                                                                                   | GC-21                                                                    |
+| `mockups/services.html`         | Professional Services page mockup: numbered service rows, not cards, plus the inquiry form. Services sits third in the primary nav, after Photography | **no ticket yet** — this page is not in the Epic 2 plan, so it needs one |
+| `scripts/check-contrast.mjs`    | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA                                                                      | GC-11                                                                    |
+| `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal, or if a hero-photograph token is used outside a `.hero--brand` rule                                      | GC-11, GC-13                                                             |
+| `scripts/check-hero-image.py`   | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports                                                         | GC-17, GC-50                                                             |
 
 ## Viewing the mockups
 

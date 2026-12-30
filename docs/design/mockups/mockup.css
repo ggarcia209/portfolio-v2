@@ -787,7 +787,10 @@ h4 {
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--primitive-spacing-24)), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--primitive-spacing-24)), 1fr)
+  );
   gap: var(--gallery-gap);
 }
 
@@ -834,7 +837,10 @@ h4 {
 
 .specimen {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--primitive-spacing-32)), 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--primitive-spacing-32)), 1fr)
+  );
   gap: var(--spacing-stack-lg);
 }
 
@@ -848,7 +854,10 @@ h4 {
 
 .swatch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--primitive-spacing-24)), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--primitive-spacing-24)), 1fr)
+  );
   gap: var(--spacing-stack-sm);
   margin: 0;
   padding: 0;

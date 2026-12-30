@@ -28,17 +28,19 @@ function collect(directory) {
   return readdirSync(directory).flatMap((entry) => {
     const full = join(directory, entry);
     if (statSync(full).isDirectory()) return collect(full);
-    return extensions.some((extension) => full.endsWith(extension)) ? [full] : [];
+    return extensions.some((extension) => full.endsWith(extension))
+      ? [full]
+      : [];
   });
 }
-
 
 /**
  * Hero colour and type tokens are tuned for text over the hero photograph. Using
  * them on a page surface makes text unreadable in light mode, so they may only
  * appear in rules scoped to .hero--brand.
  */
-const heroOnlyTokens = /var\((--color-hero-[a-z-]+|--hero-(?:statement|identity|tagline|quote)-[a-z-]+)\)/g;
+const heroOnlyTokens =
+  /var\((--color-hero-[a-z-]+|--hero-(?:statement|identity|tagline|quote)-[a-z-]+)\)/g;
 
 function checkHeroTokenScope(cssFile) {
   const css = readFileSync(cssFile, 'utf8');
@@ -79,7 +81,9 @@ for (const file of collect(mockups)) {
 
 const scopeProblems = checkHeroTokenScope(join(mockups, 'mockup.css'));
 if (scopeProblems.length > 0) {
-  console.error('Hero tokens used outside a .hero--brand rule (unreadable on a page surface):\n');
+  console.error(
+    'Hero tokens used outside a .hero--brand rule (unreadable on a page surface):\n',
+  );
   for (const problem of scopeProblems) {
     console.error(`  ${problem.selector} -> ${problem.token}`);
   }

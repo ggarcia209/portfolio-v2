@@ -26,11 +26,19 @@
         <nav aria-label="Primary">
           <ul class="site-nav__list">
             <li><a class="site-nav__link" href="home.html">Home</a></li>
-            <li><a class="site-nav__link" href="photography.html">Photography</a></li>
+            <li>
+              <a class="site-nav__link" href="photography.html">Photography</a>
+            </li>
             <li><a class="site-nav__link" href="services.html">Services</a></li>
             <li><a class="site-nav__link" href="about.html">About Me</a></li>
-            <li><a class="site-nav__link" href="resources.html">Resources</a></li>
-            <li><a class="site-nav__link" href="contact.html" aria-current="page">Contact</a></li>
+            <li>
+              <a class="site-nav__link" href="resources.html">Resources</a>
+            </li>
+            <li>
+              <a class="site-nav__link" href="contact.html" aria-current="page"
+                >Contact</a
+              >
+            </li>
           </ul>
         </nav>
       </div>
@@ -48,13 +56,19 @@
         <div class="container container--prose">
           <div class="prose">
             <p class="lead">
-              Please submit the form below to contact me personally. I will reach out to the email
-              provided to follow up. I am also on
-              <a href="https://www.linkedin.com/in/gilberto-garcia-8a4a26158/">LinkedIn</a>.
+              Please submit the form below to contact me personally. I will
+              reach out to the email provided to follow up. I am also on
+              <a href="https://www.linkedin.com/in/gilberto-garcia-8a4a26158/"
+                >LinkedIn</a
+              >.
             </p>
           </div>
 
-          <form class="form" style="margin-top: var(--spacing-stack-lg)" novalidate>
+          <form
+            class="form"
+            style="margin-top: var(--spacing-stack-lg)"
+            novalidate
+          >
             <div class="field">
               <label class="field__label" for="email">Email Address</label>
               <input
@@ -95,8 +109,9 @@
             <div class="field">
               <button class="btn" type="submit">Submit</button>
               <p class="form__hint">
-                Sending is wired to the Epic 3 contact service by GC-21. Errors and the sent
-                confirmation use the destructive and success tokens.
+                Sending is wired to the Epic 3 contact service by GC-21. Errors
+                and the sent confirmation use the destructive and success
+                tokens.
               </p>
             </div>
           </form>
@@ -106,7 +121,12 @@
               <p class="caption" style="color: var(--color-destructive)">
                 Enter a valid email address.
               </p>
-              <input class="input" aria-invalid="true" value="not-an-email" aria-label="Invalid email example" />
+              <input
+                class="input"
+                aria-invalid="true"
+                value="not-an-email"
+                aria-label="Invalid email example"
+              />
             </div>
             <div class="specimen__panel">
               <p class="caption" style="color: var(--color-success)">
@@ -117,8 +137,9 @@
           </div>
 
           <p class="note" style="margin-top: var(--section-padding-y)">
-            Accessibility change from v1: the field captions were <code>h5</code> elements, so every
-            input now takes a real <code>label</code> bound with <code>for</code>/<code>id</code>,
+            Accessibility change from v1: the field captions were
+            <code>h5</code> elements, so every input now takes a real
+            <code>label</code> bound with <code>for</code>/<code>id</code>,
             which is what the Astro a11y lint rules require.
           </p>
         </div>
@@ -127,7 +148,9 @@
 
     <footer class="site-footer">
       <div class="container container--wide site-footer__inner">
-        <p class="muted">Copyright &copy; Gilberto Garcia 2022 &middot; All Rights Reserved</p>
+        <p class="muted">
+          Copyright &copy; Gilberto Garcia 2022 &middot; All Rights Reserved
+        </p>
         <p class="muted"><a href="index.html">Design system</a></p>
       </div>
     </footer>
