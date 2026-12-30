@@ -162,3 +162,7 @@ vite.config.ts.timestamp-*
 
 # mac
 .DS_Store
+
+# Python bytecode and virtual environments for the design checks.
+__pycache__/
+.venv/
