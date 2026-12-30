@@ -21,9 +21,9 @@ Stand up the portfolio v2 application on Astro with TypeScript and pnpm. Deliver
 
 - **Project scaffold:** Astro scaffold with TypeScript `strict` and pnpm as the only package manager.
 - **Server adapter:** `@astro-aws/adapter` configured for AWS Lambda server output.
-- **Theme system:** light and dark themes from CSS custom properties with a persisted preference.
+- **Theme system:** light and dark themes from CSS custom properties, always inherited from the user operating system setting.
 - **Page shell:** base layout with header navigation, footer, and a skip-to-content link.
-- **Shared components:** reusable typed components with unit tests.
+- **Shared components:** reusable typed components built on the FullDev UI component library, with unit tests.
 - **Content collections:** Astro content collections with Zod schemas for photos, photo collections, resources, resume entries, and quotes.
 - **Lint tooling:** ESLint with `eslint-plugin-astro`.
 - **Test harness:** Vitest unit test setup.
@@ -45,6 +45,8 @@ Stand up the portfolio v2 application on Astro with TypeScript and pnpm. Deliver
 - **Build gate:** `pnpm install && pnpm build && pnpm lint && pnpm test` exits zero on a clean checkout.
 - **Token discipline:** no colour literal appears in any component file.
 - **No-JavaScript baseline:** navigation, content, and the system colour preference work with client JavaScript disabled.
+- **Theme source:** the theme follows the operating system setting only. No theme toggle, no stored preference, and no override exists.
+- **Primitive containment:** HTML primitives appear only inside `src/components/core/`.
 - **Adapter artifact:** `pnpm build` produces the adapter artifact that Epic 4 packages for Lambda.
 - **Type safety:** `tsc --noEmit` passes with `strict` enabled.
 
@@ -105,37 +107,21 @@ A first-time visitor sees a theme that matches the device setting. The JIRA summ
 
 **Requirements**
 
-- **System detection:** resolve the theme from `prefers-color-scheme` on first visit.
+- **System detection:** resolve the theme from `prefers-color-scheme`.
 - **Root attribute:** set a `data-theme` attribute on the root element to the active theme.
+- **Single source:** treat the operating system setting as the only theme source.
+- **No override:** provide no theme toggle control and store no theme preference.
+- **Live update:** follow a change to the operating system setting without a reload.
 - **Paint safety:** do not block largest contentful paint during theme resolution.
 
 **Acceptance Criteria**
 
-- [ ] A first visit with a dark device preference renders the dark theme.
-- [ ] A first visit with a light device preference renders the light theme.
+- [ ] A visit with a dark device preference renders the dark theme.
+- [ ] A visit with a light device preference renders the light theme.
 - [ ] The root element exposes `data-theme` with the active theme value.
+- [ ] A change to the operating system setting switches the theme without a reload.
+- [ ] No theme toggle control appears anywhere in the interface.
 - [ ] Theme resolution adds no render-blocking step before largest contentful paint.
-
-### Story: As a returning visitor, I want my chosen theme remembered so that I do not have to toggle it again.
-
-- **Ticket:** GC-10
-
-**Description**
-
-A returning visitor keeps the theme chosen in an earlier session. An explicit choice overrides the device preference on the next load.
-
-**Requirements**
-
-- **Persistence:** store the chosen theme in `localStorage`.
-- **Precedence:** let an explicit choice override the system preference.
-- **Load behaviour:** prevent a flash of incorrect theme on load.
-
-**Acceptance Criteria**
-
-- [ ] The chosen theme survives a full page reload.
-- [ ] A stored choice takes precedence over `prefers-color-scheme`.
-- [ ] No flash of incorrect theme appears during load.
-- [ ] The persisted value matches the active `data-theme` attribute.
 
 ### Task: Define the design token layer
 
@@ -189,18 +175,29 @@ Build the shared layout that every page renders inside. The shell carries the do
 
 **Description**
 
-Build the reusable components that later pages compose. Each component owns its own markup and state.
+Build the reusable components that later pages compose on top of the FullDev UI component library. Components live in `src/components/core/` and own the only permitted use of HTML primitives. Pages compose these components and never render a primitive directly.
 
 **Requirements**
 
-- **Component set:** deliver `ThemeToggle`, `SiteNav`, `SiteFooter`, `Section`, `Card`, `SiteLink`, `ResponsiveImage`, and `SEOHead`.
+- **Component library:** build every component on FullDev UI, added through the `@fulldev` shadcn registry. Do not hand-roll a component that FullDev UI already provides.
+- **Core directory:** place project components in `src/components/core/`.
+- **Single definition:** define each component variation exactly once. Never repeat a variation at a call site.
+- **Variation naming:** name each variation for its role, then wrap the FullDev component with fixed props. `MainHeader` wraps the FullDev `Heading` with `as="h1"`. `SubHeader` wraps the FullDev `Heading` with `as="h3"`.
+- **Primitive containment:** allow HTML primitives such as `<p>`, `<div>`, `<span>`, and `<img>` only inside `src/components/core/`. Page and feature components compose core components instead.
+- **Enforcement:** add an ESLint rule that rejects a raw HTML primitive outside `src/components/core/`.
+- **Component set:** deliver `MainHeader`, `SubHeader`, `BodyText`, `SiteNav`, `SiteFooter`, `Section`, `Card`, `SiteLink`, `ResponsiveImage`, and `SEOHead`. No theme toggle component exists, because the theme follows the operating system setting.
 - **Typed props:** give every component typed props.
 - **Unit tests:** give every component at least one Vitest unit test.
 - **Isolation:** forbid any component from reaching into another component's internal state.
+- **Styling note:** FullDev UI requires Tailwind CSS v4, so record the styling change against the `PROJECT.md` frontend stack and keep the design tokens as the single colour source.
 
 **Acceptance Criteria**
 
-- [ ] All eight components exist with typed props.
+- [ ] Every component builds on a FullDev UI component, and no duplicate of a FullDev UI component exists.
+- [ ] Each variation is defined exactly once inside `src/components/core/`.
+- [ ] `MainHeader` renders an `h1` and `SubHeader` renders an `h3` through the FullDev `Heading` component.
+- [ ] No HTML primitive appears outside `src/components/core/`, and the lint rule passes.
+- [ ] All ten components exist with typed props.
 - [ ] Each component has at least one passing Vitest unit test.
 - [ ] No component reads another component's internal state.
 - [ ] Component styling uses semantic tokens only.
@@ -269,3 +266,7 @@ Add the unit test runner that every component test uses. The harness supports co
 - [ ] `pnpm test` runs Vitest and exits zero.
 - [ ] The sample component test passes.
 - [ ] A coverage command produces a coverage report.
+
+## Removed Work Items
+
+- **GC-10 removed:** the story covering a remembered theme choice is out of scope. The theme always inherits the user operating system setting, so no theme toggle and no stored preference exist. The ticket stays in JIRA for cancellation.

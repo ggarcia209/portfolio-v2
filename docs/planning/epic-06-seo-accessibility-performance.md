@@ -26,7 +26,7 @@ Meet the `PROJECT.md` quality bar of Lighthouse scores above 90 on mobile and de
 - **Accessibility:** a WCAG 2.2 AA audit plus the fixes it finds.
 - **Images:** responsive derivatives in modern formats with explicit dimensions.
 - **Vitals:** Core Web Vitals budgets and their verification.
-- **Assertion step:** a Lighthouse CI step over every route.
+- **Manual measurement:** Lighthouse runs locally against a production build to confirm the score target. No Lighthouse step runs in CI.
 
 ### Out of scope
 
@@ -226,30 +226,6 @@ Define a budget per Core Web Vital and verify it against a production build on a
 - [ ] Each measured metric meets its budget.
 - [ ] The measured results are committed under `docs/`.
 
-### Task: Add a Lighthouse CI assertion over every route
-
-- **Ticket:** GC-53
-
-**Description**
-
-Run Lighthouse against all five routes and assert the above 90 threshold in all four categories. This task adds one step to the Epic 5 pipeline.
-
-**Requirements**
-
-- **Route coverage:** all five routes on both the mobile and the desktop preset.
-- **Thresholds:** fail when any of the four categories falls to 90 or below.
-- **Artifacts:** upload the Lighthouse reports as an artifact.
-- **Dependency note:** the workflow mechanics come from Epic 5, and this task adds the Lighthouse step only.
-- **Local parity:** the same assertion runs locally before a push.
-
-**Acceptance Criteria**
-
-- [ ] The step runs against all five routes on both presets.
-- [ ] A deliberate regression fails the step.
-- [ ] The report artifacts upload.
-- [ ] A green run shows every category above 90 on both presets.
-- [ ] The local command matches the pipeline step.
-
 ### Story: As a visitor using a screen reader, I want the site to work with my assistive technology so that I can read and navigate it.
 
 - **Ticket:** GC-54
@@ -297,3 +273,7 @@ As a search engine crawler, I want clear metadata and structure so that the site
 - [ ] The sitemap lists every public route.
 - [ ] Every route is reachable from the site header.
 - [ ] No route depends on client JavaScript for its content.
+
+## Removed Work Items
+
+- **GC-53 removed:** the Lighthouse CI assertion task is out of scope. Lighthouse is not part of CI, and the score target from `PROJECT.md` is confirmed by a local Lighthouse run against a production build. The ticket stays in JIRA for cancellation.

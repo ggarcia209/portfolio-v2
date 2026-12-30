@@ -179,7 +179,7 @@ Route every rendered page path to the SSR function on `ApiGatewayDeployment`. Us
 
 **Description**
 
-Add the API Gateway endpoint as a CloudFront origin for the SSR function. Point the default cache behaviour at that origin. Both templates are silent on CloudFront, so this task also brings the distribution under recorded configuration.
+Add the API Gateway endpoint as a CloudFront origin for the SSR function. Point the default cache behaviour at that origin. Neither template declares the distribution, so this task also brings it under recorded configuration. The v1 pages already serve assets from the existing distribution at `https://d2bus5irtau496.cloudfront.net/web/`, which is the origin GC-22 depends on for photos.
 
 **Requirements**
 
@@ -187,6 +187,8 @@ Add the API Gateway endpoint as a CloudFront origin for the SSR function. Point 
 - **Default behaviour:** route the default cache behaviour to the SSR origin.
 - **Origin request policy:** forward the headers the Astro server reads.
 - **Static behaviour:** keep an S3 origin with a path pattern for static assets.
+- **Photo path:** keep `/web/img/` served from the S3 origin so the GC-22 photo keys resolve unchanged.
+- **Recorded values:** record the distribution ID, the S3 bucket name, and the ACM certificate ARN as stack parameters.
 - **Long TTL:** cache static assets from S3 with a long TTL.
 - **Short TTL:** cap the TTL for rendered HTML responses.
 - **Query strings:** forward query strings to the SSR origin.

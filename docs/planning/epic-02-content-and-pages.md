@@ -24,7 +24,7 @@ Port every v1 page into the v2 Astro application using the components from Epic 
 - **Copy migration:** every v1 heading, paragraph, and link carried into v2.
 - **Photo gallery:** photo collections grouped by theme, with a full-size carousel opened by clicking a photo.
 - **Contact form UI:** the form bound to the Epic 3 endpoint.
-- **Asset migration:** photo assets moved into `public/` with responsive derivatives.
+- **Asset migration:** photo assets loaded from CloudFront with responsive derivatives. Photo binaries stay out of the repository.
 - **Verification:** a content parity record and a responsive check from 320px to 1920px.
 
 ### Out of scope
@@ -47,7 +47,7 @@ Port every v1 page into the v2 Astro application using the components from Epic 
 | Home | `../portfolio/web/html/index.html` | "Gilberto Garcia" heading, the "Engineer \| Designer \| Photographer" tagline, the Engineering section, and the Photography preview |
 | Photography | `../portfolio/web/html/photography.html` | Three themes: Current Events, People, and Places |
 | About Me | `../portfolio/web/html/about.html` | Elevator Pitch and the nine narrative sections |
-| Resources | `../portfolio/web/html/resources.html` | Two topics: Software Engineering and Personal Growth |
+| Resources | `../portfolio/web/html/resources.html` | Four topics: Software Engineering, Personal Growth, Finance, and Health and Fitness |
 | Contact | `../portfolio/web/html/contact.html` | Three fields: Email Address, Subject, and Message |
 
 ### Home page project cards
@@ -72,6 +72,8 @@ Elevator Pitch, Background, Modesto Junior College, Mobile Device Repair, Web De
 
 - **Software Engineering:** Team Treehouse, Automate the Boring Stuff with Python, Cracking the Coding Interview, Grokking Algorithms, Designing Data-Intensive Applications, The Go Programming Language, Code Complete, LeetCode, and On Writing Tests as an Induction Proof of System Correctness.
 - **Personal Growth:** The Alchemist and Think and Grow Rich.
+- **Finance:** The Investment Answer.
+- **Health and Fitness:** How Not to Die and The New Encyclopedia of Modern Bodybuilding.
 
 ## Epic Acceptance Criteria
 
@@ -163,14 +165,20 @@ As a visitor, I want a resources page grouped by topic so that I can find books 
 
 **Requirements**
 
-- **Topic grouping:** Software Engineering and Personal Growth, matching v1.
+- **Topic grouping:** four topics matching v1: Software Engineering, Personal Growth, Finance, and Health and Fitness.
+- **Software Engineering entries:** the nine v1 entries, from Team Treehouse to On Writing Tests as an Induction Proof of System Correctness.
+- **Personal Growth entries:** The Alchemist and Think and Grow Rich.
+- **Finance entries:** The Investment Answer.
+- **Health and Fitness entries:** How Not to Die and The New Encyclopedia of Modern Bodybuilding.
 - **Entry fields:** title, source or author, and a one line description.
 - **External links:** open in a new tab with `rel="noopener noreferrer"`.
 - **Link check:** every external URL returns a success status at build verification time.
 
 **Acceptance Criteria**
 
-- [ ] Both topics render with all eleven v1 entries.
+- [ ] All four topics render with all fourteen v1 entries.
+- [ ] The Finance topic renders with The Investment Answer.
+- [ ] The Health and Fitness topic renders with both v1 entries.
 - [ ] Every entry shows its title and its author or source.
 - [ ] `rel="noopener noreferrer"` appears on every external link, and the link text names its destination.
 - [ ] No external link returns a failure status.
@@ -205,22 +213,28 @@ As a visitor, I want a contact page with a working form so that I can send a mes
 
 **Description**
 
-Move the v1 photo assets into `public/` and generate the derivatives the Photography page needs. The v1 assets live under `../portfolio`.
+Load the photo assets from CloudFront, as the v1 site does, and generate the responsive derivatives the Photography page needs. The v1 pages request images from the CloudFront distribution at `https://d2bus5irtau496.cloudfront.net/web/img/photo/`, which serves the S3 origin. Do not bundle photos into the repository or serve them from the Astro build output.
 
 **Requirements**
 
-- **Asset location:** place source images under `public/` and keep the original aspect ratio.
-- **Derivatives:** generate at least two widths per photo in a modern format.
+- **Asset host:** load every photo from the CloudFront distribution. Do not commit photo binaries to the repository.
+- **Base URL:** read the CloudFront asset host from an environment variable so the value is not hard-coded across files.
+- **Path parity:** keep the v1 key layout under `/web/img/photo/` so the existing S3 objects need no move.
+- **Derivatives:** serve at least two widths per photo in a modern format from the same host.
+- **Aspect ratio:** keep the original aspect ratio for every derivative.
 - **Alt text:** give every image meaningful `alt` text, or an empty `alt` for a decorative image.
-- **Naming:** use descriptive, stable file names that survive a re-run of the derivative script.
-- **Script:** keep the derivative generation in one repeatable script.
+- **Naming:** use descriptive, stable file names that survive a re-run of the upload step.
+- **Script:** keep the derivative generation and upload in one repeatable script.
 
 **Acceptance Criteria**
 
-- [ ] Every Photography photo resolves from `public/`.
+- [ ] Every Photography photo resolves from the CloudFront host.
+- [ ] No photo binary appears in the repository.
+- [ ] The asset host comes from one environment variable.
+- [ ] Every photo keeps the v1 key path under `/web/img/photo/`.
 - [ ] Each content image ships in at least two widths.
 - [ ] No content image has an empty or missing `alt` attribute.
-- [ ] Re-running the derivative script produces no duplicate files.
+- [ ] Re-running the derivative script produces no duplicate objects.
 
 ### Task: Verify content parity against the v1 pages
 

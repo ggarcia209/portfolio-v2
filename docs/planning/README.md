@@ -10,19 +10,27 @@ All requirements trace to [`../../PROJECT.md`](../../PROJECT.md).
 
 | Ticket | File | Epic | Priority | Items | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| [GC-1](https://ggarciadev.atlassian.net/browse/GC-1) | [epic-01-project-foundation.md](epic-01-project-foundation.md) | Astro and TypeScript project foundation with design system | Highest | GC-7 to GC-16 (8 tasks, 2 stories) | None |
+| [GC-1](https://ggarciadev.atlassian.net/browse/GC-1) | [epic-01-project-foundation.md](epic-01-project-foundation.md) | Astro and TypeScript project foundation with design system | Highest | GC-7 to GC-16 (8 tasks, 1 story) | None |
 | [GC-2](https://ggarciadev.atlassian.net/browse/GC-2) | [epic-02-content-and-pages.md](epic-02-content-and-pages.md) | Content migration and page implementation | High | GC-17 to GC-24 (3 tasks, 5 stories) | GC-1 |
 | [GC-3](https://ggarciadev.atlassian.net/browse/GC-3) | [epic-03-contact-email-service.md](epic-03-contact-email-service.md) | Go contact form email service | High | GC-25 to GC-33 (8 tasks, 1 story) | None |
 | [GC-4](https://ggarciadev.atlassian.net/browse/GC-4) | [epic-04-aws-infrastructure-ssr.md](epic-04-aws-infrastructure-ssr.md) | AWS infrastructure and server side rendering deployment | Highest | GC-34 to GC-42 (9 tasks) | GC-1, GC-3 |
 | [GC-5](https://ggarciadev.atlassian.net/browse/GC-5) | [epic-05-cicd-github-actions.md](epic-05-cicd-github-actions.md) | CI/CD pipeline with GitHub Actions | High | GC-43 to GC-45 (3 tasks) | GC-1, GC-3 |
-| [GC-6](https://ggarciadev.atlassian.net/browse/GC-6) | [epic-06-seo-accessibility-performance.md](epic-06-seo-accessibility-performance.md) | SEO, accessibility, and performance | Medium | GC-46 to GC-55 (8 tasks, 2 stories) | GC-2 |
+| [GC-6](https://ggarciadev.atlassian.net/browse/GC-6) | [epic-06-seo-accessibility-performance.md](epic-06-seo-accessibility-performance.md) | SEO, accessibility, and performance | Medium | GC-46 to GC-55 (7 tasks, 2 stories) | GC-2 |
 
 ## Totals
 
 - **Epics:** 6, spanning `GC-1` to `GC-6`.
-- **Top level items:** 49, spanning `GC-7` to `GC-55`.
-- **Tasks:** 39.
-- **Stories:** 10.
+- **Active top level items:** 47, spanning `GC-7` to `GC-55`.
+- **Tasks:** 38.
+- **Stories:** 9.
+- **Removed items:** 2, being `GC-10` and `GC-53`. Both stay in JIRA for cancellation.
+
+## Removed Work Items
+
+| Ticket | Was | Reason |
+| --- | --- | --- |
+| GC-10 | Story: remember a chosen theme | The theme always inherits the user operating system setting. No theme toggle and no stored preference exist. |
+| GC-53 | Task: Lighthouse CI assertion over every route | Lighthouse does not run in CI. A local Lighthouse run against a production build confirms the score target. |
 
 ## Ticket Conventions
 
@@ -42,7 +50,8 @@ All requirements trace to [`../../PROJECT.md`](../../PROJECT.md).
 | GC-3 | GC-4, GC-5 | Epic 3 supplies the contact function and the Go module |
 | GC-25 | GC-21 | The contact API contract precedes the form binding |
 | GC-34 | GC-45 | The SSR runtime choice sets the backend build target |
-| GC-43 | GC-53 | The workflow mechanics precede the Lighthouse step |
+
+The `GC-43` blocks `GC-53` link recorded earlier is stale. `GC-53` is removed, and the link needs no replacement.
 
 ## Confluence
 

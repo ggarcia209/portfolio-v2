@@ -31,12 +31,12 @@ Build the GitHub Actions pipeline that `PROJECT.md` specifies. The pipeline gate
 - **Deployment automation:** `PROJECT.md` states deployments run manually through the CLI.
 - **Application code:** the frontend belongs to Epic 1 and Epic 2, and the backend to Epic 3.
 - **AWS stack:** the SAM template belongs to Epic 4.
-- **Lighthouse assertions:** Epic 6 owns the Lighthouse target. This Epic owns the workflow mechanics that run it.
+- **Lighthouse assertions:** Lighthouse does not run in CI. Epic 6 confirms the score target with a local run against a production build.
 
 ## Dependencies
 
 - **Blockers:** GC-1 supplies the frontend toolchain, and GC-3 supplies the Go module.
-- **Blocks:** none. GC-53 adds the Lighthouse step after this Epic lands.
+- **Blocks:** none.
 
 ## Required Job Graph
 
