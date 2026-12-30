@@ -87,9 +87,11 @@ a:hover {
   justify-content: space-between;
   gap: var(--spacing-stack-md);
   max-width: var(--container-wide);
+  /* Exactly --nav-height, so the sticky header plus a full-height hero fill
+     the viewport without a sliver of scroll. */
   min-height: var(--nav-height);
   margin: 0 auto;
-  padding: var(--spacing-stack-md) var(--nav-padding-x);
+  padding: 0 var(--nav-padding-x);
 }
 
 .site-header__brand {
@@ -344,22 +346,33 @@ h4 {
   padding: 0 var(--spacing-gutter);
 }
 
-/* Brand hero: the statement is the loudest line on the page, the name stays
-   the document heading, the tagline keeps its place underneath. */
+/* Brand hero: full viewport height below the sticky header, two text columns.
+   The name and the titles sit in the left column, the statement in the right.
+   No actions — the statement is the whole message. */
 
 .hero--brand {
+  display: flex;
+  align-items: center;
+  min-height: var(--hero-full-height);
   background: var(--color-surface-subtle);
   border-bottom: var(--divider-width) solid var(--color-border);
+  text-align: left;
 }
 
-.hero__statement {
-  margin: 0;
-  max-width: var(--container-prose);
-  color: var(--color-heading);
-  font-family: var(--font-family-heading);
-  font-size: var(--hero-statement-size);
-  line-height: var(--hero-statement-line-height);
-  letter-spacing: var(--tracking-display);
+.hero--brand .hero__inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--spacing-gutter-lg);
+  width: 100%;
+  max-width: var(--container-wide);
+  padding: var(--hero-padding-y) var(--spacing-gutter);
+}
+
+.hero__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-sm);
 }
 
 .hero__identity {
@@ -368,12 +381,13 @@ h4 {
   line-height: var(--line-height-heading);
 }
 
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-stack-sm);
-  justify-content: center;
-  margin-top: var(--spacing-stack-md);
+.hero__statement {
+  margin: 0;
+  color: var(--color-heading);
+  font-family: var(--font-family-heading);
+  font-size: var(--hero-statement-size);
+  line-height: var(--hero-statement-line-height);
+  letter-spacing: var(--tracking-display);
 }
 
 .hero__tagline {
@@ -713,6 +727,11 @@ h4 {
   .card--media {
     flex-direction: column;
     text-align: center;
+  }
+
+  .hero--brand .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
   }
 }
 

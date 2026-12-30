@@ -245,6 +245,7 @@
   --focus-ring: var(--color-ring);
   --focus-width: 2px;
   --focus-offset: 2px;
+  --hero-full-height: calc(100svh - var(--nav-height));
   --hero-padding-y: 4rem;
   --hero-statement-size: clamp(2.5rem, 6vw, 4rem);
   --hero-statement-line-height: 1.1;

@@ -88,9 +88,10 @@ directly, which is why those tokens carry no theme variants.
   the `NavMenu` component, which wraps Starwind UI's `Dropdown` with `DropdownLinkItem` entries —
   never a bulleted list and never a row of pill links. The mockups render the same menu as a
   `<details>` disclosure so it opens without client JavaScript.
-- **The Home page opens with a brand hero** on `--color-surface-subtle`: the statement
-  `Let's build something they'll remember` at `--hero-statement-size`, the name as the `h1` beneath
-  it, the frozen tagline, and two actions.
+- **The Home page opens with a full-screen brand hero** on `--color-surface-subtle`, filling the
+  viewport below the sticky header (`--hero-full-height`). Two text columns: name and titles on the
+  left, the statement `Let's build something they'll remember` on the right at
+  `--hero-statement-size`. No buttons in the hero.
 - **The profile photograph lives in the About Me introduction card**, beside the "Thank you for
   visiting my website!" text (`card--media`), not in the Home hero.
 - **Quotes carry no border.** `--quote-border` and `--quote-border-width` were removed with the

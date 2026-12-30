@@ -244,25 +244,29 @@ The Home brand hero that sits at the top of `<main>`.
 
 ```ts
 interface HeroProps {
-  statement: string;      // required: the brand line, largest text on the page
-  identity: string;       // required: the person's name, rendered as the h1
-  tagline?: string;       // the frozen "Engineer | Designer | Photographer"
-  actions?: { label: string; href: string; variant?: 'primary' | 'secondary' }[];
+  statement: string;      // required: the brand line, right column, largest text on the page
+  identity: string;       // required: the person's name, left column, rendered as the h1
+  tagline?: string;       // the frozen "Engineer | Designer | Photographer", left column
 }
 ```
 
-| Part | Element | Tokens |
-| --- | --- | --- |
-| Statement | `p` | `--hero-statement-size`, `--hero-statement-line-height`, `--tracking-display`, `--color-heading` |
-| Identity | `h1` | `--hero-identity-size`, `--line-height-heading` |
-| Tagline | `p` | `--font-size-body-lg`, `--color-muted-foreground` |
-| Actions | `Button`s | `--spacing-stack-sm` gap, centred |
-| Band | `section` | `--color-surface-subtle`, `--hero-padding-y`, `--divider-width` bottom rule |
+There is **no action slot**: the hero carries no buttons.
 
+| Part | Column | Element | Tokens |
+| --- | --- | --- | --- |
+| Identity | left | `h1` | `--hero-identity-size`, `--line-height-heading` |
+| Tagline | left | `p` | `--font-size-body-lg`, `--color-muted-foreground` |
+| Statement | right | `p` | `--hero-statement-size`, `--hero-statement-line-height`, `--tracking-display`, `--color-heading` |
+| Grid | — | `div` | `repeat(2, minmax(0, 1fr))`, `--spacing-gutter-lg` gap, `--container-wide` |
+| Band | — | `section` | `min-height: --hero-full-height`, `--color-surface-subtle`, `--hero-padding-y`, bottom rule |
+
+- The band fills the viewport below the sticky header: `--hero-full-height` is
+  `calc(100svh - var(--nav-height))`, content vertically centred.
 - The statement is the visual lead but the `h1` stays the name, so the document outline still opens
   with the person rather than a slogan. Both muted text pairs on `--color-surface-subtle` clear AA
   in both themes (measured in `brand-guidelines.md`).
-- Test: renders the statement, the `h1` identity, the tagline when given, and each action as a link.
+- Below 768px the two columns stack: name, titles, then the statement.
+- Test: renders the `h1` identity, the tagline when given, and the statement; renders no button.
 
 ## Site components
 

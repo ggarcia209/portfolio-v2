@@ -119,18 +119,25 @@ System stacks only — no webfont request, which keeps the mobile Lighthouse bud
 
 ## Hero
 
-The Home page opens with a brand hero that sits at the top of `<main>`, on `--color-surface-subtle`
-with a `--divider-width` rule underneath.
+The Home page opens with a **full-screen** brand hero that sits at the top of `<main>`, on
+`--color-surface-subtle` with a `--divider-width` rule underneath.
 
-| Element | Element type | Size | Note |
+- **Height:** `min-height: var(--hero-full-height)` — `calc(100svh - var(--nav-height))`, so the
+  sticky header plus the hero fill the viewport exactly and nothing peeks below the fold. Content is
+  vertically centred.
+- **Layout:** two equal text columns, `repeat(2, minmax(0, 1fr))` at `--spacing-gutter-lg` gap,
+  inside `--container-wide`. Below 768px they stack into one column.
+
+| Column | Element | Size | Note |
 | --- | --- | --- | --- |
-| Statement | `p.hero__statement` | `--hero-statement-size` | The loudest line on the page: `Let's build something they'll remember` |
-| Name | `h1` | `--hero-identity-size` | Stays the document heading even though the statement is larger |
-| Tagline | `p` | `--font-size-body-lg` | `Engineer \| Designer \| Photographer`, verbatim |
-| Actions | two `Button`s | — | `See the work` (primary, anchors to Engineering) and `Get in touch` (secondary, Contact) |
+| Left | `h1` name | `--hero-identity-size` | `Gilberto Garcia` — stays the document heading |
+| Left | `p` titles | `--font-size-body-lg` | `Engineer \| Designer \| Photographer`, verbatim, on `--color-muted-foreground` |
+| Right | `p` statement | `--hero-statement-size` | `Let's build something they'll remember`, the loudest line on the page |
 
-The profile photograph is **not** in the hero: it belongs to the About Me introduction card, where it
-sits beside the text at `--profile-image-size` with `--profile-image-radius`.
+- **No actions.** The hero carries no buttons: the statement is the whole message, and the first
+  call to action on the page is the "More About Me" button in the Engineering section.
+- The profile photograph is **not** in the hero: it belongs to the About Me introduction card, where
+  it sits beside the text at `--profile-image-size` with `--profile-image-radius`.
 
 ## Spacing and layout
 

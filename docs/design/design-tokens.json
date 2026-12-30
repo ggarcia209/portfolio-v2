@@ -1020,6 +1020,10 @@
       }
     },
     "hero": {
+      "full-height": {
+        "$value": "calc(100svh - var(--nav-height))",
+        "$type": "dimension"
+      },
       "padding-y": {
         "$value": "{primitive.spacing.16}",
         "$type": "dimension"
