@@ -156,15 +156,13 @@
         "$value": "#0B0E13CC",
         "$type": "color"
       },
-      "scrim": {
-        "light": {
-          "$value": "#EDF0F4F2",
-          "$type": "color"
-        },
-        "dark": {
-          "$value": "#252C36F2",
-          "$type": "color"
-        }
+      "black-33": {
+        "$value": "#00000054",
+        "$type": "color"
+      },
+      "black-42": {
+        "$value": "#0000006B",
+        "$type": "color"
       }
     },
     "spacing": {
@@ -529,7 +527,19 @@
         "$type": "color"
       },
       "hero-scrim": {
-        "$value": "{primitive.color.scrim.light}",
+        "$value": "{primitive.color.black-33}",
+        "$type": "color"
+      },
+      "hero-foreground": {
+        "$value": "{primitive.color.white}",
+        "$type": "color"
+      },
+      "hero-muted-foreground": {
+        "$value": "{primitive.color.neutral.50}",
+        "$type": "color"
+      },
+      "hero-scrim-compact": {
+        "$value": "{primitive.color.black-42}",
         "$type": "color"
       }
     },
@@ -1061,6 +1071,10 @@
       "scrim": {
         "$value": "var(--color-hero-scrim)",
         "$type": "color"
+      },
+      "scrim-compact": {
+        "$value": "var(--color-hero-scrim-compact)",
+        "$type": "color"
       }
     },
     "profile": {
@@ -1237,10 +1251,6 @@
         },
         "ring": {
           "$value": "{primitive.color.azure.400}",
-          "$type": "color"
-        },
-        "hero-scrim": {
-          "$value": "{primitive.color.scrim.dark}",
           "$type": "color"
         }
       }

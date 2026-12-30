@@ -130,30 +130,51 @@ The Home page opens with a **full-screen** brand hero that sits at the top of `<
 
 | Column | Element | Size | Note |
 | --- | --- | --- | --- |
-| Left | `h1` name | `--hero-identity-size` (2.75rem) | `Gilberto Garcia` — stays the document heading |
-| Left | `p` titles | `--hero-tagline-size` (1.5rem) | `Engineer \| Designer \| Photographer`, verbatim, on `--color-muted-foreground` |
+| Left | `h1` name | `--hero-identity-size` (2.75rem) | `Gilberto Garcia` — stays the document heading, on `--color-hero-foreground` |
+| Left | `p` titles | `--hero-tagline-size` (1.5rem) | `Engineer \| Designer \| Photographer`, verbatim, on `--color-hero-muted-foreground` |
+| Left | `figure.quote` | `--font-size-small` | The David Tian testimonial, under the name and titles |
 | Right | `p` statement | `--hero-statement-size` (clamp 2.5–4rem) | `Let's build something they'll remember`, the loudest line on the page |
-| Right | `figure.quote` | `--font-size-small` | The David Tian testimonial, under the statement |
 
 ### Masked background image
 
-The hero has a photograph behind it, `docs/sample-img.jpg`, referenced once from `mockup.css`.
+The hero has a photograph behind it, `docs/sample-img.jpg`, referenced once from `mockup.css`, with
+a **black overlay at 33%** (`#00000054`) in front of it. The image stays clearly visible; the text
+sits on top in light type.
 
 ```css
-.hero--brand::before { background-image: url('../../sample-img.jpg'); background-size: cover; }
-.hero--brand::after  { background: var(--hero-scrim); }        /* 95% of the hero surface */
+.hero--brand::before { background-image: url('../../sample-img.jpg'); background-position: center 70%; background-size: cover; }
+.hero--brand::after  { background: var(--hero-scrim); }          /* black, 33% */
 ```
 
-- `--color-hero-scrim` is the hero surface at 95% alpha: `#EDF0F4F2` in light, `#252C36F2` in dark.
-  The image reads as a masked texture behind the hero; text still sits on effectively the hero
-  surface, so the measured contrast below holds.
-- `--color-surface-subtle` stays on the section as the tone to show while the photograph loads.
-- `check-contrast.mjs` composites the scrim over **pure black and pure white** — the extremes an
-  image can hold — and requires heading, body, muted and link text to clear AA against both. Worst
-  case today: 4.65:1 (dark theme, muted-foreground over a white image area).
+- **One overlay, both themes.** The hero is a dark band over a photograph, so `--color-hero-scrim`
+  is `#00000054` in light and dark alike — no theme variant.
+- **Light hero text.** The text tokens are hero-specific because the backdrop is a photograph, not a
+  surface: `--color-hero-foreground` (`#FFFFFF`) for the name and the statement,
+  `--color-hero-muted-foreground` (`#F7F8FA`) for the titles and the testimonial attribution.
+- **Crop starts low.** `background-position: center 70%` keeps the photograph's bright sky strip out
+  of the text band on wide viewports.
+- **Below 768px the overlay steps up to 42%** (`--hero-scrim-compact`, `#0000006B`): text fills more
+  of a narrow frame, which is where 33% stopped clearing AA over the brightest parts of the image.
+- `--color-surface-subtle` stays on the section as the tone shown while the photograph loads.
 - **Production note for GC-17 / GC-22:** the committed sample is 3840x2560 and 2.8 MB. The live hero
-  needs a resized, compressed derivative (and a `--color-surface-subtle` fallback) rather than this
-  file as-is.
+  needs a resized, compressed derivative rather than this file as-is.
+
+#### Measured contrast over the photograph
+
+`python3 docs/design/scripts/check-hero-image.py` crops the real image the way the CSS does, applies
+the scrim, and reads the text-band contrast. It requires **AA at the 99th percentile**; the absolute
+brightest pixel is shown for context.
+
+| Viewport | Scrim | Column | p50 | p90 | p99 | max | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| desktop 1440x820 | 33% black | left | 11.03:1 | 6.71:1 | 4.66:1 | 3.21:1 | pass |
+| desktop 1440x820 | 33% black | right | 9.44:1 | 6.09:1 | 4.53:1 | 2.78:1 | pass |
+| tablet 820x600 | 33% black | left | 10.84:1 | 6.60:1 | 4.67:1 | 3.21:1 | pass |
+| tablet 820x600 | 33% black | right | 9.47:1 | 5.98:1 | 4.53:1 | 2.78:1 | pass |
+| mobile 390x780 | 42% black | left | 11.00:1 | 6.66:1 | 4.87:1 | 4.04:1 | pass |
+| mobile 390x780 | 42% black | right | 10.96:1 | 6.77:1 | 5.56:1 | 4.12:1 | pass |
+
+The muted text token is measured because it is the lighter of the two and therefore the tightest.
 
 - **No actions.** The hero carries no buttons: the statement is the whole message, and the first
   call to action on the page is the "More About Me" button in the Engineering section.

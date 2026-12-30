@@ -234,8 +234,9 @@ interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
   the attribution underneath.
 - Renders `<figure>` + `<blockquote>` + `<figcaption>`, so the attribution is part of the quotation
   for assistive technology.
-- Used by: the Home hero testimonial (three paragraphs, David Tian, in the right column under the
-  statement) and the About Me quote (Malcom X, centred in the page hero).
+- Used by: the Home hero testimonial (three paragraphs, David Tian, in the hero's left column under
+  the name and titles) and the About Me quote (Malcom X, centred in the page hero). Note the hero
+  variant overrides the quote colours with the hero text tokens.
 - Test: renders `figure`/`blockquote`/`figcaption`, renders every paragraph, renders the credit link,
   renders no border class.
 
@@ -248,7 +249,7 @@ interface HeroProps {
   statement: string;      // required: the brand line, right column, largest text on the page
   identity: string;       // required: the person's name, left column, rendered as the h1
   tagline?: string;       // the frozen "Engineer | Designer | Photographer", left column
-  quote?: QuoteProps;     // the Home testimonial, right column under the statement
+  quote?: QuoteProps;     // the Home testimonial, left column under the name and titles
   image?: string;         // masked background photograph, default the hero asset
 }
 ```
@@ -257,14 +258,14 @@ There is **no action slot**: the hero carries no buttons.
 
 | Part | Column | Element | Tokens |
 | --- | --- | --- | --- |
-| Identity | left | `h1` | `--hero-identity-size` (2.75rem), `--line-height-heading` |
-| Tagline | left | `p` | `--hero-tagline-size` (1.5rem), `--color-muted-foreground` |
-| Statement | right | `p` | `--hero-statement-size`, `--hero-statement-line-height`, `--tracking-display`, `--color-heading` |
-| Quote | right | `figure.quote` | `--font-size-small`, `--quote-fg`, `--quote-attribution` |
+| Identity | left | `h1` | `--hero-identity-size` (2.75rem), `--line-height-heading`, `--color-hero-foreground` |
+| Tagline | left | `p` | `--hero-tagline-size` (1.5rem), `--color-hero-muted-foreground` |
+| Quote | left | `figure.quote` | `--font-size-small`, `--color-hero-foreground`, attribution `--color-hero-muted-foreground` |
+| Statement | right | `p` | `--hero-statement-size`, `--hero-statement-line-height`, `--tracking-display`, `--color-hero-foreground` |
 | Grid | — | `div` | `repeat(2, minmax(0, 1fr))`, `--spacing-gutter-lg` gap, `--container-wide` |
-| Backdrop | — | `::before` | `--hero-image` cover, centred |
-| Scrim | — | `::after` | `--hero-scrim` (`--color-hero-scrim`, the hero surface at 95% alpha) |
-| Band | — | `section` | `min-height: --hero-full-height`, `--color-surface-subtle` fallback, `--hero-padding-y`, bottom rule |
+| Backdrop | — | `::before` | the hero photograph, `cover`, `center 70%` |
+| Scrim | — | `::after` | `--hero-scrim` — black at 33%; `--hero-scrim-compact` (42%) below 768px |
+| Band | — | `section` | `min-height: --hero-full-height`, `--color-surface-subtle` fallback while loading, `--hero-padding-y`, bottom rule |
 
 - The band fills the viewport below the sticky header: `--hero-full-height` is
   `calc(100svh - var(--nav-height))`, content vertically centred.
@@ -272,8 +273,12 @@ There is **no action slot**: the hero carries no buttons.
   with the person rather than a slogan. Both muted text pairs on `--color-surface-subtle` clear AA
   in both themes (measured in `brand-guidelines.md`).
 - Below 768px the two columns stack: name, titles, then the statement.
-- The scrim is what makes the photograph safe: `check-contrast.mjs` composites it over pure black and
-  pure white and requires heading, body, muted and link text to clear AA against both.
+- The hero is a **dark band in both themes**: `--color-hero-scrim` is the same 33% black in light and
+  dark, and the hero text tokens (`--color-hero-foreground`, `--color-hero-muted-foreground`) are
+  light regardless of theme. Do not use the surface text tokens inside the hero.
+- Contrast over the photograph is measured, not assumed: `check-hero-image.py` crops the real image
+  the way the CSS does, applies the scrim, and requires AA at the 99th percentile in both columns.
+  Below 768px the scrim steps to 42% (`--hero-scrim-compact`) to hold that line.
 - Test: renders the `h1` identity, the tagline when given, the statement, and the quote when given;
   renders no button.
 

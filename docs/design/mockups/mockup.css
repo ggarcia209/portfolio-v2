@@ -357,16 +357,16 @@ h4 {
   min-height: var(--hero-full-height);
   overflow: hidden;
   isolation: isolate;
-  /* Fallback tone while the photograph loads, and the only colour the text
-     ever sits on once the scrim is applied. */
+  /* Fallback tone while the photograph loads. */
   background: var(--color-surface-subtle);
   border-bottom: var(--divider-width) solid var(--color-border);
+  color: var(--color-hero-foreground);
   text-align: left;
 }
 
-/* Masked background photograph: the image is the hero backdrop, the scrim
-   over it keeps roughly 95% of the hero surface in front of the pixels, so
-   the measured text contrast holds over any image content. */
+/* Masked background photograph: the image is the hero backdrop with a black
+   overlay at 33% in front of it. The crop starts low in the frame so the
+   bright sky strip of the photograph stays out of the text band. */
 
 .hero--brand::before {
   content: '';
@@ -374,7 +374,7 @@ h4 {
   inset: 0;
   z-index: -2;
   background-image: url('../../sample-img.jpg');
-  background-position: center;
+  background-position: center 70%;
   background-size: cover;
 }
 
@@ -402,15 +402,20 @@ h4 {
   gap: var(--spacing-stack-sm);
 }
 
+.hero--brand h1 {
+  color: var(--color-hero-foreground);
+}
+
 .hero__identity {
   margin: 0;
+  color: var(--color-hero-foreground);
   font-size: var(--hero-identity-size);
   line-height: var(--line-height-heading);
 }
 
 .hero__statement {
   margin: 0;
-  color: var(--color-heading);
+  color: var(--color-hero-foreground);
   font-family: var(--font-family-heading);
   font-size: var(--hero-statement-size);
   line-height: var(--hero-statement-line-height);
@@ -419,7 +424,7 @@ h4 {
 
 .hero__tagline {
   margin: 0;
-  color: var(--color-muted-foreground);
+  color: var(--color-hero-muted-foreground);
   font-size: var(--hero-tagline-size);
   line-height: var(--line-height-heading);
 }
@@ -429,13 +434,20 @@ h4 {
 
 .hero--brand .quote {
   max-width: none;
+  color: var(--color-hero-foreground);
   font-size: var(--font-size-small);
 }
 
-.hero__statement-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-stack-lg);
+.hero--brand .quote__attribution {
+  color: var(--color-hero-muted-foreground);
+}
+
+.hero--brand .quote a {
+  color: var(--color-hero-foreground);
+}
+
+.hero__statement {
+  align-self: center;
 }
 
 /* --------------------------------------------------------------- cards --- */
@@ -774,6 +786,12 @@ h4 {
   .hero--brand .hero__inner {
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
+  }
+
+  /* Text fills more of a narrow frame, so the overlay steps up from 33% to
+     42% to keep the measured contrast over the photograph. */
+  .hero--brand::after {
+    background: var(--hero-scrim-compact);
   }
 }
 

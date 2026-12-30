@@ -19,6 +19,7 @@ implementation tickets read these files, they do not re-decide them.
 | `mockups/contact.html` | Contact page mockup | GC-21 |
 | `scripts/check-contrast.mjs` | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA | GC-11 |
 | `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal | GC-11, GC-13 |
+| `scripts/check-hero-image.py` | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports | GC-17, GC-50 |
 
 ## Viewing the mockups
 
@@ -41,6 +42,7 @@ node ../.dsh/skills/design-system/scripts/generate-tokens.cjs \
 
 node docs/design/scripts/check-contrast.mjs
 node docs/design/scripts/check-token-usage.mjs
+python3 docs/design/scripts/check-hero-image.py
 ```
 
 `design-tokens.css` is a build artifact: change `design-tokens.json` and regenerate. GC-11 copies
@@ -79,8 +81,9 @@ directly, which is why those tokens carry no theme variants.
   `"The future belongs to those who prepare for it today" - Malcom X`, the About Me sign-off
   `- Gilberto`, and the Home brand hero statement `Let's build something they'll remember` all render
   verbatim.
-- **The testimonial lives in the hero**, not in the Engineering section: it backs the brand
-  statement directly. The Engineering section now opens with its own copy and the project cards.
+- **The testimonial lives in the hero**, not in the Engineering section, and sits in the left column
+  under the name and titles. The Engineering section now opens with its own copy and the project
+  cards.
 - **The live site is ahead of the local v1 checkout.** `../portfolio/web/html/index.html` has no
   testimonial, but https://gcodes.io does, and the live About page carries an intro paragraph and the
   `- Gilberto` sign-off that the local file lacks. The testimonial and those two About passages in
@@ -92,9 +95,10 @@ directly, which is why those tokens carry no theme variants.
   `<details>` disclosure so it opens without client JavaScript.
 - **The Home page opens with a full-screen brand hero**, filling the viewport below the sticky
   header (`--hero-full-height`), over a **masked background photograph** (`docs/sample-img.jpg`)
-  with a 95% `--color-hero-scrim` in front of it. Two text columns: name and titles on the left,
-  the statement `Let's build something they'll remember` and the David Tian testimonial on the
-  right. No buttons in the hero.
+  with a **black overlay at 33%** (`--color-hero-scrim`; 42% below 768px) in front of it. Two text
+  columns: name, titles and the David Tian testimonial on the left, the statement
+  `Let's build something they'll remember` on the right. Hero text is light in both themes
+  (`--color-hero-foreground`, `--color-hero-muted-foreground`). No buttons in the hero.
 - **The hero image is a mockup asset.** `docs/sample-img.jpg` is 3840x2560 and 2.8 MB; the live hero
   needs a resized, compressed derivative (GC-22 owns photo assets), with `--color-surface-subtle`
   behind it while it loads.
