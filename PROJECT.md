@@ -90,6 +90,7 @@ GitHub actions CI/CD jobs required for:
 6b. Backend build
 
 Notes:
+- All github actions must be pinned to latest stable release SHAs.
 - Jobs run in both PRs and after merge to main branch.
 - Deployments will be done manually through CLI.
 
