@@ -52,7 +52,9 @@ function collect(directory) {
 /** Hero tokens inside a stylesheet, paired with the selector that uses them. */
 function stylesheetProblems(file) {
   const problems = [];
-  for (const match of readFileSync(file, 'utf8').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const match of readFileSync(file, 'utf8').matchAll(
+    /([^{}]+)\{([^{}]*)\}/g,
+  )) {
     const selector = match[1].replace(/\/\*[\s\S]*?\*\//g, '').trim();
     if (selector.includes('.hero--brand')) continue;
     for (const token of match[2].matchAll(heroOnlyTokens)) {
@@ -113,14 +115,17 @@ if (scopeProblems.length > 0) {
     'Hero tokens used outside a .hero--brand rule (unreadable on a page surface):\n',
   );
   for (const problem of scopeProblems) {
-    const at = problem.line === undefined ? problem.selector : `line ${problem.line}`;
+    const at =
+      problem.line === undefined ? problem.selector : `line ${problem.line}`;
     console.error(`  ${problem.file} ${at} -> ${problem.token}`);
   }
   process.exit(1);
 }
 
 if (violations.length > 0) {
-  console.error(`Found ${violations.length} colour literal(s) in the mockups:\n`);
+  console.error(
+    `Found ${violations.length} colour literal(s) in the mockups:\n`,
+  );
   for (const violation of violations) {
     console.error(
       `  ${violation.file}:${violation.line} ${violation.label} "${violation.value}"`,

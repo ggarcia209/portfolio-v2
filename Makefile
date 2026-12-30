@@ -1,9 +1,10 @@
 # Developer commands for portfolio-v2. GC-44 wires these targets into CI.
 PNPM ?= pnpm
+PYTHON ?= python3
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev build format format-check lint typecheck test coverage ci
+.PHONY: help install dev build format format-check lint typecheck test coverage design-check ci
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -35,4 +36,10 @@ test: ## Run the unit test suite
 coverage: ## Run the unit test suite and report coverage
 	$(PNPM) test:coverage
 
-ci: format-check lint typecheck test build ## Run the full project gate
+design-check: ## Verify the design tokens, contrast, token usage and hero image
+	node docs/design/scripts/generate-tokens.mjs --check
+	node docs/design/scripts/check-contrast.mjs
+	node docs/design/scripts/check-token-usage.mjs
+	$(PYTHON) docs/design/scripts/check-hero-image.py
+
+ci: format-check lint typecheck test build design-check ## Run the full project gate

@@ -64,7 +64,11 @@ The generator lives in this repository, next to the token source, and writes two
 
 Both are build artifacts: change `design-tokens.json` and regenerate. `--check` regenerates in
 memory and compares against the committed files, so a hand-edited or stale artifact fails instead
-of shipping. `make design-check` runs the generator check plus the three checks above.
+of shipping.
+
+`make design-check` runs the generator check plus the three checks above, and `make ci` runs it
+after formatting, lint, typecheck, tests and the build (`pnpm design:check` does the same outside
+make). Nothing about the tokens, the contrast or the hero photograph is verified only by hand.
 
 GC-11 copies or regenerates the output into `src/styles/`, and points Starwind's own variables at
 the semantic layer, so no colour value is written twice.
