@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Me — mockup (GC-59)</title>
+    <link rel="stylesheet" href="../design-tokens.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <script>
+      (function () {
+        var query = window.matchMedia('(prefers-color-scheme: dark)');
+        var apply = function () {
+          document.documentElement.classList.toggle('dark', query.matches);
+        };
+        apply();
+        query.addEventListener('change', apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-header__brand" href="home.html">gcodes.io</a>
+        <nav aria-label="Primary">
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="home.html">Home</a></li>
+            <li><a class="site-nav__link" href="photography.html">Photography</a></li>
+            <li><a class="site-nav__link" href="about.html" aria-current="page">About Me</a></li>
+            <li><a class="site-nav__link" href="resources.html">Resources</a></li>
+            <li><a class="site-nav__link" href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- GC-19: narrative sections, preserved quote rendered verbatim -->
+      <section class="hero">
+        <div class="hero__inner">
+          <h1 class="display">About Me</h1>
+          <blockquote class="quote">
+            "The future belongs to those who prepare for it today" - Malcom X
+          </blockquote>
+        </div>
+      </section>
+
+      <div class="container container--prose">
+        <nav aria-label="Sections">
+          <p class="eyebrow">Sections</p>
+          <ol class="prose" style="padding-left: var(--spacing-stack-md)">
+            <li><a href="#elevator-pitch">Elevator Pitch</a></li>
+            <li><a href="#background">Background</a></li>
+            <li><a href="#modesto-junior-college">Modesto Junior College</a></li>
+            <li><a href="#mobile-device-repair">Mobile Device Repair</a></li>
+            <li><a href="#web-design">Web Design</a></li>
+            <li><a href="#photography-and-filmmaking">Photography and Filmmaking</a></li>
+            <li><a href="#uber-headquarters">Uber Headquarters</a></li>
+            <li><a href="#just-learn-to-code">Just Learn to Code</a></li>
+            <li><a href="#practical-application">Practical Application</a></li>
+            <li><a href="#next-moves">Next Moves</a></li>
+          </ol>
+        </nav>
+      </div>
+
+      <section class="section anchor-target" id="elevator-pitch">
+        <div class="container container--prose prose">
+          <h2>Elevator Pitch</h2>
+          <p>
+            Hi, my name is Gilberto Garcia and I'm from Northern California. I started my first job
+            in the tech industry at Uber's HQ Mailroom. It was here that I realized I wanted to
+            pursue software engineering as a career and started learning how to program. The more I
+            learned, the more passionate I became about this field.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="background">
+        <div class="container container--prose prose">
+          <h2>Background</h2>
+          <p>
+            My name is Gilberto Garcia, and I was born and raised in Riverbank, CA, and currently
+            live in Oakland, CA. I grew up in California's Central Valley, in a quiet town called
+            Riverbank, which is next to Modesto, the largest city in Stanislaus County.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="modesto-junior-college">
+        <div class="container container--prose prose">
+          <h2>Modesto Junior College</h2>
+          <p>
+            I was originally accepted into my first choice universites, CSU Long Beach and CSU Los
+            Angeles. However, I decided I wanted to start at Modesto Junior College and later
+            transfer to save money. I majored in Business Administration.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="mobile-device-repair">
+        <div class="container container--prose prose">
+          <h2>Mobile Device Repair</h2>
+          <p>
+            One of my first forays into technology was my business repairing and reselling used
+            mobile phones. I bought a mobile device repair kit and taught myself how to use it. I
+            did device repairs for people, and also bought damaged phones to refurbish and resell.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="web-design">
+        <div class="container container--prose prose">
+          <h2>Web Design</h2>
+          <p>
+            My next experience with technology, and my first with computer code, was my pursuit of
+            web design. I was interested in the creative aspect of front-end web design, and saw it
+            as a good way to make money on the side, as well as potential full-time career.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="photography-and-filmmaking">
+        <div class="container container--prose prose">
+          <h2>Photography and Filmmaking</h2>
+          <p>
+            I've always liked taking pictures and loved learning about cinematography in my high
+            school Film Appreciation class, but I didn't seriously pursue photography until I took
+            an introductory Black and White Film Photography class for my Art units in college.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="uber-headquarters">
+        <div class="container container--prose prose">
+          <h2>Uber Headquarters</h2>
+          <p>
+            In April 2018, I got a call from my best friend who had moved back to the Bay Area after
+            high school. He'd been working at Uber's San Francisco Headquarters for a few years, and
+            had been trying to get me to come work with him.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="just-learn-to-code">
+        <div class="container container--prose prose">
+          <h2>Just Learn to Code</h2>
+          <p>
+            As soon as I saw the Software Engineers, I realized I wanted to do their job. Something
+            about having 3 monitors, a laptop, and an iPad on your desk with a bunch of code and
+            terminal windows running just seemed like the coolest thing ever to do for a job.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="practical-application">
+        <div class="container container--prose prose">
+          <h2>Practical Application</h2>
+          <p>
+            One of the highlights of my time on Uber's IT Service Desk team is the appointment
+            scheduling application that I built for our team. In Q1 2021, we implemented a new
+            appointment-based process for Service Desk interactions alongside our RTO following the
+            Covid-19 shutdown.
+          </p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section anchor-target" id="next-moves">
+        <div class="container container--prose prose">
+          <h2>Next Moves</h2>
+          <p>
+            Now that you've read my background and how I got this point, you're probably wondering,
+            "What's next?". Will I find a new interest and decide I no longer want to do software
+            engineering? Well, I have no plans to quit pursuing software engineering any time soon.
+            I'm currently seeking my first full-time job as a Software Engineer.
+          </p>
+          <p class="note">
+            Excerpts only: the complete v1 narrative is the source of truth and is carried across
+            verbatim by GC-19, then checked by GC-23.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container container--wide site-footer__inner">
+        <p class="muted">Copyright &copy; Gilberto Garcia 2022 &middot; All Rights Reserved</p>
+        <p class="muted"><a href="index.html">Design system</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

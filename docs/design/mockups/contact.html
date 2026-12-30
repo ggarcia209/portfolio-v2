@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact — mockup (GC-59)</title>
+    <link rel="stylesheet" href="../design-tokens.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <script>
+      (function () {
+        var query = window.matchMedia('(prefers-color-scheme: dark)');
+        var apply = function () {
+          document.documentElement.classList.toggle('dark', query.matches);
+        };
+        apply();
+        query.addEventListener('change', apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-header__brand" href="home.html">gcodes.io</a>
+        <nav aria-label="Primary">
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="home.html">Home</a></li>
+            <li><a class="site-nav__link" href="photography.html">Photography</a></li>
+            <li><a class="site-nav__link" href="about.html">About Me</a></li>
+            <li><a class="site-nav__link" href="resources.html">Resources</a></li>
+            <li><a class="site-nav__link" href="contact.html" aria-current="page">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- GC-21: three fields bound to the Epic 3 endpoint -->
+      <section class="hero">
+        <div class="hero__inner">
+          <h1 class="display">Contact</h1>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container container--prose">
+          <div class="prose">
+            <p class="lead">
+              Please submit the form below to contact me personally. I will reach out to the email
+              provided to follow up. I am also on
+              <a href="https://www.linkedin.com/in/gilberto-garcia-8a4a26158/">LinkedIn</a>.
+            </p>
+          </div>
+
+          <form class="form" style="margin-top: var(--spacing-stack-lg)" novalidate>
+            <div class="field">
+              <label class="field__label" for="email">Email Address</label>
+              <input
+                class="input"
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="subject">Subject</label>
+              <input
+                class="input"
+                id="subject"
+                name="subject"
+                type="text"
+                placeholder="What is this about?"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="message">Message</label>
+              <textarea
+                class="textarea"
+                id="message"
+                name="message"
+                rows="8"
+                placeholder="Tell me about the project or opportunity."
+                required
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <button class="btn" type="submit">Submit</button>
+              <p class="form__hint">
+                Sending is wired to the Epic 3 contact service by GC-21. Errors and the sent
+                confirmation use the destructive and success tokens.
+              </p>
+            </div>
+          </form>
+
+          <div class="specimen" style="margin-top: var(--section-padding-y)">
+            <div class="specimen__panel">
+              <p class="eyebrow">Validation preview</p>
+              <p class="caption" style="color: var(--color-destructive)">
+                Enter a valid email address.
+              </p>
+              <input class="input" aria-invalid="true" value="not-an-email" aria-label="Invalid email example" />
+            </div>
+            <div class="specimen__panel">
+              <p class="eyebrow">Success preview</p>
+              <p class="caption" style="color: var(--color-success)">
+                Thanks — your message is on its way.
+              </p>
+              <button class="btn" type="button" disabled>Submit</button>
+            </div>
+          </div>
+
+          <p class="note" style="margin-top: var(--section-padding-y)">
+            Accessibility change from v1: the field captions were <code>h5</code> elements, so every
+            input now takes a real <code>label</code> bound with <code>for</code>/<code>id</code>,
+            which is what the Astro a11y lint rules require.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container container--wide site-footer__inner">
+        <p class="muted">Copyright &copy; Gilberto Garcia 2022 &middot; All Rights Reserved</p>
+        <p class="muted"><a href="index.html">Design system</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photography — mockup (GC-59)</title>
+    <link rel="stylesheet" href="../design-tokens.css" />
+    <link rel="stylesheet" href="mockup.css" />
+    <script>
+      (function () {
+        var query = window.matchMedia('(prefers-color-scheme: dark)');
+        var apply = function () {
+          document.documentElement.classList.toggle('dark', query.matches);
+        };
+        apply();
+        query.addEventListener('change', apply);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="site-header__brand" href="home.html">gcodes.io</a>
+        <nav aria-label="Primary">
+          <ul class="site-nav__list">
+            <li><a class="site-nav__link" href="home.html">Home</a></li>
+            <li>
+              <a class="site-nav__link" href="photography.html" aria-current="page">Photography</a>
+            </li>
+            <li><a class="site-nav__link" href="about.html">About Me</a></li>
+            <li><a class="site-nav__link" href="resources.html">Resources</a></li>
+            <li><a class="site-nav__link" href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- GC-18: collections grouped by theme, photo opens full size in a carousel -->
+      <section class="hero">
+        <div class="hero__inner">
+          <h1 class="display">Photography</h1>
+          <p class="hero__tagline">
+            Welcome to my photography page! I've curated some of my favorite work below. Enjoy!
+          </p>
+        </div>
+      </section>
+
+      <div class="container container--wide">
+        <nav aria-label="Photo collections">
+          <p class="eyebrow">Jump to section</p>
+          <ul class="prose" style="padding-left: var(--spacing-stack-md)">
+            <li><a href="#om">1. You Are My Other Me</a></li>
+            <li><a href="#fom">2. Faces of Mission</a></li>
+            <li><a href="#njnp">3. No Justice, No Peace</a></li>
+            <li><a href="#ld">4. Lockdown</a></li>
+            <li><a href="#portraits">5. Portraits</a></li>
+            <li><a href="#scenes">6. Scenes</a></li>
+            <li><a href="#el">7. Eagle Lake</a></li>
+            <li><a href="#ti">8. Treasure Island</a></li>
+            <li><a href="#ynp">9. Yosemite</a></li>
+            <li><a href="#la">10. Los Angeles</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <section class="section" aria-labelledby="current-events">
+        <div class="container container--wide">
+          <div class="section__head">
+            <p class="eyebrow">Theme</p>
+            <h2 id="current-events">Current Events</h2>
+          </div>
+
+          <article class="collection anchor-target" id="om">
+            <h3>You Are My Other Me</h3>
+            <p class="lead">A message against the gun violence plaguing our communities</p>
+            <div class="gallery gallery--single">
+              <a class="gallery__tile gallery__tile--wide" href="#om">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/om/other_me.jpg"
+                  alt="You Are My Other Me"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">1 photograph &middot; opens full size in the carousel</p>
+          </article>
+
+          <article class="collection anchor-target" id="fom">
+            <h3>Faces of Mission</h3>
+            <p class="lead">Capturing the humanity of the Mission District's homeless residents</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#fom">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/fom/1.jpg"
+                  alt="Faces of Mission, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">8 photographs &middot; opens full size in the carousel</p>
+          </article>
+
+          <article class="collection anchor-target" id="njnp">
+            <h3>No Justice, No Peace</h3>
+            <p class="lead">Images from the Summer 2020 protests in Oakland, CA</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#njnp">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/njnp/1.jpg"
+                  alt="No Justice, No Peace, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">11 photographs &middot; opens full size in the carousel</p>
+          </article>
+
+          <article class="collection anchor-target" id="ld">
+            <h3>Lockdown</h3>
+            <p class="lead">
+              Images of the first days of the March 2020 COVID-19 shutdown in San Francisco, CA
+            </p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#ld">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/ld/1.jpg"
+                  alt="Lockdown, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">12 photographs &middot; opens full size in the carousel</p>
+          </article>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section" aria-labelledby="people">
+        <div class="container container--wide">
+          <div class="section__head">
+            <p class="eyebrow">Theme</p>
+            <h2 id="people">People</h2>
+          </div>
+
+          <article class="collection anchor-target" id="portraits">
+            <h3>Portraits</h3>
+            <p class="lead">Highlights of my portrait work</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#portraits">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/portraits/0.jpg"
+                  alt="Portraits, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">17 photographs &middot; opens full size in the carousel</p>
+          </article>
+
+          <article class="collection anchor-target" id="scenes">
+            <h3>Scenes</h3>
+            <p class="lead">Cinematic photos of people</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#scenes">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/scenes/1.jpg"
+                  alt="Scenes, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">8 photographs &middot; opens full size in the carousel</p>
+          </article>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <section class="section" aria-labelledby="places">
+        <div class="container container--wide">
+          <div class="section__head">
+            <p class="eyebrow">Theme</p>
+            <h2 id="places">Places</h2>
+          </div>
+
+          <article class="collection anchor-target" id="el">
+            <h3>Eagle Lake</h3>
+            <p class="lead">One of my favorite places on Earth in beautiful Lassen County, CA</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#el">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/el/1.jpg"
+                  alt="Eagle Lake, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">8 photographs &middot; opens full size in the carousel</p>
+          </article>
+
+          <article class="collection anchor-target" id="ti">
+            <h3>Treasure Island</h3>
+            <p class="lead">Views of the City on the last "normal" Saturday night of 2020</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#ti">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/ti/1.jpg"
+                  alt="Treasure Island, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">6 photographs &middot; opens full size in the carousel</p>
+          </article>
+
+          <article class="collection anchor-target" id="ynp">
+            <h3>Yosemite</h3>
+            <p class="lead">Yosemite National Park</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#ynp">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/ynp/1.jpg"
+                  alt="Yosemite, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">4 photographs &middot; opens full size in the carousel</p>
+          </article>
+
+          <article class="collection anchor-target" id="la">
+            <h3>Los Angeles</h3>
+            <p class="lead">From the West Side with Love</p>
+            <div class="gallery">
+              <a class="gallery__tile" href="#la">
+                <img
+                  src="https://d2bus5irtau496.cloudfront.net/web/img/photo/la/1.jpg"
+                  alt="Los Angeles, photograph 1"
+                  loading="lazy"
+                />
+              </a>
+            </div>
+            <p class="gallery__caption">12 photographs &middot; opens full size in the carousel</p>
+          </article>
+
+          <p class="note">
+            One tile per collection in this mockup: 87 photographs across the ten collections are
+            migrated with responsive derivatives by GC-22. Clicking a tile opens the collection in
+            the Starwind UI carousel (GC-18).
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container container--wide site-footer__inner">
+        <p class="muted">Copyright &copy; Gilberto Garcia 2022 &middot; All Rights Reserved</p>
+        <p class="muted"><a href="index.html">Design system</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
