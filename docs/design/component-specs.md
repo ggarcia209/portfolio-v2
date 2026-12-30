@@ -47,7 +47,7 @@ interface HeadingProps extends astroHTML.JSX.HTMLAttributes {
 interface TextProps extends astroHTML.JSX.HTMLAttributes {
   as?: 'p' | 'span' | 'strong' | 'em' | 'small'; // default 'p'
   size?: 'body-lg' | 'body' | 'small' | 'caption'; // default 'body'
-  tone?: 'default' | 'muted' | 'destructive' | 'success';
+  tone?: 'default' | 'subheader' | 'muted' | 'destructive' | 'success'; // default 'default'
   prose?: boolean; // caps measure at --container-measure
 }
 ```
@@ -60,7 +60,8 @@ interface TextProps extends astroHTML.JSX.HTMLAttributes {
 | `destructive` | `--color-destructive`          | Field errors                                                          |
 | `success`     | `--color-success`              | Sent confirmation                                                     |
 
-- Test: renders `p` by default, `span` when asked, maps `tone` to its token class.
+- Test: renders `p` by default, `span` when asked, maps `tone` to its token class, and defaults
+  `tone` to `default`.
 
 ### Link
 
@@ -361,7 +362,9 @@ interface NavItem {
   label: string;
 }
 interface SiteNavProps {
-  items: NavItem[]; // Home, Photography, About Me, Resources, Contact (GC-12 owns the list)
+  // Home, Photography, Services, About Me, Resources, Contact - six links on
+  // every page, Services third (GC-12 owns the list)
+  items: NavItem[];
   currentPath: string; // marks the active item with aria-current="page"
   brand?: string; // default "gcodes.io"
 }
@@ -489,21 +492,26 @@ interface CardIntroProps extends CardProps {
 
 ## Test expectations
 
-GC-13 requires at least one Vitest test per component. The pattern from GC-16:
+GC-13 requires at least one Vitest test per component. `renderAstro` from
+`src/test-utils/render-astro.ts` (GC-16) renders a component to an HTML string through Astro's
+container API, so tests never touch the experimental import directly. Tests live beside the
+components they cover, never in `src/pages` — Astro turns every file there into a route.
 
 ```ts
 import { describe, expect, it } from 'vitest';
+
 import { renderAstro } from '../../test-utils/render-astro';
-import PageHeading from './PageHeading.astro';
+import PageHeading from '../PageHeading.astro';
 
 describe('PageHeading', () => {
   it('renders an h1', async () => {
-    expect(
-      await renderAstro(PageHeading, { children: 'Gilberto Garcia' }),
-    ).toContain('<h1');
+    expect(await renderAstro(PageHeading)).toContain('<h1');
   });
 });
 ```
+
+`renderAstro` takes the component and nothing else today. A component that needs props adds an
+optional props argument to the helper in GC-13 rather than importing `astro/container` in a test.
 
 Minimum coverage per component: renders its element, applies its variant token, forwards an
 attribute, and satisfies the a11y rule that matters for it (heading level, label binding, or
