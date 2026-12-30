@@ -40,6 +40,9 @@ system setting with no toggle anywhere.
 - Two strings are frozen and must render verbatim:
   - Home tagline: `Engineer | Designer | Photographer`
   - About Me quote: `"The future belongs to those who prepare for it today" - Malcom X`
+  - Home testimonial: the David Tian recommendation, all three paragraphs, signed
+    `- David Tian, Senior Software Engineer, Uber Technologies, Inc.` and credited `(via AngelList.co)`
+  - About Me sign-off: `- Gilberto` at the end of the narrative
 - v1 copy carries a couple of typos ("inlcuding", "Addtional"). They are carried over verbatim in
   the mockups; GC-19 fixes copy, GC-23 verifies parity.
 
@@ -105,12 +108,13 @@ System stacks only — no webfont request, which keeps the mobile Lighthouse bud
 | `--font-size-body-lg` | 1.125rem | body (1.5) | Lead paragraphs |
 | `--font-size-body` | 1rem | body | Default |
 | `--font-size-small` | 0.875rem | body | Card copy, nav, buttons |
-| `--font-size-caption` | 0.75rem | body | Captions, eyebrows |
+| `--font-size-caption` | 0.75rem | body | Captions, photo counts |
 
 - Measure is capped at `--container-measure` (68ch) for prose.
-- Tracking: `--tracking-display` (-0.02em) on display and headings, `--tracking-eyebrow` (0.12em)
-  on uppercase eyebrows.
-- Eyebrows are the only uppercase text in the system.
+- Tracking: `--tracking-display` (-0.02em) on display and headings, `--tracking-body` (0) elsewhere.
+- No uppercase labels above headings. A section starts with its heading, nothing sits on top of it:
+  no kicker, no eyebrow, no "Portfolio" / "Secondary" / "Topic" labels. `--tracking-eyebrow` was
+  removed with the motif.
 
 ## Spacing and layout
 
@@ -120,8 +124,23 @@ System stacks only — no webfont request, which keeps the mobile Lighthouse bud
 - Containers: `--container-prose` (40rem), `--container-default` (64rem), `--container-wide` (80rem).
 - Sections use `--section-padding-y-sm` on mobile rhythm and `--section-padding-y` between major
   blocks; a `--divider-width` rule separates the Home page's Engineering and Photography blocks.
-- Grids collapse with `auto-fit` + `minmax(min(100%, …), 1fr)`, so every layout works from 320px to
-  1920px without a horizontal scrollbar (GC-24 verifies the range).
+- **Card grids are two per row**, equal width: `grid-template-columns: repeat(2, minmax(0, 1fr))`.
+  Below 768px the second track collapses to one column. The Home project cards and the Resources
+  entries both use this grid; a third card never sits on a row.
+- Galleries still use `auto-fit` + `minmax(min(100%, …), 1fr)` so photo tiles fill any width.
+- Every layout works from 320px to 1920px without a horizontal scrollbar (GC-24 verifies the range).
+
+## Quotes and callouts
+
+- Quotes carry **no border and no outline motif** — no left rule, no quote-mark decoration, no box.
+  The quote is simply set larger than body copy with its attribution underneath in
+  `--quote-attribution`.
+- The attribution is a real `<figcaption>` inside a `<figure>`, so the name and credit sit with the
+  quotation in the accessibility tree.
+- Callout notes (`.note`) use the same rule: `--color-surface-subtle` panel with `--radius-control`
+  and no left border.
+- In-page navigation (Photography collections, About Me sections) is a **menu**, not a bulleted
+  list: `--radius-pill` links on `--color-card` that flip to `--color-accent` on hover.
 
 ## Motion
 
@@ -220,7 +239,10 @@ Dark theme:
 | Keep one primary action per view | Put two primary buttons side by side |
 | Add a new semantic token when a new purpose appears | Reuse `--color-primary` for a status |
 | Let the OS pick the theme | Add a theme toggle or persist a preference |
-| Keep the two frozen strings verbatim | Re-word the tagline or the quote |
+| Keep the frozen copy verbatim | Re-word the tagline, the testimonial or the quote |
+| Start a section with its heading | Put an uppercase label above a heading |
+| Two equal cards per row | Three or more cards on one row |
+| Set a quote in larger type with attribution below | Give a quote a left rule, border or box |
 
 ## Open decisions for review
 

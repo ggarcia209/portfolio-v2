@@ -10,7 +10,7 @@ implementation tickets read these files, they do not re-decide them.
 | `brand-guidelines.md` | Identity, voice, colour roles, typography, spacing, motion, theme, accessibility, measured contrast | GC-11, GC-12, GC-13, GC-17 to GC-21 |
 | `design-tokens.json` | The single token source: primitive, semantic, component and dark layers | GC-11 |
 | `design-tokens.css` | Generated from the JSON — do not edit by hand | GC-11, GC-9 |
-| `component-specs.md` | Typed props, variants, states, tokens, a11y notes and test expectations per component | GC-13, GC-12, GC-17 to GC-21 |
+| `component-specs.md` | Typed props, variants, states, tokens, a11y notes and test expectations per component, including `NavMenu` and `Quote` | GC-13, GC-12, GC-17 to GC-21 |
 | `mockups/index.html` | Specimen: every semantic colour in both themes, the type scale, spacing, core components | GC-11, GC-13 |
 | `mockups/home.html` | Home page mockup | GC-17 |
 | `mockups/photography.html` | Photography page mockup | GC-18, GC-22 |
@@ -74,8 +74,19 @@ directly, which is why those tokens carry no theme variants.
 
 ## Notes carried over from v1
 
-- **Frozen copy:** the Home tagline `Engineer | Designer | Photographer` and the About Me quote
-  `"The future belongs to those who prepare for it today" - Malcom X` render verbatim.
+- **Frozen copy:** the Home tagline `Engineer | Designer | Photographer`, the Home testimonial from
+  David Tian (three paragraphs, signed and credited), the About Me quote
+  `"The future belongs to those who prepare for it today" - Malcom X`, and the About Me sign-off
+  `- Gilberto` all render verbatim.
+- **The live site is ahead of the local v1 checkout.** `../portfolio/web/html/index.html` has no
+  testimonial, but https://gcodes.io does, and the live About page carries an intro paragraph and the
+  `- Gilberto` sign-off that the local file lacks. The testimonial and those two About passages in
+  the mockups come from the deployed pages, so GC-17, GC-19 and GC-23 should treat the live site as
+  the parity source until the local checkout catches up.
+- **In-page navigation is a menu.** The Photography collection list and the About Me section list use
+  the `NavMenu` component (`--radius-pill` links), never a bulleted list.
+- **Quotes carry no border.** `--quote-border` and `--quote-border-width` were removed with the
+  left-rule motif; a quote is set larger with its attribution underneath.
 - **Copy fixes for GC-19:** v1 contains "inlcuding" and "Addtional".
 - **Link fixes for GC-20:** in v1 the "Think and Grow Rich" and "The Investment Answer" resource
   cards both link to The Alchemist's Barnes & Noble page. The mockup carries the hrefs unchanged and

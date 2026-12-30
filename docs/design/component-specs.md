@@ -114,15 +114,19 @@ interface StackProps extends astroHTML.JSX.HTMLAttributes {
 ```ts
 interface GridProps extends astroHTML.JSX.HTMLAttributes {
   as?: 'div' | 'ul' | 'section';
-  min?: 'tile' | 'card' | 'wide';      // auto-fit floor: --primitive-spacing-24 | -32 | --primitive-spacing-24
+  columns?: 1 | 2;            // default 2; a card grid is never wider than two per row
   gap?: 'sm' | 'md' | 'lg';
-  columns?: 1 | 2 | 3 | 4;             // fixed column count instead of auto-fit
+  equal?: boolean;            // default true: every track is minmax(0, 1fr)
 }
 ```
 
-- Layout rule: `grid-template-columns: repeat(auto-fit, minmax(min(100%, <floor>), 1fr))` so the
-  grid collapses to one column at 320px without a media query (GC-24).
-- Test: renders the grid class for `min` and `columns`, forwards `aria-label`.
+- **Card grids are two per row and every card is the same width**:
+  `grid-template-columns: repeat(2, minmax(0, 1fr))`. The Home project cards and the Resources
+  entries both use it. Below 768px the second track collapses to a single column.
+- A gallery is not a `Grid`: it uses `auto-fit` + `minmax(min(100%, <floor>), 1fr)` so photo tiles
+  fill the available width.
+- Test: renders two equal tracks, collapses to one column on the small breakpoint, forwards
+  `aria-label`.
 
 ### List and ListItem
 
@@ -137,8 +141,34 @@ interface ListItemProps extends astroHTML.JSX.HTMLAttributes {
 }
 ```
 
-- Used for the Photography anchor list, the About Me section list, and link lists in cards.
+- Used for link lists inside cards and any content list. In-page navigation (the Photography
+  collections, the About Me sections) uses `NavMenu`, not a bulleted list.
 - Test: `ul` vs `ol`, `ListItem` renders `li` inside `List`, list markers removed for `plain`.
+
+### NavMenu
+
+In-page navigation: the Photography collection jump menu and the About Me section menu.
+
+```ts
+interface NavMenuProps {
+  items: NavItem[];           // { href: string; label: string }
+  label: string;              // required accessible name for the <nav>, e.g. "Photo collections"
+  current?: string;           // id of the section in view, marks a link aria-current="true"
+}
+```
+
+| State | Background | Text | Border |
+| --- | --- | --- | --- |
+| Default | `--color-card` | `--color-foreground` | `--divider-width solid --color-border` |
+| Hover | `--color-accent` | `--color-accent-foreground` | same |
+| Focus | ring visible | — | `--focus-width`, `--focus-ring` |
+| Current | `--color-accent` | `--color-accent-foreground` | `aria-current="true"` |
+
+- Renders `<nav aria-label>` with a list of `--radius-pill` links, `--font-size-small`, minimum
+  height `--nav-min-height`, wrapped in a flex row (`--spacing-stack-sm` gap).
+- It is a menu, not a bulleted list: no markers, no indent.
+- Test: renders `<nav>` with the accessible name, one link per item, marks the current item, wraps
+  without horizontal scroll at 320px.
 
 ### Section
 
@@ -165,6 +195,32 @@ interface DividerProps extends astroHTML.JSX.HTMLAttributes {
 - Renders `<hr>` with `--divider-width` and `--divider-color`.
 - Test: renders `hr` with `role="presentation"` absent (a real separator), applies spacing token.
 
+### Quote
+
+```ts
+interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
+  attribution?: string;        // name and role line
+  source?: { label: string; href: string };   // optional credit link, e.g. "AngelList.co"
+  centered?: boolean;          // hero placement
+  paragraphs?: string[];       // multi-paragraph quotations
+}
+```
+
+| Property | Value | Token |
+| --- | --- | --- |
+| Text | body, larger than prose | `--quote-fg`, `--quote-font-size` |
+| Attribution | small, muted, under the quote | `--quote-attribution`, `--font-size-small` |
+| Border / outline | **none** | — |
+| Max width | prose measure | `--container-measure` |
+
+- No left rule, no border, no box and no quote-mark decoration. The quote is set in larger type with
+  the attribution underneath.
+- Renders `<figure>` + `<blockquote>` + `<figcaption>`, so the attribution is part of the quotation
+  for assistive technology.
+- Used by: the Home testimonial (three paragraphs, David Tian) and the About Me quote (Malcom X).
+- Test: renders `figure`/`blockquote`/`figcaption`, renders every paragraph, renders the credit link,
+  renders no border class.
+
 ## Site components
 
 ### SiteNav
@@ -185,7 +241,7 @@ interface SiteNavProps {
 | Current page | — | `--nav-link-active`, weight 600 | `aria-current="page"` |
 | Focus | ring visible | — | `--focus-width`, `--focus-ring` |
 
-- A11y: `<header>` + `<nav aria-label="Primary">`, list markup, `aria-current="page"` on the active
+- A11y: `<header>` + `<nav aria-label="Primary">`, menu markup, `aria-current="page"` on the active
   route, every link at least `--nav-min-height` tall.
 - No JavaScript: the nav is plain links; it works with scripting disabled.
 - Test: five links render, the current path is marked, brand links home.
@@ -265,6 +321,7 @@ Used by: Home "More About Me" and "View More", Contact submit, error retry.
 | Padding | `--card-padding` | same |
 
 - Used by: Home project cards (5), Resources entries (14), Photography collection cards (10).
+- Always sits in a two-column `Grid`, so every card renders at the same width.
 
 ### Carousel
 

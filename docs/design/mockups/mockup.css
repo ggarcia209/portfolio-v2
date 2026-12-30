@@ -164,13 +164,34 @@ main {
   margin-bottom: var(--spacing-stack-lg);
 }
 
-.eyebrow {
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-stack-sm);
   margin: 0;
-  color: var(--color-muted-foreground);
-  font-size: var(--font-size-caption);
-  font-weight: 600;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  padding: 0;
+  list-style: none;
+}
+
+.menu__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nav-min-height);
+  padding: 0 var(--nav-link-padding-x);
+  border: var(--divider-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font-size: var(--font-size-small);
+  text-decoration: none;
+  transition:
+    background var(--duration-interactive) var(--easing-standard),
+    color var(--duration-interactive) var(--easing-standard);
+}
+
+.menu__link:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-foreground);
 }
 
 .site-footer {
@@ -298,7 +319,8 @@ h4 {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--primitive-spacing-32)), 1fr));
+  /* Two cards per row, equal width; the second track collapses on small screens. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-stack-lg);
 }
 
@@ -438,11 +460,23 @@ h4 {
 
 .quote {
   margin: 0;
-  padding-left: var(--quote-padding-x);
-  border-left: var(--quote-border-width) solid var(--quote-border);
+  max-width: var(--container-measure);
   color: var(--quote-fg);
   font-size: var(--quote-font-size);
   line-height: var(--line-height-body);
+}
+
+.quote p {
+  margin: 0 0 var(--spacing-stack-md);
+}
+
+.quote p:last-of-type {
+  margin-bottom: 0;
+}
+
+.quote--centered {
+  margin-inline: auto;
+  text-align: center;
 }
 
 .quote__attribution {
@@ -571,10 +605,16 @@ h4 {
 .note {
   margin: 0;
   padding: var(--spacing-stack-md);
-  border-left: var(--quote-border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-surface-subtle);
   color: var(--color-muted-foreground);
   font-size: var(--font-size-small);
+}
+
+@media (max-width: 768px) {
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 640px) {

@@ -613,10 +613,6 @@
       "body": {
         "$value": "{primitive.tracking.normal}",
         "$type": "dimension"
-      },
-      "eyebrow": {
-        "$value": "{primitive.tracking.wider}",
-        "$type": "dimension"
       }
     },
     "font-family": {
@@ -952,10 +948,6 @@
       }
     },
     "quote": {
-      "border": {
-        "$value": "var(--color-primary)",
-        "$type": "color"
-      },
       "fg": {
         "$value": "var(--color-foreground)",
         "$type": "color"
@@ -963,14 +955,6 @@
       "attribution": {
         "$value": "var(--color-muted-foreground)",
         "$type": "color"
-      },
-      "border-width": {
-        "$value": "3px",
-        "$type": "dimension"
-      },
-      "padding-x": {
-        "$value": "{primitive.spacing.5}",
-        "$type": "dimension"
       },
       "font-size": {
         "$value": "{semantic.font-size.body-lg}",
