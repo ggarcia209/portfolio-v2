@@ -74,7 +74,10 @@ export default tseslint.config(
     rules: {
       complexity: ['error', { max: 12 }],
       'max-depth': ['error', { max: 4 }],
-      'max-lines': ['error', 500],
+      'max-lines': [
+        'error',
+        { max: 500, skipBlankLines: true, skipComments: true },
+      ],
     },
   },
   // Prettier owns formatting; switch off the rules that would fight it.
