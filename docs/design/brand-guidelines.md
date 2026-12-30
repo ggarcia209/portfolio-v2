@@ -1,0 +1,232 @@
+# Brand guidelines — gcodes.io v2
+
+Design direction for the portfolio rebuild. The mockups under `docs/design/mockups/` implement
+this document, and `docs/design/design-tokens.json` is the machine-readable source behind it.
+
+| Consumed by | What it takes from here |
+| --- | --- |
+| GC-11 (design token layer) | The three-layer token architecture, the semantic colour names, the dark overrides |
+| GC-12 (BaseLayout shell) | Nav, footer, skip link, container widths, page rhythm |
+| GC-13 (shared components) | Type scale, spacing, states, token usage per component |
+| GC-17 to GC-21 (pages) | Page composition, section rhythm, copy treatment |
+| GC-24 (responsive check) | The 320px to 1920px layout rules |
+
+## Identity
+
+**Who it is for:** Gilberto Garcia — Engineer | Designer | Photographer. The site's primary job is
+to get engineering work in front of a hiring manager; photography is the secondary story and reads
+as a preview at the bottom of the Home page.
+
+**What the v1 site established, and what v2 keeps:**
+
+| v1 | v2 |
+| --- | --- |
+| Dark navbar over a light page | Same contrast idea, expressed as semantic tokens so it flips with the OS theme |
+| Centred hero with name and tagline | Kept — the hero is centred and the tagline stays verbatim |
+| "Engineer \| Designer \| Photographer" | Verbatim, not reworded |
+| Bootstrap blue primary action | A deeper azure accent, still the single action colour |
+| Card per project / per resource | Kept, with a tighter type scale and 4:3 photo tiles |
+| Lightbox gallery | Starwind UI carousel, opened from a gallery tile (GC-18) |
+
+**What v2 changes:** the type is a system stack instead of Bootstrap defaults, spacing comes from a
+4px scale, colour comes from tokens rather than literals, and the theme follows the operating
+system setting with no toggle anywhere.
+
+## Voice and tone
+
+- First person, plain, specific. State what was built and what it does; let the work carry it.
+- No exclamation marks in interface copy, no marketing superlatives.
+- Numbers and technology names stay concrete: "Go, AWS Lambda, API Gateway, DynamoDB".
+- Two strings are frozen and must render verbatim:
+  - Home tagline: `Engineer | Designer | Photographer`
+  - About Me quote: `"The future belongs to those who prepare for it today" - Malcom X`
+- v1 copy carries a couple of typos ("inlcuding", "Addtional"). They are carried over verbatim in
+  the mockups; GC-19 fixes copy, GC-23 verifies parity.
+
+## Colour
+
+Three layers, one source. `docs/design/design-tokens.json` holds primitives, semantic aliases,
+component tokens and the dark overrides; `docs/design/design-tokens.css` is generated from it.
+
+```css
+/* primitive: raw value */
+--primitive-color-azure-600: #1E5BCB;
+
+/* semantic: purpose, and the only layer components read for colour */
+--color-primary: #1E5BCB;
+
+/* component: indirection through the semantic layer so it flips with the theme */
+--button-bg: var(--color-primary);
+```
+
+**Rules**
+
+1. No colour literal in a component, a page or a mockup. Read `--color-*` (or a `--button-*` style
+   component token that points at one).
+2. Component colour tokens are declared as `var(--color-…)`, never as a resolved value, so a single
+   `.dark` block re-themes everything. Component geometry (padding, radius, shadow) is fine to pin
+   to a primitive.
+3. Every semantic colour token has a dark value. The generator inlines primitive references, so
+   `dark.semantic.color` in the JSON is the one place a dark value is written.
+4. The semantic names match the Starwind UI / shadcn convention (`background`, `foreground`, `card`,
+   `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`) so
+   GC-11 can point Starwind's own variables at them without duplicating a single colour value.
+
+**Palette roles**
+
+| Role | Semantic tokens | Note |
+| --- | --- | --- |
+| Page and surfaces | `background`, `card`, `popover`, `surface-subtle` | Photo-forward site: neutrals carry the page so photographs carry the colour |
+| Text | `foreground`, `heading`, `muted-foreground`, `card-foreground` | `heading` is the darkest neutral; `muted-foreground` is for metadata, never body copy |
+| Action | `primary`, `primary-hover`, `primary-foreground` | One action colour per view |
+| Status | `destructive`, `success`, `warning` (+ `-foreground`) | Contact form validation and confirmation only |
+| Lines | `border`, `input`, `ring` | `border` is decorative; `input` and `ring` meet 3:1 as UI boundaries |
+
+The neutral ramp is cool (a touch of blue) so it sits with the azure accent without going grey-dead,
+and the status colours are used at most once per page.
+
+## Typography
+
+System stacks only — no webfont request, which keeps the mobile Lighthouse budget intact.
+
+```css
+--font-family-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, …;
+--font-family-heading: ui-sans-serif, system-ui, …;  /* same stack; the slot for a display face later */
+--font-family-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, …;
+```
+
+| Token | Size | Line height | Use |
+| --- | --- | --- | --- |
+| `--font-size-display` | `clamp(2.5rem, 6vw, 4rem)` | `--line-height-display` (1.1) | Hero name, page titles |
+| `--font-size-h1` | 2.75rem | heading (1.25) | One per page, the hero title |
+| `--font-size-h2` | 1.875rem | heading | Section headings |
+| `--font-size-h3` | 1.25rem | heading | Card titles |
+| `--font-size-h4` | 1.125rem | heading | Minor headings |
+| `--font-size-body-lg` | 1.125rem | body (1.5) | Lead paragraphs |
+| `--font-size-body` | 1rem | body | Default |
+| `--font-size-small` | 0.875rem | body | Card copy, nav, buttons |
+| `--font-size-caption` | 0.75rem | body | Captions, eyebrows |
+
+- Measure is capped at `--container-measure` (68ch) for prose.
+- Tracking: `--tracking-display` (-0.02em) on display and headings, `--tracking-eyebrow` (0.12em)
+  on uppercase eyebrows.
+- Eyebrows are the only uppercase text in the system.
+
+## Spacing and layout
+
+- 4px base: `--primitive-spacing-1` … `-32`.
+- Semantic spacing roles: `--spacing-stack-sm/md/lg`, `--spacing-gutter`, `--spacing-gutter-lg`,
+  `--spacing-section-y`, `--spacing-section-y-sm`.
+- Containers: `--container-prose` (40rem), `--container-default` (64rem), `--container-wide` (80rem).
+- Sections use `--section-padding-y-sm` on mobile rhythm and `--section-padding-y` between major
+  blocks; a `--divider-width` rule separates the Home page's Engineering and Photography blocks.
+- Grids collapse with `auto-fit` + `minmax(min(100%, …), 1fr)`, so every layout works from 320px to
+  1920px without a horizontal scrollbar (GC-24 verifies the range).
+
+## Motion
+
+- Durations: `--duration-interactive` (150ms), `--duration-transition` (200ms), `--duration-reveal`
+  (300ms).
+- Easing: `--easing-standard` for hover and focus colour changes, `--easing-decelerate` for
+  entrances.
+- `prefers-reduced-motion: reduce` collapses every transition to ~0ms. No motion is load-bearing:
+  navigation and content work with JavaScript disabled.
+
+## Theme
+
+- The theme follows `prefers-color-scheme` and nothing else. **No toggle, no stored preference, no
+  override** (GC-9, Epic 1 acceptance criterion).
+- Mechanism: `.dark` on the root element, matching Starwind UI's dark mode. `design-tokens.css`
+  carries the `.dark` block; GC-9's `ThemeInitScript` sets the class before first paint.
+- Every semantic colour token has a dark value, so `.dark` alone re-themes the page.
+
+## Accessibility
+
+- WCAG AA is the floor: 4.5:1 for text, 3:1 for UI boundaries. Every pair is measured below by
+  `node docs/design/scripts/check-contrast.mjs`, which exits non-zero on a regression.
+- Focus is always visible: `--focus-width` (2px) `--focus-ring` with `--focus-offset`, on a
+  `:focus-visible` selector.
+- Interactive targets meet `--primitive-touch-target` (2.75rem) minimum height.
+- The skip link is the first focusable element on every page.
+- Form fields take real `<label for>` / `id` pairs. v1 used `h5` elements as captions, which the
+  Astro a11y lint rules reject.
+- Photos always carry alt text; collection tiles use the collection name.
+- The page works with client JavaScript disabled.
+
+### Measured contrast
+
+Light theme:
+
+| Pair | Ratio | Need | Result |
+| --- | --- | --- | --- |
+| foreground on background | 16.11:1 | 4.5:1 | pass |
+| heading on background | 18.19:1 | 4.5:1 | pass |
+| foreground on card | 17.12:1 | 4.5:1 | pass |
+| card-foreground on card | 17.12:1 | 4.5:1 | pass |
+| popover-foreground on popover | 17.12:1 | 4.5:1 | pass |
+| foreground on surface-subtle | 14.97:1 | 4.5:1 | pass |
+| muted-foreground on background | 6.29:1 | 4.5:1 | pass |
+| muted-foreground on card | 6.69:1 | 4.5:1 | pass |
+| muted-foreground on surface-subtle | 5.85:1 | 4.5:1 | pass |
+| primary on background | 5.79:1 | 4.5:1 | pass |
+| primary-foreground on primary | 6.15:1 | 4.5:1 | pass |
+| primary-foreground on primary-hover | 8.42:1 | 4.5:1 | pass |
+| secondary-foreground on secondary | 14.97:1 | 4.5:1 | pass |
+| accent-foreground on accent | 9.55:1 | 4.5:1 | pass |
+| destructive-foreground on destructive | 6.40:1 | 4.5:1 | pass |
+| success-foreground on success | 5.38:1 | 4.5:1 | pass |
+| warning-foreground on warning | 4.69:1 | 4.5:1 | pass |
+| link on background | 7.92:1 | 4.5:1 | pass |
+| link on card | 8.42:1 | 4.5:1 | pass |
+| input on card | 4.36:1 | 3:1 | pass |
+| input on background | 4.11:1 | 3:1 | pass |
+| ring on background | 5.79:1 | 3:1 | pass |
+| ring on card | 6.15:1 | 3:1 | pass |
+
+Dark theme:
+
+| Pair | Ratio | Need | Result |
+| --- | --- | --- | --- |
+| foreground on background | 18.19:1 | 4.5:1 | pass |
+| heading on background | 19.33:1 | 4.5:1 | pass |
+| foreground on card | 16.11:1 | 4.5:1 | pass |
+| card-foreground on card | 16.11:1 | 4.5:1 | pass |
+| popover-foreground on popover | 13.24:1 | 4.5:1 | pass |
+| foreground on surface-subtle | 13.24:1 | 4.5:1 | pass |
+| muted-foreground on background | 7.47:1 | 4.5:1 | pass |
+| muted-foreground on card | 6.62:1 | 4.5:1 | pass |
+| muted-foreground on surface-subtle | 5.44:1 | 4.5:1 | pass |
+| primary on background | 6.09:1 | 4.5:1 | pass |
+| primary-foreground on primary | 6.09:1 | 4.5:1 | pass |
+| primary-foreground on primary-hover | 8.62:1 | 4.5:1 | pass |
+| secondary-foreground on secondary | 13.24:1 | 4.5:1 | pass |
+| accent-foreground on accent | 10.52:1 | 4.5:1 | pass |
+| destructive-foreground on destructive | 6.59:1 | 4.5:1 | pass |
+| success-foreground on success | 8.74:1 | 4.5:1 | pass |
+| warning-foreground on warning | 10.49:1 | 4.5:1 | pass |
+| link on background | 8.62:1 | 4.5:1 | pass |
+| link on card | 7.64:1 | 4.5:1 | pass |
+| input on card | 6.62:1 | 3:1 | pass |
+| input on background | 7.47:1 | 3:1 | pass |
+| ring on background | 6.09:1 | 3:1 | pass |
+| ring on card | 5.39:1 | 3:1 | pass |
+
+## Do and don't
+
+| Do | Don't |
+| --- | --- |
+| Read colour through `--color-*` | Write a hex, `rgb()` or `hsl()` value in a component |
+| Use `--color-muted-foreground` for metadata | Use it for body copy |
+| Keep one primary action per view | Put two primary buttons side by side |
+| Add a new semantic token when a new purpose appears | Reuse `--color-primary` for a status |
+| Let the OS pick the theme | Add a theme toggle or persist a preference |
+| Keep the two frozen strings verbatim | Re-word the tagline or the quote |
+
+## Open decisions for review
+
+1. **Accent hue.** The azure ramp keeps v1's blue family but is deeper. If a warmer accent is
+   preferred, only `primitive.color.azure` changes; no component names move.
+2. **Display face.** `--font-family-heading` is the system stack today. Adding a self-hosted display
+   face later is a one-token change, but it costs a font download against the Lighthouse budget.
+3. **Photo tiles.** 4:3 default with a 16:9 variant for hero photos. Mixed aspect ratios would look
+   more editorial and cost more layout work; GC-22 decides once real derivatives exist.
