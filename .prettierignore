@@ -8,3 +8,4 @@ pnpm-lock.yaml
 # docs/design/scripts/generate-tokens.mjs; regenerating replaces the file.
 docs/design/design-tokens.css
 docs/design/tailwind-theme.css
+docs/design/mockups/swatch-utilities.css

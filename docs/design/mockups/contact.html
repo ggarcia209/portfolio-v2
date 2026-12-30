@@ -64,11 +64,7 @@
             </p>
           </div>
 
-          <form
-            class="form"
-            style="margin-top: var(--spacing-stack-lg)"
-            novalidate
-          >
+          <form class="form mt-stack-lg" novalidate>
             <div class="field">
               <label class="field__label" for="email">Email Address</label>
               <input
@@ -116,9 +112,9 @@
             </div>
           </form>
 
-          <div class="specimen" style="margin-top: var(--section-padding-y)">
+          <div class="specimen mt-section-y">
             <div class="specimen__panel">
-              <p class="caption" style="color: var(--color-destructive)">
+              <p class="caption text-destructive">
                 Enter a valid email address.
               </p>
               <input
@@ -129,14 +125,14 @@
               />
             </div>
             <div class="specimen__panel">
-              <p class="caption" style="color: var(--color-success)">
+              <p class="caption text-success">
                 Thanks — your message is on its way.
               </p>
               <button class="btn" type="button" disabled>Submit</button>
             </div>
           </div>
 
-          <p class="note" style="margin-top: var(--section-padding-y)">
+          <p class="note mt-section-y">
             Accessibility change from v1: the field captions were
             <code>h5</code> elements, so every input now takes a real
             <code>label</code> bound with <code>for</code>/<code>id</code>,

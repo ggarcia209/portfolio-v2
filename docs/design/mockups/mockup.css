@@ -962,3 +962,89 @@ h4 {
     animation-duration: 1ms !important;
   }
 }
+
+/* --------------------------------------------------- spacing helpers --- */
+/* Spacing between two blocks, named for the token so the value lives in
+   one place. Sibling pages set the same gaps with these instead of an
+   inline margin. */
+
+.mt-stack-lg {
+  margin-top: var(--spacing-stack-lg);
+}
+
+.mt-section-y {
+  margin-top: var(--section-padding-y);
+}
+
+.text-destructive {
+  color: var(--color-destructive);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+/* -------------------------------------------------- specimen helpers --- */
+/* Specimen-only: the type scale and spacing bars the specimen page
+   demonstrates. Named after the token each one reads. */
+
+.type-display {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+}
+
+.type-h1 {
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height-heading);
+}
+
+.type-h2 {
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-heading);
+}
+
+.type-h3 {
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-heading);
+}
+
+.type-body-lg {
+  font-size: var(--font-size-body-lg);
+}
+
+.type-body {
+  font-size: var(--font-size-body);
+}
+
+.type-small {
+  font-size: var(--font-size-small);
+}
+
+.type-caption {
+  font-size: var(--font-size-caption);
+}
+
+.spacing-bar {
+  display: block;
+  height: var(--primitive-spacing-2);
+  background: var(--color-primary);
+  border-radius: var(--radius-sm);
+}
+
+.spacing-bar--w8 {
+  width: var(--primitive-spacing-8);
+}
+
+.spacing-bar--w16 {
+  width: var(--primitive-spacing-16);
+}
+
+.spacing-bar--w32 {
+  width: var(--primitive-spacing-32);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-stack-sm);
+}

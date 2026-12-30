@@ -9,12 +9,16 @@
  *
  * Reads docs/design/design-tokens.json and writes two files next to it:
  *
- *   design-tokens.css    every primitive, semantic and component token as a
- *                        custom property, plus the `.dark` block that re-points
- *                        the semantic layer
- *   tailwind-theme.css   the `@theme inline` block that exposes the semantic
- *                        layer to Tailwind (see brand-guidelines.md, "Tailwind
- *                        and Starwind mapping")
+ *   design-tokens.css     every primitive, semantic and component token as a
+ *                         custom property, plus the `.dark` block that re-points
+ *                         the semantic layer
+ *   tailwind-theme.css    the `@theme inline` block that exposes the semantic
+ *                         layer to Tailwind (see brand-guidelines.md, "Tailwind
+ *                         and Starwind mapping")
+ *   mockups/swatch-utilities.css
+ *                         one class per semantic colour, so the specimen page
+ *                         paints its swatches with a class instead of an inline
+ *                         style
  *
  * `--check` regenerates both in memory and compares them with the committed
  * files, so a hand-edited or stale artefact fails instead of shipping.
@@ -24,12 +28,15 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { THEME_INVARIANT } from './token-rules.mjs';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const designDir = resolve(here, '..');
 
 const DEFAULT_CONFIG = resolve(designDir, 'design-tokens.json');
 const DEFAULT_CSS = resolve(designDir, 'design-tokens.css');
 const DEFAULT_THEME = resolve(designDir, 'tailwind-theme.css');
+const DEFAULT_SWATCHES = resolve(designDir, 'mockups', 'swatch-utilities.css');
 
 /** Tailwind theme namespaces, and the semantic groups each one maps. */
 const THEME_NAMESPACES = [
@@ -43,31 +50,44 @@ const THEME_NAMESPACES = [
   { namespace: '--ease', group: 'easing' },
 ];
 
+const VALUE_FLAGS = {
+  '--config': 'config',
+  '-c': 'config',
+  '--output': 'output',
+  '-o': 'output',
+  '--theme': 'theme',
+  '-t': 'theme',
+  '--swatches': 'swatches',
+  '-s': 'swatches',
+};
+
 function parseArgs(argv) {
   const options = {
     config: DEFAULT_CONFIG,
     output: DEFAULT_CSS,
     theme: DEFAULT_THEME,
+    swatches: DEFAULT_SWATCHES,
     check: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
-    if (arg === '--check') options.check = true;
-    else if (arg === '--config' || arg === '-c')
-      options.config = resolve(argv[++index]);
-    else if (arg === '--output' || arg === '-o')
-      options.output = resolve(argv[++index]);
-    else if (arg === '--theme' || arg === '-t')
-      options.theme = resolve(argv[++index]);
-    else if (arg === '--help' || arg === '-h') {
+    if (arg === '--check') {
+      options.check = true;
+      continue;
+    }
+    if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node generate-tokens.mjs [--check] [--config f] [--output f] [--theme f]',
+        'Usage: node generate-tokens.mjs [--check] [--config f] [--output f] [--theme f] [--swatches f]',
       );
       process.exit(0);
-    } else {
+    }
+    const key = VALUE_FLAGS[arg];
+    if (!key) {
       console.error(`Unknown option: ${arg}`);
       process.exit(1);
     }
+    index += 1;
+    options[key] = resolve(argv[index]);
   }
   return options;
 }
@@ -192,6 +212,28 @@ function generateTheme(tokens) {
   ].join('\n');
 }
 
+/**
+ * One background class per semantic colour, for the mockup swatch grid. The
+ * hero tokens are left out: they only make sense over the photograph, so a
+ * swatch on a page surface would be a token used out of scope.
+ */
+function generateSwatches(tokens) {
+  const lines = [...groupEntries(tokens, 'color')]
+    .map(([key]) => nameIn('color', key))
+    .filter((name) => !THEME_INVARIANT.includes(name))
+    .map(
+      (name) => `.swatch--${name} {\n  background: var(--color-${name});\n}`,
+    );
+  return [
+    '/* Design Tokens — swatch utilities - Auto-generated */',
+    '/* Do not edit directly - modify tokens.json instead */',
+    '/* Paints the specimen swatches without an inline style. */',
+    '',
+    ...lines,
+    '',
+  ].join('\n');
+}
+
 function readIfPresent(path) {
   try {
     return readFileSync(path, 'utf8');
@@ -223,7 +265,8 @@ function main() {
   const tokens = JSON.parse(readFileSync(options.config, 'utf8'));
   const failures =
     writeIfChanged(options.output, generateCss(tokens), options.check) +
-    writeIfChanged(options.theme, generateTheme(tokens), options.check);
+    writeIfChanged(options.theme, generateTheme(tokens), options.check) +
+    writeIfChanged(options.swatches, generateSwatches(tokens), options.check);
   process.exit(failures > 0 ? 1 : 0);
 }
 

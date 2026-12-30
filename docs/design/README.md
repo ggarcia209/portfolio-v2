@@ -26,7 +26,10 @@ implementation tickets read these files, they do not re-decide them.
 ## Viewing the mockups
 
 Open any file under `mockups/` in a browser. There is no build step and no server: the pages load
-`../design-tokens.css` and `mockup.css` directly.
+`../design-tokens.css` and `mockup.css` directly (the specimen page also loads the generated
+`swatch-utilities.css`). No mockup markup carries an inline `style` attribute: spacing, type sizes
+and the swatch colours are classes, so what GC-17 to GC-21 copy is the pattern the product should
+use.
 
 The theme follows the operating system setting, exactly as the product does. Flip the OS setting or
 use your browser's `prefers-color-scheme` emulation to see the other theme. `mockups/index.html`
@@ -57,10 +60,11 @@ python3 -m venv .venv
 The generator lives in this repository, next to the token source, and writes two files from
 `design-tokens.json`:
 
-| Generated file       | Contents                                                                         |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `design-tokens.css`  | Every primitive, semantic and component token as a custom property, plus `.dark` |
-| `tailwind-theme.css` | The `@theme inline` block that exposes the semantic layer to Tailwind            |
+| Generated file                 | Contents                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `design-tokens.css`            | Every primitive, semantic and component token as a custom property, plus `.dark`  |
+| `tailwind-theme.css`           | The `@theme inline` block that exposes the semantic layer to Tailwind             |
+| `mockups/swatch-utilities.css` | One `.swatch--<token>` background class per semantic colour for the specimen page |
 
 Both are build artifacts: change `design-tokens.json` and regenerate. `--check` regenerates in
 memory and compares against the committed files, so a hand-edited or stale artifact fails instead

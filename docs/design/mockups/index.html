@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Design system specimen — GC-59</title>
     <link rel="stylesheet" href="../design-tokens.css" />
+    <link rel="stylesheet" href="swatch-utilities.css" />
     <link rel="stylesheet" href="mockup.css" />
     <script>
       (function () {
@@ -64,254 +65,144 @@
           <ul class="swatch-grid">
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-background)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-background)"
-                ></span>
+                <span class="swatch__chip swatch--background"></span>
+                <span class="swatch__chip dark swatch--background"></span>
               </span>
               <span class="swatch__meta">--color-background</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-foreground)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-foreground)"
-                ></span>
+                <span class="swatch__chip swatch--foreground"></span>
+                <span class="swatch__chip dark swatch--foreground"></span>
               </span>
               <span class="swatch__meta">--color-foreground</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-heading)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-heading)"
-                ></span>
+                <span class="swatch__chip swatch--heading"></span>
+                <span class="swatch__chip dark swatch--heading"></span>
               </span>
               <span class="swatch__meta">--color-heading</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-card)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-card)"
-                ></span>
+                <span class="swatch__chip swatch--card"></span>
+                <span class="swatch__chip dark swatch--card"></span>
               </span>
               <span class="swatch__meta">--color-card</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-surface-subtle)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-surface-subtle)"
-                ></span>
+                <span class="swatch__chip swatch--surface-subtle"></span>
+                <span class="swatch__chip dark swatch--surface-subtle"></span>
               </span>
               <span class="swatch__meta">--color-surface-subtle</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-primary)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-primary)"
-                ></span>
+                <span class="swatch__chip swatch--primary"></span>
+                <span class="swatch__chip dark swatch--primary"></span>
               </span>
               <span class="swatch__meta">--color-primary</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-primary-hover)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-primary-hover)"
-                ></span>
+                <span class="swatch__chip swatch--primary-hover"></span>
+                <span class="swatch__chip dark swatch--primary-hover"></span>
               </span>
               <span class="swatch__meta">--color-primary-hover</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
+                <span class="swatch__chip swatch--primary-foreground"></span>
                 <span
-                  class="swatch__chip"
-                  style="background: var(--color-primary-foreground)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-primary-foreground)"
+                  class="swatch__chip dark swatch--primary-foreground"
                 ></span>
               </span>
               <span class="swatch__meta">--color-primary-foreground</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-secondary)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-secondary)"
-                ></span>
+                <span class="swatch__chip swatch--secondary"></span>
+                <span class="swatch__chip dark swatch--secondary"></span>
               </span>
               <span class="swatch__meta">--color-secondary</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-muted-foreground)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-muted-foreground)"
-                ></span>
+                <span class="swatch__chip swatch--muted-foreground"></span>
+                <span class="swatch__chip dark swatch--muted-foreground"></span>
               </span>
               <span class="swatch__meta">--color-muted-foreground</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-accent)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-accent)"
-                ></span>
+                <span class="swatch__chip swatch--accent"></span>
+                <span class="swatch__chip dark swatch--accent"></span>
               </span>
               <span class="swatch__meta">--color-accent</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
+                <span class="swatch__chip swatch--accent-foreground"></span>
                 <span
-                  class="swatch__chip"
-                  style="background: var(--color-accent-foreground)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-accent-foreground)"
+                  class="swatch__chip dark swatch--accent-foreground"
                 ></span>
               </span>
               <span class="swatch__meta">--color-accent-foreground</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-destructive)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-destructive)"
-                ></span>
+                <span class="swatch__chip swatch--destructive"></span>
+                <span class="swatch__chip dark swatch--destructive"></span>
               </span>
               <span class="swatch__meta">--color-destructive</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-success)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-success)"
-                ></span>
+                <span class="swatch__chip swatch--success"></span>
+                <span class="swatch__chip dark swatch--success"></span>
               </span>
               <span class="swatch__meta">--color-success</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-warning)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-warning)"
-                ></span>
+                <span class="swatch__chip swatch--warning"></span>
+                <span class="swatch__chip dark swatch--warning"></span>
               </span>
               <span class="swatch__meta">--color-warning</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-link)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-link)"
-                ></span>
+                <span class="swatch__chip swatch--link"></span>
+                <span class="swatch__chip dark swatch--link"></span>
               </span>
               <span class="swatch__meta">--color-link</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-border)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-border)"
-                ></span>
+                <span class="swatch__chip swatch--border"></span>
+                <span class="swatch__chip dark swatch--border"></span>
               </span>
               <span class="swatch__meta">--color-border</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-input)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-input)"
-                ></span>
+                <span class="swatch__chip swatch--input"></span>
+                <span class="swatch__chip dark swatch--input"></span>
               </span>
               <span class="swatch__meta">--color-input</span>
             </li>
             <li class="swatch">
               <span class="swatch__pair">
-                <span
-                  class="swatch__chip"
-                  style="background: var(--color-ring)"
-                ></span>
-                <span
-                  class="swatch__chip dark"
-                  style="background: var(--color-ring)"
-                ></span>
+                <span class="swatch__chip swatch--ring"></span>
+                <span class="swatch__chip dark swatch--ring"></span>
               </span>
               <span class="swatch__meta">--color-ring</span>
             </li>
           </ul>
 
-          <p class="note" style="margin-top: var(--spacing-stack-lg)">
+          <p class="note mt-stack-lg">
             Every pair is measured by
             <code>node docs/design/scripts/check-contrast.mjs</code>; the ratios
             live in <code>docs/design/brand-guidelines.md</code>.
@@ -334,65 +225,35 @@
 
           <div class="specimen__panel">
             <div class="type-row">
-              <span
-                style="
-                  font-size: var(--font-size-display);
-                  line-height: var(--line-height-display);
-                "
-              >
-                Display
-              </span>
+              <span class="type-display">Display</span>
               <span class="caption">--font-size-display</span>
             </div>
             <div class="type-row">
-              <span
-                style="
-                  font-size: var(--font-size-h1);
-                  line-height: var(--line-height-heading);
-                "
-              >
-                Heading 1
-              </span>
+              <span class="type-h1">Heading 1</span>
               <span class="caption">--font-size-h1</span>
             </div>
             <div class="type-row">
-              <span
-                style="
-                  font-size: var(--font-size-h2);
-                  line-height: var(--line-height-heading);
-                "
-              >
-                Heading 2
-              </span>
+              <span class="type-h2">Heading 2</span>
               <span class="caption">--font-size-h2</span>
             </div>
             <div class="type-row">
-              <span
-                style="
-                  font-size: var(--font-size-h3);
-                  line-height: var(--line-height-heading);
-                "
-              >
-                Heading 3
-              </span>
+              <span class="type-h3">Heading 3</span>
               <span class="caption">--font-size-h3</span>
             </div>
             <div class="type-row">
-              <span style="font-size: var(--font-size-body-lg)"
-                >Body large</span
-              >
+              <span class="type-body-lg">Body large</span>
               <span class="caption">--font-size-body-lg</span>
             </div>
             <div class="type-row">
-              <span style="font-size: var(--font-size-body)">Body</span>
+              <span class="type-body">Body</span>
               <span class="caption">--font-size-body</span>
             </div>
             <div class="type-row">
-              <span style="font-size: var(--font-size-small)">Small</span>
+              <span class="type-small">Small</span>
               <span class="caption">--font-size-small</span>
             </div>
             <div class="type-row">
-              <span style="font-size: var(--font-size-caption)">Caption</span>
+              <span class="type-caption">Caption</span>
               <span class="caption">--font-size-caption</span>
             </div>
           </div>
@@ -409,39 +270,15 @@
 
           <div class="specimen__panel">
             <div class="type-row">
-              <span
-                style="
-                  display: block;
-                  height: var(--primitive-spacing-2);
-                  width: var(--primitive-spacing-8);
-                  background: var(--color-primary);
-                  border-radius: var(--radius-sm);
-                "
-              ></span>
+              <span class="spacing-bar spacing-bar--w8"></span>
               <span class="caption">--primitive-spacing-2</span>
             </div>
             <div class="type-row">
-              <span
-                style="
-                  display: block;
-                  height: var(--primitive-spacing-2);
-                  width: var(--primitive-spacing-16);
-                  background: var(--color-primary);
-                  border-radius: var(--radius-sm);
-                "
-              ></span>
+              <span class="spacing-bar spacing-bar--w16"></span>
               <span class="caption">--primitive-spacing-16</span>
             </div>
             <div class="type-row">
-              <span
-                style="
-                  display: block;
-                  height: var(--primitive-spacing-2);
-                  width: var(--primitive-spacing-32);
-                  background: var(--color-primary);
-                  border-radius: var(--radius-sm);
-                "
-              ></span>
+              <span class="spacing-bar spacing-bar--w32"></span>
               <span class="caption">--primitive-spacing-32</span>
             </div>
             <div class="type-row">
@@ -469,13 +306,7 @@
           <div class="specimen">
             <div class="specimen__panel">
               <h3>Buttons</h3>
-              <p
-                style="
-                  display: flex;
-                  flex-wrap: wrap;
-                  gap: var(--spacing-stack-sm);
-                "
-              >
+              <p class="button-row">
                 <a class="btn" href="#main">Primary action</a>
                 <a class="btn btn--secondary" href="#main">Secondary</a>
                 <button class="btn" type="button" disabled>Disabled</button>

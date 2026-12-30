@@ -30,6 +30,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { alphaOf, contrast, resolveToken } from './color.mjs';
+import { THEME_INVARIANT } from './token-rules.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tokensPath = resolve(here, '../design-tokens.json');
@@ -67,19 +68,6 @@ const pairs = [
   ['input', 'background', UI],
   ['ring', 'background', UI],
   ['ring', 'card', UI],
-];
-
-/**
- * The hero is a dark band over a photograph in both themes, so those tokens
- * carry the same value in light and dark. Every other semantic colour token
- * has a dark value.
- */
-const THEME_INVARIANT = [
-  'overlay',
-  'hero-scrim',
-  'hero-foreground',
-  'hero-muted-foreground',
-  'hero-quote-bg',
 ];
 
 function themeColors(tokens, dark) {

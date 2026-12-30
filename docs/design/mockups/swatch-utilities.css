@@ -1,0 +1,91 @@
+/* Design Tokens — swatch utilities - Auto-generated */
+/* Do not edit directly - modify tokens.json instead */
+/* Paints the specimen swatches without an inline style. */
+
+.swatch--background {
+  background: var(--color-background);
+}
+.swatch--foreground {
+  background: var(--color-foreground);
+}
+.swatch--heading {
+  background: var(--color-heading);
+}
+.swatch--card {
+  background: var(--color-card);
+}
+.swatch--card-foreground {
+  background: var(--color-card-foreground);
+}
+.swatch--popover {
+  background: var(--color-popover);
+}
+.swatch--popover-foreground {
+  background: var(--color-popover-foreground);
+}
+.swatch--surface-subtle {
+  background: var(--color-surface-subtle);
+}
+.swatch--primary {
+  background: var(--color-primary);
+}
+.swatch--primary-hover {
+  background: var(--color-primary-hover);
+}
+.swatch--primary-foreground {
+  background: var(--color-primary-foreground);
+}
+.swatch--secondary {
+  background: var(--color-secondary);
+}
+.swatch--secondary-foreground {
+  background: var(--color-secondary-foreground);
+}
+.swatch--muted {
+  background: var(--color-muted);
+}
+.swatch--muted-foreground {
+  background: var(--color-muted-foreground);
+}
+.swatch--subheader-foreground {
+  background: var(--color-subheader-foreground);
+}
+.swatch--accent {
+  background: var(--color-accent);
+}
+.swatch--accent-foreground {
+  background: var(--color-accent-foreground);
+}
+.swatch--destructive {
+  background: var(--color-destructive);
+}
+.swatch--destructive-foreground {
+  background: var(--color-destructive-foreground);
+}
+.swatch--success {
+  background: var(--color-success);
+}
+.swatch--success-foreground {
+  background: var(--color-success-foreground);
+}
+.swatch--warning {
+  background: var(--color-warning);
+}
+.swatch--warning-foreground {
+  background: var(--color-warning-foreground);
+}
+.swatch--link {
+  background: var(--color-link);
+}
+.swatch--link-hover {
+  background: var(--color-link-hover);
+}
+.swatch--border {
+  background: var(--color-border);
+}
+.swatch--input {
+  background: var(--color-input);
+}
+.swatch--ring {
+  background: var(--color-ring);
+}
