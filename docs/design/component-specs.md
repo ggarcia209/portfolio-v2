@@ -1,0 +1,295 @@
+# Component specifications — gcodes.io v2
+
+Specs for the components GC-13 builds and the Starwind UI components the pages use. Tokens come
+from `docs/design/design-tokens.json`; visuals come from the mockups in `docs/design/mockups/`.
+
+**Consumed by:** GC-13 (implements these, with typed props and a Vitest test each), GC-12
+(`BaseLayout` composes `SiteNav`, `SiteFooter`, `SEOHead`), GC-17 to GC-21 (pages compose core
+components and never a raw HTML primitive).
+
+## Conventions
+
+- Every handrolled component lives in `src/components/core/`. It is the only directory allowed to
+  render `div`, `p`, `a`, `ul`, `li`, `img`, `h*` and friends.
+- Props are typed and forwarded to the element they wrap, so `class`, `id`, `data-*` and ARIA
+  attributes pass through (GC-13 requirement).
+- Colour always comes from `--color-*` or a `--button-*`-style component token; never a literal.
+- Sizing comes from spacing/radius/font-size tokens, never a raw length.
+- Each variation is defined once, in `src/components/core/`, and named for its role.
+
+## Core primitives
+
+### Heading
+
+```ts
+type HeadingLevel = 'h1' | 'h2' | 'h3' | 'h4';
+interface HeadingProps extends astroHTML.JSX.HTMLAttributes {
+  as?: HeadingLevel;      // default 'h2'
+  size?: 'display' | 'h1' | 'h2' | 'h3' | 'h4';  // default matches `as`
+}
+```
+
+| Variation | `as` | `size` | Tokens |
+| --- | --- | --- | --- |
+| `PageHeading` | `h1` | `display` | `--font-size-display`, `--line-height-display`, `--tracking-display`, `--color-heading` |
+| `SectionHeading` | `h2` | `h2` | `--font-size-h2`, `--line-height-heading`, `--color-heading` |
+| `Subheading` | `h3` | `h3` | `--font-size-h3`, `--line-height-heading`, `--color-heading` |
+
+- Rules: `as` and `size` are separate so heading order stays semantic while the visual size can
+  differ. `PageHeading`, `SectionHeading` and `Subheading` are the only three canned variations, and
+  each lives once in `src/components/core/`.
+- A11y: exactly one `h1` per page; no skipped levels.
+- Test: renders the requested tag, applies the size class, forwards `id` and `class`.
+
+### Text
+
+```ts
+interface TextProps extends astroHTML.JSX.HTMLAttributes {
+  as?: 'p' | 'span' | 'strong' | 'em' | 'small';  // default 'p'
+  size?: 'body-lg' | 'body' | 'small' | 'caption'; // default 'body'
+  tone?: 'default' | 'muted' | 'destructive' | 'success';
+  prose?: boolean;   // caps measure at --container-measure
+}
+```
+
+| `tone` | Token | Use |
+| --- | --- | --- |
+| `default` | `--color-foreground` | Body copy |
+| `muted` | `--color-muted-foreground` | Metadata, captions, form hints |
+| `destructive` | `--color-destructive` | Field errors |
+| `success` | `--color-success` | Sent confirmation |
+
+- Test: renders `p` by default, `span` when asked, maps `tone` to its token class.
+
+### Link
+
+```ts
+interface LinkProps extends astroHTML.JSX.AnchorHTMLAttributes {
+  href: string;                       // required
+  external?: boolean;                 // adds target/rel and an accessible hint
+  variant?: 'inline' | 'button';      // default 'inline'
+}
+```
+
+| Variant | Tokens |
+| --- | --- |
+| `inline` | `--link-fg`, `--link-hover-fg`, `--link-underline-offset` |
+| `button` | delegates to the Starwind `Button` as a link (see below) |
+
+- A11y: `external` renders `target="_blank"` with `rel="noopener noreferrer"` and appends a
+  visually-hidden "(opens in a new tab)". Links are never an empty anchor or `href="#"`.
+- Test: renders an `<a>`, adds rel/target when external, rejects an empty `href` at build time.
+
+### Box
+
+```ts
+interface BoxProps extends astroHTML.JSX.HTMLAttributes {
+  as?: 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer';  // default 'div'
+  padding?: 'none' | 'sm' | 'md' | 'lg';   // none | --spacing-stack-md | --card-padding | --spacing-section-y-sm
+  background?: 'none' | 'card' | 'subtle'; // --color-card | --color-surface-subtle
+  radius?: 'none' | 'control' | 'card';
+  border?: boolean;                        // --divider-width solid --color-border
+  shadow?: 'none' | 'sm' | 'md';
+}
+```
+
+- Test: renders the requested element, applies padding and background tokens, forwards attributes.
+
+### Stack
+
+```ts
+interface StackProps extends astroHTML.JSX.HTMLAttributes {
+  as?: 'div' | 'ul' | 'section';
+  direction?: 'column' | 'row';        // default 'column'
+  gap?: 'sm' | 'md' | 'lg';            // --spacing-stack-sm / -md / -lg
+  align?: 'start' | 'center' | 'end' | 'stretch';
+  wrap?: boolean;                      // row only
+}
+```
+
+- Test: renders a flex container with the gap token, `wrap` only applies in `row`.
+
+### Grid
+
+```ts
+interface GridProps extends astroHTML.JSX.HTMLAttributes {
+  as?: 'div' | 'ul' | 'section';
+  min?: 'tile' | 'card' | 'wide';      // auto-fit floor: --primitive-spacing-24 | -32 | --primitive-spacing-24
+  gap?: 'sm' | 'md' | 'lg';
+  columns?: 1 | 2 | 3 | 4;             // fixed column count instead of auto-fit
+}
+```
+
+- Layout rule: `grid-template-columns: repeat(auto-fit, minmax(min(100%, <floor>), 1fr))` so the
+  grid collapses to one column at 320px without a media query (GC-24).
+- Test: renders the grid class for `min` and `columns`, forwards `aria-label`.
+
+### List and ListItem
+
+```ts
+interface ListProps extends astroHTML.JSX.HTMLAttributes {
+  as?: 'ul' | 'ol';        // default 'ul'
+  variant?: 'plain' | 'bulleted' | 'numbered';
+  gap?: 'sm' | 'md';
+}
+interface ListItemProps extends astroHTML.JSX.HTMLAttributes {
+  marker?: boolean;        // keep the marker (default true for bulleted/numbered)
+}
+```
+
+- Used for the Photography anchor list, the About Me section list, and link lists in cards.
+- Test: `ul` vs `ol`, `ListItem` renders `li` inside `List`, list markers removed for `plain`.
+
+### Section
+
+```ts
+interface SectionProps extends astroHTML.JSX.HTMLAttributes {
+  labelledBy: string;      // required: id of the heading inside the section
+  size?: 'sm' | 'md' | 'lg';   // sm/md use --section-padding-y-sm, lg uses --section-padding-y
+  container?: 'prose' | 'default' | 'wide' | 'none';
+}
+```
+
+- A11y: a section always carries an accessible name through `aria-labelledby`; that is why
+  `labelledBy` is required rather than optional.
+- Test: renders `<section aria-labelledby>`, applies the container width token.
+
+### Divider
+
+```ts
+interface DividerProps extends astroHTML.JSX.HTMLAttributes {
+  spacing?: 'sm' | 'md' | 'lg';   // md = --divider-spacing-y
+}
+```
+
+- Renders `<hr>` with `--divider-width` and `--divider-color`.
+- Test: renders `hr` with `role="presentation"` absent (a real separator), applies spacing token.
+
+## Site components
+
+### SiteNav
+
+```ts
+interface NavItem { href: string; label: string; }
+interface SiteNavProps {
+  items: NavItem[];        // Home, Photography, About Me, Resources, Contact (GC-12 owns the list)
+  currentPath: string;     // marks the active item with aria-current="page"
+  brand?: string;          // default "gcodes.io"
+}
+```
+
+| State | Background | Link | Token |
+| --- | --- | --- | --- |
+| Default | `--nav-bg` | `--nav-link` | `--nav-link`, `--nav-padding-x` |
+| Hover | — | `--nav-link-hover` | `--duration-interactive` |
+| Current page | — | `--nav-link-active`, weight 600 | `aria-current="page"` |
+| Focus | ring visible | — | `--focus-width`, `--focus-ring` |
+
+- A11y: `<header>` + `<nav aria-label="Primary">`, list markup, `aria-current="page"` on the active
+  route, every link at least `--nav-min-height` tall.
+- No JavaScript: the nav is plain links; it works with scripting disabled.
+- Test: five links render, the current path is marked, brand links home.
+
+### SiteFooter
+
+```ts
+interface SiteFooterProps {
+  copyright?: string;   // default "Copyright © Gilberto Garcia 2022 · All Rights Reserved"
+  links?: NavItem[];
+}
+```
+
+- Tokens: `--footer-bg`, `--footer-fg`, `--footer-border`, `--footer-padding-y`, `--footer-font-size`.
+- Test: renders the copyright text verbatim, renders optional links.
+
+### SEOHead
+
+```ts
+interface SEOHeadProps {
+  title: string;                 // required, rendered as <title>
+  description?: string;          // meta description
+  canonical?: string;            // absolute URL
+  image?: string;                // social preview image
+  noindex?: boolean;             // robots meta
+}
+```
+
+- Renders into the layout's head slot: `<title>`, description, canonical, Open Graph and Twitter
+  card tags.
+- A11y/SEO: the document already has `lang` and a viewport meta from `BaseLayout` (GC-12); `SEOHead`
+  never duplicates them.
+- Test: title renders verbatim, `noindex` emits `robots`, missing `description` emits nothing.
+
+## Starwind UI components the pages use
+
+These are added through the Starwind CLI into `src/components/starwind/` and wrapped by a core
+component when a page needs them (GC-13). Their colours are mapped to the token layer by GC-11, so
+no colour literal is introduced.
+
+### Button
+
+| Property | Default | Hover | Active | Focus | Disabled |
+| --- | --- | --- | --- | --- | --- |
+| Background | `--button-bg` | `--button-hover-bg` | `--button-hover-bg` | `--button-bg` | `--button-disabled-bg` |
+| Text | `--button-fg` | `--button-fg` | `--button-fg` | `--button-fg` | `--button-disabled-fg` |
+| Ring | none | none | none | `--focus-ring` | none |
+| Cursor | pointer | pointer | pointer | pointer | not-allowed |
+
+Variants: `primary` (above), `secondary` (`--button-secondary-bg/-fg`, hover
+`--button-secondary-hover-bg`). Minimum height `--button-min-height` (2.75rem touch target).
+Used by: Home "More About Me" and "View More", Contact submit, error retry.
+
+### Input and Textarea
+
+| Property | Default | Focus | Invalid | Disabled |
+| --- | --- | --- | --- | --- |
+| Background | `--input-bg` | `--input-bg` | `--input-bg` | `--color-muted` |
+| Border | `--input-border` | `--input-border-focus` | `--color-destructive` | `--color-border` |
+| Text | `--input-fg` | `--input-fg` | `--input-fg` | `--color-muted-foreground` |
+| Placeholder | `--input-placeholder` | — | — | — |
+| Ring | none | `--focus-ring` | `--focus-ring` | none |
+
+- Heights: `--input-min-height`, textarea `--input-textarea-min-height`.
+- Every field has a `label for`/`id` pair; errors are announced with `aria-describedby` pointing at
+  the message and `aria-invalid="true"` on the control (GC-21).
+- Used by: Contact (Email Address, Subject, Message).
+
+### Card
+
+| Property | Default | Hover |
+| --- | --- | --- |
+| Background | `--card-bg` | `--card-bg` |
+| Border | `--divider-width solid --card-border` | same |
+| Shadow | `--card-shadow` | `--card-shadow-hover` |
+| Radius | `--card-radius` | same |
+| Padding | `--card-padding` | same |
+
+- Used by: Home project cards (5), Resources entries (14), Photography collection cards (10).
+
+### Carousel
+
+- Starwind UI `Carousel`, wrapped by a core component so pages never render it directly.
+- Tokens: `--gallery-overlay-bg` for the backdrop, `--gallery-gap` between slides, `--gallery-tile-radius`.
+- A11y: previous/next controls are real buttons with accessible names, the slide count is announced,
+  Escape closes, focus returns to the tile that opened it, and arrow keys move between photos.
+- Used by: GC-18 — clicking a photo opens the collection full size.
+
+## Test expectations
+
+GC-13 requires at least one Vitest test per component. The pattern from GC-16:
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { renderAstro } from '../../test-utils/render-astro';
+import PageHeading from './PageHeading.astro';
+
+describe('PageHeading', () => {
+  it('renders an h1', async () => {
+    expect(await renderAstro(PageHeading, { children: 'Gilberto Garcia' })).toContain('<h1');
+  });
+});
+```
+
+Minimum coverage per component: renders its element, applies its variant token, forwards an
+attribute, and satisfies the a11y rule that matters for it (heading level, label binding, or
+`aria-current`).
