@@ -1,8 +1,9 @@
 ---
-import type { HTMLAttributes } from 'astro/types';
-import Link from './Link.astro';
+import Box from '../core/Box.astro';
+import Link from '../core/Link.astro';
+import Text from '../core/Text.astro';
 
-interface Props extends HTMLAttributes<'figure'> {
+interface Props {
   /** Name and role line under the quotation. */
   attribution?: string;
   /** Optional credit link, e.g. AngelList.co. */
@@ -11,6 +12,8 @@ interface Props extends HTMLAttributes<'figure'> {
   centered?: boolean;
   /** One entry per paragraph. */
   paragraphs?: string[];
+  /** Class for the figure. */
+  class?: string;
 }
 
 const {
@@ -19,21 +22,27 @@ const {
   centered = false,
   paragraphs = [],
   class: className,
-  ...rest
 } = Astro.props;
 ---
 
-<figure class:list={[centered && 'text-center', className]} {...rest}>
-  <blockquote class="m-0 max-w-measure text-[length:var(--quote-font-size)] text-[color:var(--quote-fg)]">
+<Box as="figure" class:list={[centered && 'text-center', className]}>
+  <Text
+    as="blockquote"
+    class="m-0 max-w-measure [font-size:var(--quote-font-size)] text-[color:var(--quote-fg)]"
+  >
     <slot />
     {paragraphs.map((paragraph) => (
-      <p class="m-0 [&:not(:first-child)]:mt-stack-md">{paragraph}</p>
+      <Text as="p" class="m-0 [&:not(:first-child)]:mt-stack-md">
+        {paragraph}
+      </Text>
     ))}
-  </blockquote>
+  </Text>
   {(attribution ?? source) && (
-    <figcaption
+    <Text
+      as="figcaption"
+      size="small"
       class:list={[
-        'mt-stack-sm text-small text-[color:var(--quote-attribution)]',
+        'mt-stack-sm text-[color:var(--quote-attribution)]',
         centered ? 'text-center' : 'pl-stack-md',
       ]}
     >
@@ -45,6 +54,6 @@ const {
           {')'}
         </>
       )}
-    </figcaption>
+    </Text>
   )}
-</figure>
+</Box>

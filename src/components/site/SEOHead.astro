@@ -1,0 +1,37 @@
+---
+import LinkTag from '../core/LinkTag.astro';
+import MetaTag from '../core/MetaTag.astro';
+import TitleTag from '../core/TitleTag.astro';
+
+interface Props {
+  /** Document title. Rendered verbatim. */
+  title: string;
+  /** Meta description. Omitted when absent. */
+  description?: string;
+  /** Absolute canonical URL. */
+  canonical?: string;
+  /** Absolute social preview image URL. */
+  image?: string;
+  /** Ask crawlers not to index the page. */
+  noindex?: boolean;
+}
+
+const { title, description, canonical, image, noindex = false } = Astro.props;
+---
+
+<TitleTag title={title} />
+{description && <MetaTag name="description" content={description} />}
+{canonical && <LinkTag rel="canonical" href={canonical} />}
+{noindex && <MetaTag name="robots" content="noindex" />}
+{description && <MetaTag property="og:description" content={description} />}
+<MetaTag property="og:title" content={title} />
+{canonical && <MetaTag property="og:url" content={canonical} />}
+{image && <MetaTag property="og:image" content={image} />}
+<MetaTag property="og:type" content="website" />
+<MetaTag
+  name="twitter:card"
+  content={image ? 'summary_large_image' : 'summary'}
+/>
+<MetaTag name="twitter:title" content={title} />
+{description && <MetaTag name="twitter:description" content={description} />}
+{image && <MetaTag name="twitter:image" content={image} />}

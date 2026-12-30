@@ -1,11 +1,12 @@
 ---
-import { Button } from './starwind/button';
+import Box from '../core/Box.astro';
+import { Button } from '../starwind/button';
 import {
   Dropdown,
   DropdownContent,
   DropdownLinkItem,
   DropdownTrigger,
-} from './starwind/dropdown';
+} from '../starwind/dropdown';
 
 export interface NavMenuItem {
   href: string;
@@ -24,7 +25,7 @@ interface Props {
 const { label, items, align = 'start' } = Astro.props;
 ---
 
-<div class="rounded-[length:var(--menu-radius)] bg-[color:var(--menu-bg)] p-[length:var(--menu-padding)] text-[color:var(--menu-fg)] shadow-[var(--menu-shadow)]">
+<Box class="rounded-[length:var(--menu-radius)] bg-[color:var(--menu-bg)] p-[length:var(--menu-padding)] text-[color:var(--menu-fg)] shadow-[var(--menu-shadow)]">
   <Dropdown>
     <DropdownTrigger asChild>
       <Button variant="outline">{label}</Button>
@@ -35,4 +36,4 @@ const { label, items, align = 'start' } = Astro.props;
       ))}
     </DropdownContent>
   </Dropdown>
-</div>
+</Box>

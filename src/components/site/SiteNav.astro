@@ -1,11 +1,16 @@
 ---
+import Box from '../core/Box.astro';
+import Link from '../core/Link.astro';
+import List from '../core/List.astro';
+import ListItem from '../core/ListItem.astro';
+
 export interface NavItem {
   href: string;
   label: string;
 }
 
 interface Props {
-  /** The primary routes, in order. GC-12 owns the list. */
+  /** The primary routes, in order. */
   items: NavItem[];
   /** Path of the page being rendered. Marked with `aria-current="page"`. */
   currentPath: string;
@@ -19,19 +24,22 @@ const isCurrent = (item: NavItem): boolean =>
   item.href === currentPath || `${item.href}/` === currentPath;
 ---
 
-<header class="sticky top-0 z-40 border-b border-[color:var(--nav-border)] bg-[color:var(--nav-bg)] min-h-[length:var(--nav-height)]">
-  <div class="mx-auto flex w-full max-w-ultra items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)]">
-    <a
+<Box
+  as="header"
+  class="sticky top-0 z-40 min-h-[length:var(--nav-height)] border-b border-[color:var(--nav-border)] bg-[color:var(--nav-bg)]"
+>
+  <Box class="mx-auto flex w-full max-w-ultra items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)]">
+    <Link
       href="/"
       class="flex min-h-[length:var(--nav-min-height)] items-center font-heading text-body-lg font-semibold text-[color:var(--nav-fg)] no-underline"
     >
       {brand}
-    </a>
-    <nav aria-label="Primary">
-      <ul class="flex list-none items-center gap-stack-sm m-0 p-0">
+    </Link>
+    <Box as="nav" aria-label="Primary">
+      <List class="flex items-center gap-stack-sm">
         {items.map((item) => (
-          <li>
-            <a
+          <ListItem marker={false}>
+            <Link
               href={item.href}
               aria-current={isCurrent(item) ? 'page' : undefined}
               class:list={[
@@ -42,10 +50,10 @@ const isCurrent = (item: NavItem): boolean =>
               ]}
             >
               {item.label}
-            </a>
-          </li>
+            </Link>
+          </ListItem>
         ))}
-      </ul>
-    </nav>
-  </div>
-</header>
+      </List>
+    </Box>
+  </Box>
+</Box>

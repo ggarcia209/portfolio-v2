@@ -1,0 +1,10 @@
+---
+interface Props {
+  /** Document title, rendered verbatim. */
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<title>{title}</title>

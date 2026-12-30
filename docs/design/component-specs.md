@@ -9,8 +9,16 @@ components and never a raw HTML primitive).
 
 ## Conventions
 
-- Every handrolled component lives in `src/components/core/`. It is the only directory allowed to
+- `src/components/core/` holds **primitives only** — one element each, dumb by construction: Box,
+  Text, Heading, Link, List, ListItem, Section, Stack, Grid, Main, Document, MetaTag, LinkTag,
+  TitleTag, ThemeScript, and the three canned heading variations. It is the only directory allowed to
   render `div`, `p`, `a`, `ul`, `li`, `img`, `h*` and friends.
+- Composite components — SiteNav, SiteFooter, SEOHead, SkipLink, Quote, NavMenu — live in
+  `src/components/site/` and render no HTML: they compose core primitives and Starwind components.
+  ESLint rejects a raw element anywhere outside the core package.
+- Starwind UI components are added through its CLI into `src/components/starwind/` and are never
+  hand-rolled over. That directory is vendored third-party source, so it is the one place outside the
+  core package that renders elements.
 - Props are typed and forwarded to the element they wrap, so `class`, `id`, `data-*` and ARIA
   attributes pass through (GC-13 requirement).
 - Colour always comes from `--color-*` or a `--button-*`-style component token; never a literal.
@@ -207,16 +215,15 @@ interface SectionProps extends astroHTML.JSX.HTMLAttributes {
 
 ### Divider
 
-```ts
-interface DividerProps extends astroHTML.JSX.HTMLAttributes {
-  spacing?: 'sm' | 'md' | 'lg'; // md = --divider-spacing-y
-}
-```
-
-- Renders `<hr>` with `--divider-width` and `--divider-color`.
-- Test: renders `hr` with `role="presentation"` absent (a real separator), applies spacing token.
+Starwind UI ships `Separator` (`src/components/starwind/separator`), so there is no hand-rolled
+divider: use it, with `--divider-width`, `--divider-color` and `--divider-spacing-y` applied through
+its class or a wrapping Stack gap. It renders an element with `role="separator"`, which is the
+accessible separator role the spec wants; a `<hr>` is not required.
 
 ### Quote
+
+A site component (`src/components/site/Quote.astro`) composed from Box, Text and Link, not a
+primitive.
 
 ```ts
 interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
@@ -416,10 +423,11 @@ interface SEOHeadProps {
 
 ## Starwind UI components the pages use
 
-These are added through the Starwind CLI into `src/components/core/starwind/` — inside the core
-package, because they render HTML elements themselves and nothing outside `src/components/core/`
-may — and wrapped by a core component when a page needs them (GC-13). Their colours are mapped to
-the token layer by GC-11, so no colour literal is introduced.
+These are added through the Starwind CLI into `src/components/starwind/` and wrapped by a site
+component when a page needs a composition around them (GC-13). That directory is vendored source,
+exempt from the no-raw-HTML rule the way a package would be; everything hand-written outside
+`src/components/core/` composes primitives instead. Their colours are mapped to the token layer by
+GC-11, so no colour literal is introduced.
 
 ### Button
 
@@ -485,7 +493,9 @@ interface CardIntroProps extends CardProps {
 
 ### Carousel
 
-- Starwind UI `Carousel`, wrapped by a core component so pages never render it directly.
+- Starwind UI `Carousel`, added through its CLI and wrapped by a site component so pages never render
+  it directly. GC-18 adds the component when the gallery exists; this PR does not ship an unused
+  wrapper.
 - Tokens: `--gallery-overlay-bg` for the backdrop, `--gallery-gap` between slides, `--gallery-tile-radius`.
 - A11y: previous/next controls are real buttons with accessible names, the slide count is announced,
   Escape closes, focus returns to the tile that opened it, and arrow keys move between photos.

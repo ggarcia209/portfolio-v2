@@ -1,0 +1,18 @@
+---
+interface Props {
+  /** Metadata name, e.g. `description`. */
+  name?: string;
+  /** Open Graph property, e.g. `og:title`. */
+  property?: string;
+  /** Value of the tag. */
+  content: string;
+}
+
+const { name, property, content } = Astro.props;
+---
+
+{name ? (
+  <meta name={name} content={content} />
+) : (
+  <meta property={property} content={content} />
+)}
