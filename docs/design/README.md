@@ -20,7 +20,7 @@ implementation tickets read these files, they do not re-decide them.
 | `mockups/services.html`         | Professional Services page mockup: numbered service rows, not cards, plus the inquiry form. Services sits third in the primary nav, after Photography | **no ticket yet** — this page is not in the Epic 2 plan, so it needs one |
 | `scripts/generate-tokens.mjs`   | Writes `design-tokens.css` and `tailwind-theme.css` from the token source; `--check` fails when either is stale                                       | GC-11                                                                    |
 | `scripts/check-contrast.mjs`    | Measures every semantic colour pair in both themes; exits non-zero below WCAG AA                                                                      | GC-11                                                                    |
-| `scripts/check-token-usage.mjs` | Fails if a mockup contains a colour literal, or if a hero-photograph token is used outside a `.hero--brand` rule                                      | GC-11, GC-13                                                             |
+| `scripts/check-token-usage.mjs` | Fails if any mockup file contains a colour literal, or if a hero-photograph token reaches a `.html` file or a rule outside `.hero--brand`             | GC-11, GC-13                                                             |
 | `scripts/check-hero-image.py`   | Measures hero text contrast over the real hero photograph at the CSS crop, in three viewports                                                         | GC-17, GC-50                                                             |
 
 ## Viewing the mockups
