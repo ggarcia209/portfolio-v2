@@ -95,6 +95,121 @@ component tokens and the dark overrides; `docs/design/design-tokens.css` is gene
 The neutral ramp is cool (a touch of blue) so it sits with the cerulean accent without going grey-dead,
 and the status colours are used at most once per page.
 
+## Tailwind and Starwind mapping
+
+The token layer is the source; Tailwind and Starwind only read it. Nothing below introduces a colour
+value — every entry is `var(--color-…)` or `var(--<other token>)`.
+
+### The generated `@theme` block
+
+`docs/design/scripts/generate-tokens.mjs` emits `docs/design/tailwind-theme.css`, an `@theme inline`
+block that exposes the semantic layer under Tailwind's theme namespaces:
+
+```css
+@theme inline {
+  --color-primary: var(--color-primary);
+  --spacing-stack-md: var(--spacing-stack-md);
+  --text-display: clamp(2.5rem, 6vw, 4rem);
+  --text-display--line-height: 1.1;
+  --font-heading: var(--font-family-heading);
+  --radius-card: var(--radius-card);
+  --container-ultra: var(--container-ultra);
+  --ease-standard: var(--easing-standard);
+}
+```
+
+Tailwind theme names and token names are deliberately identical, so the utility is the token with a
+prefix: `--color-primary` → `bg-primary`, `text-primary`, `border-primary`;
+`--spacing-stack-md` → `p-stack-md`, `gap-stack-md`; `--text-h2` → `text-h2`;
+`--radius-card` → `rounded-card`; `--container-ultra` → `max-w-ultra`;
+`--font-heading` → `font-heading`. Two consequences worth knowing:
+
+- **Import the token file first.** `design-tokens.css` declares the values in `:root` and `.dark`;
+  `tailwind-theme.css` only registers the names. Keeping that order makes the dependency obvious and
+  keeps the theme block readable on its own.
+- **The token layer must stay unlayered.** Tailwind emits its own
+  `--color-primary: var(--color-primary)` inside `@layer theme`; an unlayered `:root` declaration
+  beats a layered one, so the utility resolves through the token and the `.dark` block re-themes
+  every utility without a second copy of the palette. This is verified against Tailwind 4.3.5 —
+  do not wrap `design-tokens.css` in a `@layer`.
+
+Component tokens (`--button-bg`, `--hero-quote-bg`, …) are not registered in `@theme`. They are
+read directly with `var(--…)` in component styles, which is where their indirection belongs.
+
+### Starwind UI variables
+
+Starwind UI's own stylesheet reads semantic variables from `src/styles/starwind.css` — `--background`,
+`--primary`, `--primary-foreground` and so on — and maps them to the utilities its components use.
+Point each one at the matching token, and Starwind buttons, cards and inputs inherit the palette and
+the theme flip with no component edited:
+
+| Starwind variable        | Token                            |
+| ------------------------ | -------------------------------- |
+| `--background`           | `--color-background`             |
+| `--foreground`           | `--color-foreground`             |
+| `--card`                 | `--color-card`                   |
+| `--card-foreground`      | `--color-card-foreground`        |
+| `--popover`              | `--color-popover`                |
+| `--popover-foreground`   | `--color-popover-foreground`     |
+| `--primary`              | `--color-primary`                |
+| `--primary-foreground`   | `--color-primary-foreground`     |
+| `--primary-accent`       | `--color-link`                   |
+| `--secondary`            | `--color-secondary`              |
+| `--secondary-foreground` | `--color-secondary-foreground`   |
+| `--secondary-accent`     | `--color-muted-foreground`       |
+| `--muted`                | `--color-muted`                  |
+| `--muted-foreground`     | `--color-muted-foreground`       |
+| `--accent`               | `--color-accent`                 |
+| `--accent-foreground`    | `--color-accent-foreground`      |
+| `--success`              | `--color-success`                |
+| `--success-foreground`   | `--color-success-foreground`     |
+| `--warning`              | `--color-warning`                |
+| `--warning-foreground`   | `--color-warning-foreground`     |
+| `--error`                | `--color-destructive`            |
+| `--error-foreground`     | `--color-destructive-foreground` |
+| `--border`               | `--color-border`                 |
+| `--input`                | `--color-input`                  |
+| `--outline`              | `--color-ring`                   |
+| `--radius`               | `--radius-control`               |
+| `--font-heading`         | `--font-family-heading`          |
+
+```css
+/* src/styles/starwind.css - after Starwind's own stylesheet, so these win */
+@import '../design-tokens.css';
+@import '../tailwind-theme.css';
+@import '@starwind-ui/astro/starwind.css';
+
+:root {
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-foreground);
+  --primary-accent: var(--color-link);
+  /* …the rest of the table above */
+}
+```
+
+Notes for GC-11:
+
+- **Starwind's `--error` is this system's `destructive`.** The names differ; the meaning does not.
+- **`--outline` is the focus ring** (`--color-ring`), not `--color-border`. Starwind uses `--outline`
+  for focus outlines and `--border` for separators.
+- **`--info` has no counterpart**: this system ships three status colours, not four. A component that
+  needs an informational tone takes `--color-accent` / `--color-accent-foreground`.
+- **Only `:root` needs the mapping.** Starwind's `.dark` overrides the same variables, and
+  `--color-*` re-points under `.dark` already, so re-declaring them in `.dark` would duplicate the
+  palette.
+- **Tokens with no Starwind counterpart** keep their own names and utilities:
+  `--color-heading`, `--color-surface-subtle`, `--color-primary-hover`, `--color-link-hover`,
+  `--color-subheader-foreground`, and the hero tokens — the last of which are only ever read inside
+  `.hero--brand`.
+
+### Spacing
+
+`--primitive-spacing-1…32` is a 4px scale; the semantic roles (`--spacing-stack-sm/md/lg`,
+`--spacing-gutter`, `--spacing-section-y`) are the ones components use, and they map straight to
+spacing utilities (`p-stack-md`, `gap-stack-lg`, `py-section-y`). Tailwind's numeric scale
+(`p-4`, `gap-6`) stays available for one-off layout, but a mockup or a component that sets a
+_semantic_ gap uses the role name so the value changes in one place.
+
 ## Typography
 
 System stacks only — no webfont request, which keeps the mobile Lighthouse budget intact.

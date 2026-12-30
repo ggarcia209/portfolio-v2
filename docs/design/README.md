@@ -88,8 +88,10 @@ directly, which is why those tokens carry no theme variants.
 
 ## Ticket handoff
 
-- **GC-11** — move the token JSON and generated CSS into `src/styles/tokens.css`, map Starwind's
-  variables onto the semantic names, and keep the declared contrast repo-checked.
+- **GC-11** — move the token JSON and the two generated files into `src/styles/`, import the
+  `@theme inline` block so Tailwind utilities resolve through the tokens, and map Starwind's own
+  variables onto the semantic layer using the table in `brand-guidelines.md` ("Tailwind and Starwind
+  mapping"). Keep the declared contrast repo-checked.
 - **GC-9** — the `.dark` block in `design-tokens.css` is the dark theme; `ThemeInitScript` supplies
   the class.
 - **GC-12** — `SiteNav`, `SiteFooter`, `SEOHead` and the skip link per `component-specs.md`; the
