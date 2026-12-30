@@ -237,9 +237,6 @@
   --gallery-tile-radius: 0.5rem;
   --gallery-overlay-bg: var(--color-overlay);
   --gallery-caption-fg: var(--color-muted-foreground);
-  --hero-padding-y: 4rem;
-  --hero-avatar-size: 8rem;
-  --hero-avatar-radius: 9999px;
   --skip-link-bg: var(--color-primary);
   --skip-link-fg: var(--color-primary-foreground);
   --skip-link-padding-x: 1rem;
@@ -248,6 +245,24 @@
   --focus-ring: var(--color-ring);
   --focus-width: 2px;
   --focus-offset: 2px;
+  --hero-padding-y: 4rem;
+  --hero-statement-size: clamp(2.5rem, 6vw, 4rem);
+  --hero-statement-line-height: 1.1;
+  --hero-identity-size: 1.875rem;
+  --profile-image-size: 8rem;
+  --profile-image-radius: 9999px;
+  --menu-bg: var(--color-popover);
+  --menu-fg: var(--color-popover-foreground);
+  --menu-border: var(--color-border);
+  --menu-item-hover-bg: var(--color-accent);
+  --menu-item-hover-fg: var(--color-accent-foreground);
+  --menu-padding: 0.5rem;
+  --menu-item-padding-x: 0.75rem;
+  --menu-item-padding-y: 0.5rem;
+  --menu-radius: 0.75rem;
+  --menu-item-radius: 0.25rem;
+  --menu-shadow: 0 16px 40px -12px rgb(11 14 19 / 0.18);
+  --menu-min-width: 8rem;
 }
 
 /* === DARK MODE === */

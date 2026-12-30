@@ -983,20 +983,6 @@
         "$type": "color"
       }
     },
-    "hero": {
-      "padding-y": {
-        "$value": "{primitive.spacing.16}",
-        "$type": "dimension"
-      },
-      "avatar-size": {
-        "$value": "{primitive.spacing.32}",
-        "$type": "dimension"
-      },
-      "avatar-radius": {
-        "$value": "{semantic.radius.pill}",
-        "$type": "dimension"
-      }
-    },
     "skip-link": {
       "bg": {
         "$value": "var(--color-primary)",
@@ -1030,6 +1016,84 @@
       },
       "offset": {
         "$value": "2px",
+        "$type": "dimension"
+      }
+    },
+    "hero": {
+      "padding-y": {
+        "$value": "{primitive.spacing.16}",
+        "$type": "dimension"
+      },
+      "statement-size": {
+        "$value": "{semantic.font-size.display}",
+        "$type": "dimension"
+      },
+      "statement-line-height": {
+        "$value": "{semantic.line-height.display}",
+        "$type": "number"
+      },
+      "identity-size": {
+        "$value": "{semantic.font-size.h2}",
+        "$type": "dimension"
+      }
+    },
+    "profile": {
+      "image-size": {
+        "$value": "{primitive.spacing.32}",
+        "$type": "dimension"
+      },
+      "image-radius": {
+        "$value": "{semantic.radius.pill}",
+        "$type": "dimension"
+      }
+    },
+    "menu": {
+      "bg": {
+        "$value": "var(--color-popover)",
+        "$type": "color"
+      },
+      "fg": {
+        "$value": "var(--color-popover-foreground)",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "var(--color-border)",
+        "$type": "color"
+      },
+      "item-hover-bg": {
+        "$value": "var(--color-accent)",
+        "$type": "color"
+      },
+      "item-hover-fg": {
+        "$value": "var(--color-accent-foreground)",
+        "$type": "color"
+      },
+      "padding": {
+        "$value": "{primitive.spacing.2}",
+        "$type": "dimension"
+      },
+      "item-padding-x": {
+        "$value": "{primitive.spacing.3}",
+        "$type": "dimension"
+      },
+      "item-padding-y": {
+        "$value": "{primitive.spacing.2}",
+        "$type": "dimension"
+      },
+      "radius": {
+        "$value": "{semantic.radius.xl}",
+        "$type": "dimension"
+      },
+      "item-radius": {
+        "$value": "{semantic.radius.sm}",
+        "$type": "dimension"
+      },
+      "shadow": {
+        "$value": "{primitive.shadow.lg}",
+        "$type": "shadow"
+      },
+      "min-width": {
+        "$value": "{primitive.spacing.32}",
         "$type": "dimension"
       }
     }

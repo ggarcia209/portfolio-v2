@@ -147,28 +147,45 @@ interface ListItemProps extends astroHTML.JSX.HTMLAttributes {
 
 ### NavMenu
 
-In-page navigation: the Photography collection jump menu and the About Me section menu.
+In-page navigation: the Photography collection jump menu, the About Me section menu, and the
+specimen's menu panel. It is a **Starwind UI Dropdown** — a menu with link items, not a bulleted
+list and not a row of pill links.
 
 ```ts
 interface NavMenuProps {
-  items: NavItem[];           // { href: string; label: string }
-  label: string;              // required accessible name for the <nav>, e.g. "Photo collections"
-  current?: string;           // id of the section in view, marks a link aria-current="true"
+  label: string;                 // trigger text, e.g. "Jump to section"
+  items: NavItem[];              // { href: string; label: string } -> one DropdownLinkItem each
+  align?: 'start' | 'center' | 'end';   // DropdownContent alignment, default 'start'
 }
 ```
 
-| State | Background | Text | Border |
-| --- | --- | --- | --- |
-| Default | `--color-card` | `--color-foreground` | `--divider-width solid --color-border` |
-| Hover | `--color-accent` | `--color-accent-foreground` | same |
-| Focus | ring visible | — | `--focus-width`, `--focus-ring` |
-| Current | `--color-accent` | `--color-accent-foreground` | `aria-current="true"` |
+Composition (Starwind names, from its Dropdown docs):
 
-- Renders `<nav aria-label>` with a list of `--radius-pill` links, `--font-size-small`, minimum
-  height `--nav-min-height`, wrapped in a flex row (`--spacing-stack-sm` gap).
-- It is a menu, not a bulleted list: no markers, no indent.
-- Test: renders `<nav>` with the accessible name, one link per item, marks the current item, wraps
-  without horizontal scroll at 320px.
+```astro
+<Dropdown>
+  <DropdownTrigger asChild>
+    <Button variant="outline">{label}</Button>
+  </DropdownTrigger>
+  <DropdownContent align="start">
+    {items.map((item) => <DropdownLinkItem href={item.href}>{item.label}</DropdownLinkItem>)}
+  </DropdownContent>
+</Dropdown>
+```
+
+| Part | Token |
+| --- | --- |
+| Trigger | Starwind `Button` variant `outline` (`--button-secondary-bg`, `--button-radius`, `--button-min-height`) |
+| Panel | `--menu-bg`, `--menu-border`, `--menu-radius`, `--menu-shadow`, `--menu-padding`, `--menu-min-width` |
+| Item | `--menu-fg`, `--menu-item-padding-x/y`, `--menu-item-radius`; hover `--menu-item-hover-bg` / `--menu-item-hover-fg` |
+
+- `DropdownLinkItem` renders a native anchor, so the destinations are real links with real hrefs.
+- The trigger carries the accessible name and the menu exposes the Starwind runtime's menu keyboard
+  navigation (arrow keys, Escape, focus return).
+- No-JavaScript baseline: the dropdown does not open without the runtime, and it does not have to —
+  every destination is a section heading further down the same page, so the content stays reachable.
+  The trigger is never the only way to reach anything.
+- Test: renders the trigger with the label, one link item per entry with the right href, forwards
+  `align`, and renders no list marker.
 
 ### Section
 
@@ -220,6 +237,32 @@ interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
 - Used by: the Home testimonial (three paragraphs, David Tian) and the About Me quote (Malcom X).
 - Test: renders `figure`/`blockquote`/`figcaption`, renders every paragraph, renders the credit link,
   renders no border class.
+
+### Hero
+
+The Home brand hero that sits at the top of `<main>`.
+
+```ts
+interface HeroProps {
+  statement: string;      // required: the brand line, largest text on the page
+  identity: string;       // required: the person's name, rendered as the h1
+  tagline?: string;       // the frozen "Engineer | Designer | Photographer"
+  actions?: { label: string; href: string; variant?: 'primary' | 'secondary' }[];
+}
+```
+
+| Part | Element | Tokens |
+| --- | --- | --- |
+| Statement | `p` | `--hero-statement-size`, `--hero-statement-line-height`, `--tracking-display`, `--color-heading` |
+| Identity | `h1` | `--hero-identity-size`, `--line-height-heading` |
+| Tagline | `p` | `--font-size-body-lg`, `--color-muted-foreground` |
+| Actions | `Button`s | `--spacing-stack-sm` gap, centred |
+| Band | `section` | `--color-surface-subtle`, `--hero-padding-y`, `--divider-width` bottom rule |
+
+- The statement is the visual lead but the `h1` stays the name, so the document outline still opens
+  with the person rather than a slogan. Both muted text pairs on `--color-surface-subtle` clear AA
+  in both themes (measured in `brand-guidelines.md`).
+- Test: renders the statement, the `h1` identity, the tagline when given, and each action as a link.
 
 ## Site components
 
@@ -322,6 +365,22 @@ Used by: Home "More About Me" and "View More", Contact submit, error retry.
 
 - Used by: Home project cards (5), Resources entries (14), Photography collection cards (10).
 - Always sits in a two-column `Grid`, so every card renders at the same width.
+
+**Media variant** (`card--media`): a leading image beside the text, used by the About Me
+introduction card.
+
+```ts
+interface CardMediaProps extends CardProps {
+  media: { src: string; alt: string; width: number; height: number };
+  layout?: 'column' | 'row';      // default 'row'; stacks and centres below 768px
+}
+```
+
+| Part | Token |
+| --- | --- |
+| Image | `--profile-image-size`, `--profile-image-radius`, `background: --gallery-tile-bg` while loading |
+| Gap | `--spacing-stack-lg` |
+| Text | `--card-fg`, `--card-gap` between paragraphs |
 
 ### Carousel
 

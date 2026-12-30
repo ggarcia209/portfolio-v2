@@ -43,6 +43,7 @@ system setting with no toggle anywhere.
   - Home testimonial: the David Tian recommendation, all three paragraphs, signed
     `- David Tian, Senior Software Engineer, Uber Technologies, Inc.` and credited `(via AngelList.co)`
   - About Me sign-off: `- Gilberto` at the end of the narrative
+  - Home brand hero statement: `Let's build something they'll remember`
 - v1 copy carries a couple of typos ("inlcuding", "Addtional"). They are carried over verbatim in
   the mockups; GC-19 fixes copy, GC-23 verifies parity.
 
@@ -116,6 +117,21 @@ System stacks only — no webfont request, which keeps the mobile Lighthouse bud
   no kicker, no eyebrow, no "Portfolio" / "Secondary" / "Topic" labels. `--tracking-eyebrow` was
   removed with the motif.
 
+## Hero
+
+The Home page opens with a brand hero that sits at the top of `<main>`, on `--color-surface-subtle`
+with a `--divider-width` rule underneath.
+
+| Element | Element type | Size | Note |
+| --- | --- | --- | --- |
+| Statement | `p.hero__statement` | `--hero-statement-size` | The loudest line on the page: `Let's build something they'll remember` |
+| Name | `h1` | `--hero-identity-size` | Stays the document heading even though the statement is larger |
+| Tagline | `p` | `--font-size-body-lg` | `Engineer \| Designer \| Photographer`, verbatim |
+| Actions | two `Button`s | — | `See the work` (primary, anchors to Engineering) and `Get in touch` (secondary, Contact) |
+
+The profile photograph is **not** in the hero: it belongs to the About Me introduction card, where it
+sits beside the text at `--profile-image-size` with `--profile-image-radius`.
+
 ## Spacing and layout
 
 - 4px base: `--primitive-spacing-1` … `-32`.
@@ -140,7 +156,9 @@ System stacks only — no webfont request, which keeps the mobile Lighthouse bud
 - Callout notes (`.note`) use the same rule: `--color-surface-subtle` panel with `--radius-control`
   and no left border.
 - In-page navigation (Photography collections, About Me sections) is a **menu**, not a bulleted
-  list: `--radius-pill` links on `--color-card` that flip to `--color-accent` on hover.
+  list and not a row of pill links. It follows Starwind UI's Dropdown: a trigger `Button` with
+  `DropdownTrigger asChild`, a `DropdownContent` panel on `--menu-bg` with `--menu-radius` and
+  `--menu-shadow`, and one `DropdownLinkItem` per destination.
 
 ## Motion
 

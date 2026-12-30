@@ -76,15 +76,23 @@ directly, which is why those tokens carry no theme variants.
 
 - **Frozen copy:** the Home tagline `Engineer | Designer | Photographer`, the Home testimonial from
   David Tian (three paragraphs, signed and credited), the About Me quote
-  `"The future belongs to those who prepare for it today" - Malcom X`, and the About Me sign-off
-  `- Gilberto` all render verbatim.
+  `"The future belongs to those who prepare for it today" - Malcom X`, the About Me sign-off
+  `- Gilberto`, and the Home brand hero statement `Let's build something they'll remember` all render
+  verbatim.
 - **The live site is ahead of the local v1 checkout.** `../portfolio/web/html/index.html` has no
   testimonial, but https://gcodes.io does, and the live About page carries an intro paragraph and the
   `- Gilberto` sign-off that the local file lacks. The testimonial and those two About passages in
   the mockups come from the deployed pages, so GC-17, GC-19 and GC-23 should treat the live site as
   the parity source until the local checkout catches up.
 - **In-page navigation is a menu.** The Photography collection list and the About Me section list use
-  the `NavMenu` component (`--radius-pill` links), never a bulleted list.
+  the `NavMenu` component, which wraps Starwind UI's `Dropdown` with `DropdownLinkItem` entries —
+  never a bulleted list and never a row of pill links. The mockups render the same menu as a
+  `<details>` disclosure so it opens without client JavaScript.
+- **The Home page opens with a brand hero** on `--color-surface-subtle`: the statement
+  `Let's build something they'll remember` at `--hero-statement-size`, the name as the `h1` beneath
+  it, the frozen tagline, and two actions.
+- **The profile photograph lives in the About Me introduction card**, beside the "Thank you for
+  visiting my website!" text (`card--media`), not in the Home hero.
 - **Quotes carry no border.** `--quote-border` and `--quote-border-width` were removed with the
   left-rule motif; a quote is set larger with its attribution underneath.
 - **Copy fixes for GC-19:** v1 contains "inlcuding" and "Addtional".

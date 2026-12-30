@@ -164,34 +164,85 @@ main {
   margin-bottom: var(--spacing-stack-lg);
 }
 
-.menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-stack-sm);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Menu: the mockup stand-in for Starwind's Dropdown + DropdownLinkItem
+   (dropdown trigger on a Button, DropdownContent panel, link items).
+   <details> keeps it openable without client JavaScript. */
+
+.menu-dropdown {
+  position: relative;
+  display: inline-block;
 }
 
-.menu__link {
+.menu-dropdown__trigger {
   display: inline-flex;
   align-items: center;
-  min-height: var(--nav-min-height);
-  padding: 0 var(--nav-link-padding-x);
+  gap: var(--button-gap);
+  min-height: var(--button-min-height);
+  padding: var(--button-padding-y) var(--button-padding-x);
   border: var(--divider-width) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-card);
-  color: var(--color-foreground);
-  font-size: var(--font-size-small);
-  text-decoration: none;
+  border-radius: var(--button-radius);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-fg);
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  list-style: none;
+  cursor: pointer;
   transition:
     background var(--duration-interactive) var(--easing-standard),
     color var(--duration-interactive) var(--easing-standard);
 }
 
-.menu__link:hover {
-  background: var(--color-accent);
-  color: var(--color-accent-foreground);
+.menu-dropdown__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.menu-dropdown__trigger:hover {
+  background: var(--button-secondary-hover-bg);
+  color: var(--button-secondary-fg);
+}
+
+.menu-dropdown__chevron {
+  width: var(--primitive-spacing-4);
+  height: var(--primitive-spacing-4);
+  transition: transform var(--duration-interactive) var(--easing-standard);
+}
+
+.menu-dropdown[open] .menu-dropdown__chevron {
+  transform: rotate(180deg);
+}
+
+.menu-dropdown__content {
+  position: absolute;
+  top: calc(100% + var(--menu-padding));
+  left: 0;
+  z-index: 6;
+  min-width: var(--menu-min-width);
+  max-height: 70vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--menu-padding);
+  list-style: none;
+  border: var(--divider-width) solid var(--menu-border);
+  border-radius: var(--menu-radius);
+  background: var(--menu-bg);
+  color: var(--menu-fg);
+  box-shadow: var(--menu-shadow);
+}
+
+.menu-dropdown__item {
+  display: block;
+  padding: var(--menu-item-padding-y) var(--menu-item-padding-x);
+  border-radius: var(--menu-item-radius);
+  color: var(--menu-fg);
+  font-size: var(--font-size-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu-dropdown__item:hover,
+.menu-dropdown__item:focus-visible {
+  background: var(--menu-item-hover-bg);
+  color: var(--menu-item-hover-fg);
 }
 
 .site-footer {
@@ -293,26 +344,42 @@ h4 {
   padding: 0 var(--spacing-gutter);
 }
 
-.hero__avatar {
-  width: var(--hero-avatar-size);
-  height: var(--hero-avatar-size);
-  border-radius: var(--hero-avatar-radius);
-  background: var(--gallery-tile-bg);
-  object-fit: cover;
+/* Brand hero: the statement is the loudest line on the page, the name stays
+   the document heading, the tagline keeps its place underneath. */
+
+.hero--brand {
+  background: var(--color-surface-subtle);
+  border-bottom: var(--divider-width) solid var(--color-border);
+}
+
+.hero__statement {
+  margin: 0;
+  max-width: var(--container-prose);
+  color: var(--color-heading);
+  font-family: var(--font-family-heading);
+  font-size: var(--hero-statement-size);
+  line-height: var(--hero-statement-line-height);
+  letter-spacing: var(--tracking-display);
+}
+
+.hero__identity {
+  margin: 0;
+  font-size: var(--hero-identity-size);
+  line-height: var(--line-height-heading);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-stack-sm);
+  justify-content: center;
+  margin-top: var(--spacing-stack-md);
 }
 
 .hero__tagline {
   margin: 0;
   color: var(--color-muted-foreground);
   font-size: var(--font-size-body-lg);
-}
-
-.hero__rule {
-  width: var(--primitive-spacing-32);
-  height: var(--divider-width);
-  border: 0;
-  margin: calc(var(--spacing-stack-sm) * -1) 0 0;
-  background: var(--divider-color);
 }
 
 /* --------------------------------------------------------------- cards --- */
@@ -339,6 +406,33 @@ h4 {
 
 .card:hover {
   box-shadow: var(--card-shadow-hover);
+}
+
+/* Card with a leading image: the About Me introduction carries the profile
+   photo beside its text. */
+.card--media {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-stack-lg);
+}
+
+.card__media {
+  flex: 0 0 auto;
+  width: var(--profile-image-size);
+  height: var(--profile-image-size);
+  border-radius: var(--profile-image-radius);
+  background: var(--gallery-tile-bg);
+  object-fit: cover;
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+.card__body p {
+  margin: 0;
 }
 
 .card__subtitle {
@@ -614,6 +708,11 @@ h4 {
 @media (max-width: 768px) {
   .card-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card--media {
+    flex-direction: column;
+    text-align: center;
   }
 }
 
