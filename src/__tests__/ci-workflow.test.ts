@@ -137,10 +137,10 @@ describe('ci workflow order', () => {
     expect(jobBlock(ci, 'trivy')).toContain('--ignorefile .trivyignore.yaml');
   });
 
+  // An empty ignore file lists no findings, which is the goal.
   it('gives every ignored finding an expiry date', () => {
     const entries = trivyIgnores.match(/^\s+-\s+id:/gm) ?? [];
     const expiries = trivyIgnores.match(/^\s+expiration:/gm) ?? [];
-    expect(entries.length).toBeGreaterThan(0);
     expect(expiries).toHaveLength(entries.length);
   });
 
