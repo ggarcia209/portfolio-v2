@@ -104,19 +104,39 @@ const caption = count === 1 ? '1 photograph' : `${count} photographs`;
   // scoped to its collection, so one instance serves every thumbnail.
   for (const trigger of document.querySelectorAll('[data-gallery-trigger]')) {
     trigger.addEventListener('click', () => {
-      const collection = trigger.getAttribute('data-gallery-trigger');
       const index = Number(trigger.getAttribute('data-gallery-index') ?? '0');
-      const root = document.querySelector(
-        `#gallery-${collection} [data-sw-carousel]`,
-      );
+      // The trigger names the dialog it opens, so the carousel is found
+      // inside that root rather than by a selector built from the slug.
+      const target = trigger.getAttribute('data-sw-dialog-target-id');
+      const dialogRoot = target ? document.getElementById(target) : null;
+      const root = dialogRoot?.querySelector('[data-sw-carousel]');
       if (!(root instanceof HTMLElement)) return;
-      // The dialog is still hidden while this listener runs, so measure again
-      // once it has been shown, then move to the photograph that was clicked.
-      requestAnimationFrame(() => {
+
+      // The dialog is still hidden while this listener runs and its open
+      // animation is longer than a frame, so one rAF is a guess at when the
+      // popup has its final size. Measure on the next frame, then again the
+      // moment the dialog root flips to open: the second pass corrects a
+      // measurement taken against a half-sized popup.
+      const sync = () => {
         const carousel = createCarousel(root);
         carousel.reInit();
         carousel.scrollTo(index, true);
-      });
+      };
+      requestAnimationFrame(sync);
+
+      if (dialogRoot) {
+        const opened = new MutationObserver(() => {
+          if (dialogRoot.getAttribute('data-state') !== 'open') return;
+          opened.disconnect();
+          requestAnimationFrame(sync);
+        });
+        opened.observe(dialogRoot, {
+          attributes: true,
+          attributeFilter: ['data-state'],
+        });
+        // Never leave an observer watching a dialog that did not open.
+        window.setTimeout(() => opened.disconnect(), 2000);
+      }
     });
   }
 </script>
