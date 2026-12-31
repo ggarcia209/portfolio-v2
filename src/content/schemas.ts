@@ -17,11 +17,32 @@ export const resourceTopics = [
   'health-and-fitness',
 ] as const;
 
+/**
+ * Printed title of each topic. Typed as a Record so a topic added above
+ * without a title is a type error rather than a silently unrendered section.
+ */
+export const resourceTopicTitles: Record<
+  (typeof resourceTopics)[number],
+  string
+> = {
+  'software-engineering': 'Software Engineering',
+  'personal-growth': 'Personal Growth',
+  finance: 'Finance',
+  'health-and-fitness': 'Health and Fitness',
+};
+
 /** Types of resource the Resources page lists. */
 export const resourceTypes = ['book', 'website'] as const;
 
 /** Themes the Photography page groups its collections under. */
 export const photoThemes = ['current-events', 'people', 'places'] as const;
+
+/** Printed title of each theme, in the order the page prints them. */
+export const photoThemeTitles: Record<(typeof photoThemes)[number], string> = {
+  'current-events': 'Current Events',
+  people: 'People',
+  places: 'Places',
+};
 
 const slug = z
   .string()

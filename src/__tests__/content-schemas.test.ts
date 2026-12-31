@@ -2,14 +2,17 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
 
 import {
+  aboutSectionSchema,
   photoCollectionSchema,
   photoSchema,
   projectSchema,
   quoteSchema,
   resourceSchema,
   resumeSchema,
+  serviceSchema,
 } from '../content/schemas';
 
 const contentDir = join(import.meta.dirname, '..', 'content');
@@ -23,6 +26,16 @@ const entries = (collection: string): Record<string, unknown>[] =>
           readFileSync(join(contentDir, collection, file), 'utf8'),
         ) as Record<string, unknown>,
     );
+
+/** Front matter of every markdown entry in a collection, one object each. */
+const frontMatter = (collection: string): Record<string, unknown>[] =>
+  readdirSync(join(contentDir, collection))
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => {
+      const raw = readFileSync(join(contentDir, collection, file), 'utf8');
+      const block = /^---\n([\s\S]*?)\n---/.exec(raw)?.[1] ?? '';
+      return parse(block) as Record<string, unknown>;
+    });
 
 interface SafeParseOutcome {
   success: boolean;
@@ -209,6 +222,90 @@ describe('photoCollections schema', () => {
   });
 });
 
+describe('photoCollections ordering in content', () => {
+  const collections = entries('photo-collections') as {
+    slug: string;
+    theme: string;
+    order: number;
+  }[];
+
+  it('numbers the ten collections 1..n with no gaps or repeats', () => {
+    expect(collections.length).toBe(10);
+    const orders = collections
+      .map((entry) => entry.order)
+      .sort((a, b) => a - b);
+    expect(orders).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  it('groups them under the three themes the page prints', () => {
+    const byTheme = new Map<string, number>();
+    for (const entry of collections) {
+      byTheme.set(entry.theme, (byTheme.get(entry.theme) ?? 0) + 1);
+    }
+    expect(Object.fromEntries(byTheme)).toEqual({
+      'current-events': 4,
+      people: 2,
+      places: 4,
+    });
+  });
+});
+
+describe('serviceSchema', () => {
+  const service = {
+    index: '01',
+    slug: 'software-engineering',
+    title: 'Software engineering',
+    deliverables: ['System design'],
+  };
+
+  it('accepts a numbered row', () => {
+    expect(serviceSchema.safeParse(service).success).toBe(true);
+  });
+
+  it('rejects a row number that is not two digits', () => {
+    for (const index of ['1', '001', ' 01', 'ab']) {
+      const result = serviceSchema.safeParse({ ...service, index });
+      expect(result.success, index).toBe(false);
+      expect(firstIssuePath(result), index).toBe('index');
+    }
+  });
+
+  it('rejects an empty deliverables list', () => {
+    const result = serviceSchema.safeParse({ ...service, deliverables: [] });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('deliverables');
+  });
+
+  it('rejects a link that is not a URL', () => {
+    const result = serviceSchema.safeParse({
+      ...service,
+      links: [{ label: 'Abacaxi', href: 'abacaxiapp.com' }],
+    });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('links.0.href');
+  });
+});
+
+describe('aboutSectionSchema', () => {
+  const section = { order: 1, title: 'Elevator Pitch' };
+
+  it('accepts a narrative section', () => {
+    expect(aboutSectionSchema.safeParse(section).success).toBe(true);
+  });
+
+  it('names a missing title', () => {
+    const result = aboutSectionSchema.safeParse({ order: 1 });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('title');
+  });
+
+  it('rejects an order that is not a positive integer', () => {
+    expect(aboutSectionSchema.safeParse({ ...section, order: 0 }).success).toBe(
+      false,
+    );
+  });
+});
+
 describe('resources schema', () => {
   const resource = {
     title: 'The Go Programming Language',
@@ -314,6 +411,7 @@ describe('content on disk', () => {
       resources: resourceSchema,
       resume: resumeSchema,
       quotes: quoteSchema,
+      services: serviceSchema,
     } as const;
 
     for (const [collection, schema] of Object.entries(schemas)) {
@@ -325,5 +423,23 @@ describe('content on disk', () => {
         ).toBe(true);
       }
     }
+  });
+
+  it('validates the ten narrative sections on disk', () => {
+    const sections = frontMatter('about');
+    expect(sections).toHaveLength(10);
+
+    for (const section of sections) {
+      const result = aboutSectionSchema.safeParse(section);
+      expect(
+        result.success,
+        `about section failed: ${JSON.stringify(result.error?.issues ?? [])}`,
+      ).toBe(true);
+    }
+
+    const orders = sections
+      .map((section) => section.order)
+      .sort((a, b) => Number(a) - Number(b));
+    expect(orders).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 });
