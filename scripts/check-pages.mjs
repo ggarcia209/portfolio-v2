@@ -409,9 +409,7 @@ for (const topic of [
 }
 check(
   'resources: the disclaimer is a note inside a prose container',
-  /class="prose"><p id="resources-intro" class="note">/.test(
-    resources.replace(/\s+/g, ' '),
-  ),
+  /class="prose"><p class="note">/.test(resources.replace(/\s+/g, ' ')),
 );
 const resourceTitles = [
   'Team Treehouse',
