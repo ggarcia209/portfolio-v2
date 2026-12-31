@@ -5,40 +5,46 @@ This file records those runs for the job graph that GC-43, GC-44 and GC-45
 built: the two security gates, change detection, and the four frontend and four
 backend jobs.
 
-## Pull request run
+## Pull request runs
 
-| Field        | Value                                                     |
-| ------------ | --------------------------------------------------------- |
-| Pull request | [#12](https://github.com/ggarcia209/portfolio-v2/pull/12) |
-| Branch       | `gc-45-backend-ci-jobs`                                   |
-| Commit       | `c098650`                                                 |
-| Trigger      | `pull_request`                                            |
-| Result       | success on every attempt                                  |
+Every run of pull request
+[#12](https://github.com/ggarcia209/portfolio-v2/pull/12) passed. The commit
+`56b1767` design cached the Go modules only, `c098650` added the cache warming
+step, and `e59fbe1` is the commit that adds this record.
 
-### Cold cache
+| Commit    | Run                                                                                | Attempts measured | Wall time      |
+| --------- | ---------------------------------------------------------------------------------- | ----------------- | -------------- |
+| `56b1767` | [52918864446](https://github.com/ggarcia209/portfolio-v2/actions/runs/52918864446) | cold and warm     | 2m 18s, 2m 20s |
+| `c098650` | [52920172143](https://github.com/ggarcia209/portfolio-v2/actions/runs/52920172143) | cold and warm     | 3m 50s, 1m 39s |
+| `e59fbe1` | [52921647997](https://github.com/ggarcia209/portfolio-v2/actions/runs/52921647997) | warm only         | 1m 45s         |
 
-[Run attempt 2](https://github.com/ggarcia209/portfolio-v2/actions/runs/52920172143/attempts/2)
-ran with the Go cache entry deleted, so the install job filled it from nothing.
-The run took 3 minutes 50 seconds.
+## What the warm step costs and pays
 
-| Job                 | Duration |
-| ------------------- | -------- |
-| Semgrep scan        | 26s      |
-| Trivy scan          | 17s      |
-| Change detection    | 3s       |
-| Frontend install    | 15s      |
-| Frontend unit tests | 28s      |
-| Frontend lint       | 23s      |
-| Frontend build      | 20s      |
-| Backend install     | 2m 36s   |
-| Backend unit tests  | 28s      |
-| Backend lint        | 33s      |
-| Backend build       | 21s      |
+The backend side of the graph is the install job and the longest check that
+waits behind it, which is the lint job. Measured, not estimated:
 
-### Warm cache
+| Design                  | Cold backend side                 | Warm backend side              |
+| ----------------------- | --------------------------------- | ------------------------------ |
+| No warm step, `56b1767` | 1m 40s (install 14s, lint 86s)    | 1m 37s (install 13s, lint 84s) |
+| Warm step, `c098650`    | 3m 09s (install 2m 36s, lint 33s) | 58s (install 24s, lint 34s)    |
+
+So the warm step trades **1m 29s on every cold run for 39s on every warm one**,
+and pays for itself after about two and a half warm runs following each cache
+invalidation. That is worth taking: the cache key hashes `backend/go.mod` and
+`backend/go.sum`, so a run is cold only when a dependency changes, and every
+other run takes the 39s.
+
+The cost is real and should not be read out of the table. On a cold run the
+install job compiles what the three check jobs used to compile in parallel, and
+they serialise behind it. The reason is that setup-go saves its cache on a miss
+only, and a package compiled with other flags misses the cache: the first
+version of this branch cached the modules alone, and the unit tests took 30s
+cold against 46s warm, which is no gain at all.
+
+## The warm run in detail
 
 [Run attempt 3](https://github.com/ggarcia209/portfolio-v2/actions/runs/52920172143/attempts/3)
-restored the cache the cold run saved. The run took 1 minute 38 seconds.
+of commit `c098650`, with the cache the cold attempt saved:
 
 | Job                 | Duration |
 | ------------------- | -------- |
@@ -54,11 +60,7 @@ restored the cache the cold run saved. The run took 1 minute 38 seconds.
 | Backend lint        | 34s      |
 | Backend build       | 21s      |
 
-The warm run is 2 minutes 12 seconds faster than the cold one, and the backend
-side of the graph, the install job and the longest check after it, drops from
-3 minutes 9 seconds to 58 seconds.
-
-### Where the time goes
+Step by step in the backend jobs, cold attempt against warm attempt:
 
 | Step                             | Cold   | Warm |
 | -------------------------------- | ------ | ---- |
@@ -66,21 +68,12 @@ side of the graph, the install job and the longest check after it, drops from
 | Run the unit tests               | 3s     | 4s   |
 | Lint the module                  | 9s     | 9s   |
 | Build every package              | 1s     | 0s   |
-| Package the Lambda functions     | 1s     | 1s   |
+| Package the Lambda artifact      | 1s     | 1s   |
 
 The check jobs are fast on both attempts because the install job saves the
-cache before they start. The cache is about 350 MB and holds the module cache,
+cache before they start. The entry is about 350 MB and holds the module cache,
 the compiled packages, the race instrumented test dependencies, the Linux arm64
 Lambda objects and the golangci-lint binary.
-
-A change to `backend/go.mod` or `backend/go.sum` starts a new cache entry, so
-that run is cold again. GC-45 measured the same trade one run earlier without
-the warm step
-([run 52918864446](https://github.com/ggarcia209/portfolio-v2/actions/runs/52918864446),
-commit `56b1767`): the unit tests took 30 seconds cold and 46 seconds on the
-warm re-run, because setup-go saves its cache on a miss only and the install
-job compiled nothing, so the restored cache held the modules and no compiled
-package.
 
 ## Main run
 
@@ -91,5 +84,7 @@ Not recorded yet. The merge is manual, so this section is filled in from the
 
 The warm run uploaded six artifacts: `semgrep-sarif`, `trivy-reports`,
 `vitest-report`, `frontend-build`, `backend-coverage` and `backend-lambda`. The
-coverage profile reports 78.9% of statements across the Go module, and the
-Lambda artifact is a 5.1 MB zip holding the arm64 `bootstrap` binary.
+coverage profile reports 78.9% of statements across the Go module. The Lambda
+artifact is the zip `deployment.yaml` names as the `CodeUri` of the
+`contactSubmit` function, `build/contact/contact.zip`, which holds the arm64
+`bootstrap` binary that `provided.al2023` invokes.
