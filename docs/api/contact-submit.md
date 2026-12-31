@@ -75,7 +75,10 @@ because the remaining budget after a failed attempt is too small for one.
 ## Response
 
 Every response body carries `success` and `message`. `success` is `true` only
-for `200`. `message` is safe to show to the visitor.
+for `200`. `message` is safe to show to the visitor, and it is one of two
+values: the success message on `200`, or the failure message on every other
+status. The reason for a failure belongs in `errors` and in the server log, not
+in `message`.
 
 ### Status codes
 
@@ -108,12 +111,13 @@ learns nothing about the traps it hit.
 `400 Bad Request`
 
 `errors` carries one entry per invalid field. A response for a reason that is
-not a field, such as a `413` or a `502`, carries no `errors` field.
+not a field, such as a `413` or a `502`, carries no `errors` field. The
+`message` is the failure message on every status that is not a `200`.
 
 ```json
 {
   "success": false,
-  "message": "Some fields need attention.",
+  "message": "On no! Something went wrong! Please contact me on LinkedIn for now.",
   "errors": [
     {
       "field": "email",
@@ -139,21 +143,23 @@ Field error messages:
 | `message` | `Message is required.`                      |
 | `message` | `Message must be 5000 characters or fewer.` |
 
-A body that cannot be decoded returns these messages instead of field errors:
+A body that cannot be decoded returns the failure message and no `errors` entry,
+except for a field that holds a value of the wrong type:
 
-| Condition                    | `message`                                             |
-| ---------------------------- | ----------------------------------------------------- |
-| Empty body                   | `The request body is empty.`                          |
-| Unknown field                | `The request body contains an unknown field.`         |
-| Wrong type for a known field | `Some fields need attention.` with one `errors` entry |
-| Any other malformed JSON     | `The request body is not valid.`                      |
+| Condition                                 | Response                                      |
+| ----------------------------------------- | --------------------------------------------- |
+| Empty body                                | `400`, failure message                        |
+| Unknown field                             | `400`, failure message                        |
+| Any other malformed JSON                  | `400`, failure message                        |
+| Body that is not a JSON object            | `400`, failure message                        |
+| Known field holding a value of wrong type | `400`, failure message and one `errors` entry |
 
 Field error body for a wrongly typed field:
 
 ```json
 {
   "success": false,
-  "message": "Some fields need attention.",
+  "message": "On no! Something went wrong! Please contact me on LinkedIn for now.",
   "errors": [
     {
       "field": "subject",
@@ -170,7 +176,7 @@ Field error body for a wrongly typed field:
 ```json
 {
   "success": false,
-  "message": "Too many requests. Please try again in a minute.",
+  "message": "On no! Something went wrong! Please contact me on LinkedIn for now.",
   "retryAfterSeconds": 60
 }
 ```
@@ -198,7 +204,7 @@ SES error code only, and the submitter content never reaches the log.
 ```json
 {
   "success": false,
-  "message": "The request body is too large."
+  "message": "On no! Something went wrong! Please contact me on LinkedIn for now."
 }
 ```
 
@@ -207,7 +213,7 @@ SES error code only, and the submitter content never reaches the log.
 ```json
 {
   "success": false,
-  "message": "Content-Type must be application/json."
+  "message": "On no! Something went wrong! Please contact me on LinkedIn for now."
 }
 ```
 

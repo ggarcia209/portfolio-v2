@@ -12,15 +12,13 @@ import (
 
 // Messages the response body carries. They match docs/api/contact-submit.md.
 const (
-	MessageSuccess              = "Your message has been sent. I will follow up at the email provided as soon as possible."
-	MessageFailure              = "On no! Something went wrong! Please contact me on LinkedIn for now."
-	MessageInvalidFields        = "Some fields need attention."
-	MessageInvalidBody          = "The request body is not valid."
-	MessageEmptyBody            = "The request body is empty."
-	MessageUnknownField         = "The request body contains an unknown field."
-	MessageUnsupportedMediaType = "Content-Type must be application/json."
-	MessageTooLarge             = "The request body is too large."
-	MessageWrongType            = "Must be a string."
+	// MessageSuccess is the body message of a 200 response.
+	MessageSuccess = "Your message has been sent. I will follow up at the email provided as soon as possible."
+	// MessageFailure is the body message of every response that is not a 200.
+	// The detail of a failure belongs in the field errors and in the log.
+	MessageFailure = "On no! Something went wrong! Please contact me on LinkedIn for now."
+	// MessageWrongType is the field error message of a wrongly typed field.
+	MessageWrongType = "Must be a string."
 )
 
 // messageBody is the JSON body of a response without field errors.
@@ -60,7 +58,7 @@ func NewHandler(submitter Submitter, logger *zap.SugaredLogger) *Handler {
 // ServeHTTP handles POST /contact/submit.
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err := httpapi.RequireJSON(r); err != nil {
-		h.writeFailure(w, http.StatusUnsupportedMediaType, MessageUnsupportedMediaType)
+		h.writeFailure(w, http.StatusUnsupportedMediaType)
 
 		return
 	}
@@ -102,19 +100,19 @@ func (h *Handler) writeDecodeError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, httpapi.ErrBodyTooLarge):
 		h.logBodyRejection("body_too_large")
-		h.writeFailure(w, http.StatusRequestEntityTooLarge, MessageTooLarge)
+		h.writeFailure(w, http.StatusRequestEntityTooLarge)
 	case errors.Is(err, httpapi.ErrEmptyBody):
 		h.logBodyRejection("empty_body")
-		h.writeFailure(w, http.StatusBadRequest, MessageEmptyBody)
+		h.writeFailure(w, http.StatusBadRequest)
 	case errors.Is(err, httpapi.ErrUnknownField):
 		h.logBodyRejection("unknown_field")
-		h.writeFailure(w, http.StatusBadRequest, MessageUnknownField)
+		h.writeFailure(w, http.StatusBadRequest)
 	case errors.As(err, &typeErr):
 		h.logBodyRejection("wrong_type")
 		h.writeFieldErrors(w, []FieldError{{Field: typeErr.Field, Message: MessageWrongType}})
 	default:
 		h.logBodyRejection("invalid_json")
-		h.writeFailure(w, http.StatusBadRequest, MessageInvalidBody)
+		h.writeFailure(w, http.StatusBadRequest)
 	}
 }
 
@@ -129,7 +127,7 @@ func (h *Handler) writeSubmitError(w http.ResponseWriter, err error) {
 	}
 
 	h.logger.Desugar().Error("contact submission failed", failureFields(err)...)
-	h.writeFailure(w, http.StatusBadGateway, MessageFailure)
+	h.writeFailure(w, http.StatusBadGateway)
 }
 
 // failureFields returns the log fields of a submit failure. A delivery failure
@@ -151,14 +149,14 @@ func (h *Handler) writeFieldErrors(w http.ResponseWriter, fieldErrors []FieldErr
 
 	h.write(w, http.StatusBadRequest, fieldErrorBody{
 		Success: false,
-		Message: MessageInvalidFields,
+		Message: MessageFailure,
 		Errors:  fieldErrors,
 	})
 }
 
-// writeFailure writes an error body with the given status code and message.
-func (h *Handler) writeFailure(w http.ResponseWriter, statusCode int, message string) {
-	h.write(w, statusCode, messageBody{Success: false, Message: message})
+// writeFailure writes the failure body with the given status code.
+func (h *Handler) writeFailure(w http.ResponseWriter, statusCode int) {
+	h.write(w, statusCode, messageBody{Success: false, Message: MessageFailure})
 }
 
 // write writes the body, and logs a failure to write it.
