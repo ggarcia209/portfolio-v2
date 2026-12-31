@@ -24,6 +24,7 @@ Run them from the repository root.
 | Command         | Purpose                              |
 | --------------- | ------------------------------------ |
 | `make go-build` | Build the module                     |
+| `make go-fmt`   | Format the module with `go fmt`      |
 | `make go-test`  | Run the unit tests                   |
 | `make go-vet`   | Vet the module                       |
 | `make go-lint`  | Lint the module with `golangci-lint` |
