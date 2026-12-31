@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 
+import Box from '../components/core/Box.astro';
 import Grid from '../components/core/Grid.astro';
 import Section from '../components/core/Section.astro';
 import SectionHeading from '../components/core/SectionHeading.astro';
@@ -30,13 +31,15 @@ const resourcesFor = (topic: keyof typeof topicTitles) =>
   <PageHero heading="Resources" subtitle="There's always more to learn!" />
 
   <Section labelledBy="resources-intro" size="sm" container="prose">
-    <Text as="p" id="resources-intro">
-      The lists below contain the resources I used to help me on my professional
-      journey. They include books, websites, and videos. All work listed is the
-      copyright of the respective owners. I do not have any professional or
-      business affiliation with any of the authors, organizations, or individual
-      works listed.
-    </Text>
+    <Box class="prose">
+      <Text as="p" id="resources-intro" size="none" tone="none" class="note">
+        The lists below contain the resources I used to help me on my
+        professional journey. They include books, websites, and videos. All work
+        listed is the copyright of the respective owners. I do not have any
+        professional or business affiliation with any of the authors,
+        organizations, or individual works listed.
+      </Text>
+    </Box>
   </Section>
 
   {topics.map((topic) => (

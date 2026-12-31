@@ -67,9 +67,13 @@ const caption = count === 1 ? '1 photograph' : `${count} photographs`;
   </Text>
 
   <Dialog id={`gallery-${collection}`} closeOnEscape closeOnOutsideInteract>
-    <DialogContent class="max-w-[min(92vw,72rem)] bg-[color:var(--gallery-overlay-bg)] p-stack-md">
+    <DialogContent class="max-h-[90vh] w-[min(92vw,72rem)] max-w-none overflow-hidden bg-[color:var(--gallery-overlay-bg)] p-[length:var(--spacing-stack-lg)]">
       <DialogTitle class="sr-only">{title}</DialogTitle>
-      <Carousel aria-label={`${title} photographs`} class="w-full">
+      <Carousel
+        aria-label={`${title} photographs`}
+        opts={{ loop: true }}
+        class="w-full"
+      >
         <CarouselContent>
           {photos.map((photo, index) => (
             <CarouselItem>
@@ -84,8 +88,8 @@ const caption = count === 1 ? '1 photograph' : `${count} photographs`;
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
+        <CarouselPrevious class="[--sw-carousel-outside:0.75rem]" />
+        <CarouselNext class="[--sw-carousel-outside:0.75rem]" />
       </Carousel>
     </DialogContent>
   </Dialog>

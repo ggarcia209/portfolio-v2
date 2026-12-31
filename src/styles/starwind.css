@@ -105,6 +105,38 @@
   --radius: var(--radius-control);
 }
 
+@layer components {
+  /* Long-form prose: the mockup's .prose — measure cap, paragraph rhythm and
+     link colour, so markdown-rendered copy reads like the rest of the site. */
+  .prose {
+    max-width: var(--container-measure);
+  }
+  .prose p {
+    margin: 0 0 var(--spacing-stack-md);
+  }
+  .prose p:last-child {
+    margin-bottom: 0;
+  }
+  .prose a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .prose a:hover {
+    color: var(--color-link-hover);
+  }
+
+  /* A note block: the Resources disclaimer and page-level caveats. */
+  .note {
+    margin: 0;
+    padding: var(--spacing-stack-md);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-subtle);
+    color: var(--color-muted-foreground);
+    font-size: var(--font-size-small);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-outline/50;

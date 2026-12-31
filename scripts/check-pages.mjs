@@ -14,7 +14,7 @@
  * Exits non-zero on the first page that misses a check.
  */
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +22,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', 'dist');
 
 const page = (name) => readFileSync(resolve(dist, name, 'index.html'), 'utf8');
+
+const stylesheet = readdirSync(resolve(dist, '_astro'))
+  .filter((file) => file.endsWith('.css'))
+  .map((file) => readFileSync(resolve(dist, '_astro', file), 'utf8'))
+  .join('\n');
 
 const checks = [];
 const expect = (name, condition, detail) => {
@@ -86,6 +91,36 @@ expect('home: link to the about page', home.includes('href="/about"'));
 
 // GC-18 — Photography: three themes, ten collections, a gallery per collection.
 const photography = page('photography');
+
+// Photograph gallery: the dialog clips, the carousel loops, and the controls
+// sit inside it rather than 3rem outside where they could overflow the popup.
+const dialogs = [
+  ...photography.matchAll(/<dialog[^>]*data-slot="dialog-content"[^>]*>/g),
+].map((match) => match[0]);
+expect(
+  'photography: ten gallery dialogs',
+  dialogs.length === 10,
+  `${dialogs.length} dialogs`,
+);
+expect(
+  'photography: the dialog clips instead of scrolling',
+  dialogs.every((dialog) => dialog.includes('overflow-hidden')),
+);
+expect(
+  'photography: the carousel loops',
+  (photography.match(/data-opts="[^"]*loop[^"]*"/g) ?? []).length === 10,
+  `${(photography.match(/data-opts="[^"]*loop[^"]*"/g) ?? []).length} looping carousels`,
+);
+expect(
+  'photography: the carousel controls sit inside the carousel',
+  (photography.match(/--sw-carousel-outside:0\.75rem/g) ?? []).length === 20,
+  `${(photography.match(/--sw-carousel-outside:0\.75rem/g) ?? []).length} controls`,
+);
+
+// Prose and note rules live in the built stylesheet.
+expect('stylesheet: prose paragraph rhythm', stylesheet.includes('.prose p'));
+expect('stylesheet: note block', stylesheet.includes('.note{'));
+
 expect(
   'photography: single h1',
   (photography.match(/<h1/g) ?? []).length === 1,
@@ -201,6 +236,11 @@ expect(
   'about: v1 link to acamoprjct.com',
   about.includes('https://acamoprjct.com'),
 );
+expect(
+  'about: narrative paragraphs sit in a prose wrapper',
+  (about.match(/class="prose/g) ?? []).length >= 10,
+  `${(about.match(/class="prose/g) ?? []).length} prose blocks`,
+);
 expect('about: sign-off', about.includes('- Gilberto'));
 
 // GC-20 — Resources: four topics, fourteen entries, safe external links.
@@ -213,6 +253,12 @@ for (const topic of [
 ]) {
   expect(`resources: topic ${topic}`, resources.includes(`>${topic}</h2>`));
 }
+expect(
+  'resources: the disclaimer is a note inside a prose container',
+  /class="prose"><p id="resources-intro" class="note">/.test(
+    resources.replace(/\s+/g, ' '),
+  ),
+);
 const resourceTitles = [
   'Team Treehouse',
   'Automate the Boring Stuff with Python',
