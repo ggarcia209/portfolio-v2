@@ -158,6 +158,23 @@ Resources:
             Path: '/contact/submit'
             Method: post
       Role: !GetAtt 'EmailExecutionRole.Arn'
+  # Server side rendering. Runs the Astro server build that `make package-ssr`
+  # writes to build/ssr/ssr.zip. API Gateway routes are added by GC-36.
+  ssr:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'portfolio-ssr-${ApiStageName}'
+      CodeUri: build/ssr/ssr.zip
+      Runtime: nodejs24.x
+      Handler: entry.handler
+      Architectures:
+        - arm64
+      MemorySize: 512
+      Timeout: 29
+      Environment:
+        Variables:
+          NODE_ENV: production
+      Role: !GetAtt 'SsrExecutionRole.Arn'
   # iam roles + policies
   ApiAccessLogsCloudWatchRole:
     Type: AWS::IAM::Role
@@ -230,6 +247,38 @@ Resources:
             Resource: '*'
       Roles:
         - !Ref EmailExecutionRole
+  SsrLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/portfolio-ssr-${ApiStageName}'
+      RetentionInDays: 30
+  SsrExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Execution role of the SSR Lambda function. It writes logs only.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+            Action:
+              - sts:AssumeRole
+  SsrLogsPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: SsrLogsPolicy
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - logs:CreateLogStream
+              - logs:PutLogEvents
+            Resource: !Sub '${SsrLogGroup.Arn}:*'
+      Roles:
+        - !Ref SsrExecutionRole
 
 Outputs:
   Endpoint:

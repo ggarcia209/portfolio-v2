@@ -1,0 +1,46 @@
+// Command contactsubmit runs the contact submission Lambda function. It serves
+// POST /contact/submit.
+package main
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+
+	"github.com/aws/aws-lambda-go/lambda"
+
+	"github.com/ggarcia209/portfolio-v2/backend/internal/contact"
+	"github.com/ggarcia209/portfolio-v2/backend/pkg/httpapi"
+	"github.com/ggarcia209/portfolio-v2/backend/pkg/sesmail"
+)
+
+// buildHandler wires the configuration, the sender, and the contact handler.
+func buildHandler(getenv func(string) string, sender sesmail.Sender, logger *slog.Logger) (http.Handler, error) {
+	cfg, err := contact.LoadConfig(getenv)
+	if err != nil {
+		return nil, fmt.Errorf("contactsubmit.buildHandler: %w", err)
+	}
+
+	return contact.NewHandler(contact.NewService(sender, cfg), logger), nil
+}
+
+// main starts the Lambda handler.
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+
+	client, err := sesmail.New(context.Background())
+	if err != nil {
+		logger.Error("contact submit function did not start", slog.Any("error", err))
+		os.Exit(1)
+	}
+
+	handler, err := buildHandler(os.Getenv, client, logger)
+	if err != nil {
+		logger.Error("contact submit function did not start", slog.Any("error", err))
+		os.Exit(1)
+	}
+
+	lambda.Start(httpapi.LambdaHandler(handler))
+}

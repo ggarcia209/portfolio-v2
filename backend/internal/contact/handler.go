@@ -1,0 +1,162 @@
+package contact
+
+import (
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+
+	"github.com/ggarcia209/portfolio-v2/backend/pkg/httpapi"
+)
+
+// Messages the response body carries. They match docs/api/contact-submit.md.
+const (
+	MessageSuccess              = "Your message has been sent. I will follow up at the email provided as soon as possible."
+	MessageFailure              = "On no! Something went wrong! Please contact me on LinkedIn for now."
+	MessageInvalidFields        = "Some fields need attention."
+	MessageInvalidBody          = "The request body is not valid."
+	MessageEmptyBody            = "The request body is empty."
+	MessageUnknownField         = "The request body contains an unknown field."
+	MessageUnsupportedMediaType = "Content-Type must be application/json."
+	MessageTooLarge             = "The request body is too large."
+	MessageWrongType            = "Must be a string."
+)
+
+// messageBody is the JSON body of a response without field errors.
+type messageBody struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+}
+
+// fieldErrorBody is the JSON body of a response that names invalid fields.
+type fieldErrorBody struct {
+	Success bool         `json:"success"`
+	Message string       `json:"message"`
+	Errors  []FieldError `json:"errors"`
+}
+
+// Handler serves POST /contact/submit.
+type Handler struct {
+	submitter    Submitter
+	logger       *slog.Logger
+	maxBodyBytes int64
+}
+
+// NewHandler returns a Handler that passes submissions to submitter. A nil
+// logger discards its output.
+func NewHandler(submitter Submitter, logger *slog.Logger) *Handler {
+	if logger == nil {
+		logger = slog.New(slog.DiscardHandler)
+	}
+
+	return &Handler{
+		submitter:    submitter,
+		logger:       logger,
+		maxBodyBytes: httpapi.MaxBodyBytes,
+	}
+}
+
+// ServeHTTP handles POST /contact/submit.
+func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if err := httpapi.RequireJSON(r); err != nil {
+		h.writeFailure(w, http.StatusUnsupportedMediaType, MessageUnsupportedMediaType)
+
+		return
+	}
+
+	submission, ok := h.decode(w, r)
+	if !ok {
+		return
+	}
+
+	if err := h.submitter.Submit(r.Context(), submission); err != nil {
+		h.writeSubmitError(w, err)
+
+		return
+	}
+
+	h.write(w, http.StatusOK, messageBody{Success: true, Message: MessageSuccess})
+}
+
+// decode reads the submission from the request body, and writes the failure
+// response when the body is not valid.
+func (h *Handler) decode(w http.ResponseWriter, r *http.Request) (Submission, bool) {
+	var submission Submission
+
+	err := httpapi.DecodeJSON(r, &submission, h.maxBodyBytes)
+	if err == nil {
+		return submission, true
+	}
+
+	h.writeDecodeError(w, err)
+
+	return Submission{}, false
+}
+
+// writeDecodeError maps a body failure onto its response. The log line carries
+// a reason for the failure and none of the body content.
+func (h *Handler) writeDecodeError(w http.ResponseWriter, err error) {
+	typeErr := &json.UnmarshalTypeError{}
+
+	switch {
+	case errors.Is(err, httpapi.ErrBodyTooLarge):
+		h.logBodyRejection("body_too_large")
+		h.writeFailure(w, http.StatusRequestEntityTooLarge, MessageTooLarge)
+	case errors.Is(err, httpapi.ErrEmptyBody):
+		h.logBodyRejection("empty_body")
+		h.writeFailure(w, http.StatusBadRequest, MessageEmptyBody)
+	case errors.Is(err, httpapi.ErrUnknownField):
+		h.logBodyRejection("unknown_field")
+		h.writeFailure(w, http.StatusBadRequest, MessageUnknownField)
+	case errors.As(err, &typeErr):
+		h.logBodyRejection("wrong_type")
+		h.writeFieldErrors(w, []FieldError{{Field: typeErr.Field, Message: MessageWrongType}})
+	default:
+		h.logBodyRejection("invalid_json")
+		h.writeFailure(w, http.StatusBadRequest, MessageInvalidBody)
+	}
+}
+
+// writeSubmitError maps a submit failure onto its response.
+func (h *Handler) writeSubmitError(w http.ResponseWriter, err error) {
+	invalid := &InvalidSubmissionError{}
+	if errors.As(err, &invalid) {
+		h.logger.Warn("contact submission rejected", slog.Int("invalid_fields", len(invalid.Fields)))
+		h.writeFieldErrors(w, invalid.Fields)
+
+		return
+	}
+
+	h.logger.Error("contact submission failed", slog.Any("error", err))
+	h.writeFailure(w, http.StatusBadGateway, MessageFailure)
+}
+
+// writeFieldErrors writes a 400 body that names the invalid fields.
+func (h *Handler) writeFieldErrors(w http.ResponseWriter, fieldErrors []FieldError) {
+	if fieldErrors == nil {
+		fieldErrors = []FieldError{}
+	}
+
+	h.write(w, http.StatusBadRequest, fieldErrorBody{
+		Success: false,
+		Message: MessageInvalidFields,
+		Errors:  fieldErrors,
+	})
+}
+
+// writeFailure writes an error body with the given status code and message.
+func (h *Handler) writeFailure(w http.ResponseWriter, statusCode int, message string) {
+	h.write(w, statusCode, messageBody{Success: false, Message: message})
+}
+
+// write writes the body, and logs a failure to write it.
+func (h *Handler) write(w http.ResponseWriter, statusCode int, body any) {
+	if err := httpapi.WriteJSON(w, statusCode, body); err != nil {
+		h.logger.Error("contact response not written", slog.Any("error", err))
+	}
+}
+
+// logBodyRejection logs a rejected request body with its reason only.
+func (h *Handler) logBodyRejection(reason string) {
+	h.logger.Warn("contact submission body rejected", slog.String("reason", reason))
+}

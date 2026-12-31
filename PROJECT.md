@@ -43,6 +43,10 @@ See `deployment.yaml` for current infrastructure configuration.
 
 ### Lambda packaging
 
+Each Lambda function ships as a `.zip` file. `make package-ssr` builds the site
+and writes `build/ssr/ssr.zip`, which the `ssr` function in `deployment.yaml`
+reads as its `CodeUri`.
+
 ### Server Side Rendering
 
 Use `@astro-aws/adapter` to deploy the Astro site on AWS Lambda
