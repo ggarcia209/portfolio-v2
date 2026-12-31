@@ -20,10 +20,29 @@ describe('SiteNav', () => {
     for (const item of items) expect(html).toContain(item.label);
   });
 
-  it('marks the current path once', async () => {
+  it('marks the current path once in each navigation', async () => {
     const html = await renderAstro(SiteNav, { items, currentPath: '/about' });
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toContain('href="/about"');
+    // The phone panel and the desktop row are alternative renderings of the
+    // same list; only one of them is on screen at any width.
+    const navBlocks =
+      html.match(/<nav aria-label="Primary"[\s\S]*?<\/nav>/g) ?? [];
+    expect(navBlocks).toHaveLength(2);
+    for (const block of navBlocks) {
+      expect(block.match(/aria-current="page"/g)).toHaveLength(1);
+      expect(block).toContain('href="/about"');
+    }
+  });
+
+  it('collapses the links behind a disclosure on small screens', async () => {
+    const html = await renderAstro(SiteNav, { items, currentPath: '/' });
+    // A details element needs no JavaScript, unlike the section jump dropdowns.
+    expect(html).toContain('<details');
+    expect(html).toContain('<summary');
+    expect(html).toContain('Menu');
+    expect(html).toContain('sm:hidden');
+    // The panel hangs under the bar at full width, not as a floating menu.
+    expect(html).toContain('absolute inset-x-0 top-full');
+    expect(html).not.toContain('data-slot="dropdown-content"');
   });
 
   it('links the brand home', async () => {
@@ -41,15 +60,21 @@ describe('SiteNav', () => {
     expect(html).toContain('max-w-ultra');
     expect(html).toContain('px-[length:var(--nav-padding-x)]');
     expect(html).toContain('justify-between');
+    // One row: the bar itself no longer wraps the links onto a second line.
+    expect(html).not.toContain('flex-wrap items-center justify-between');
+    expect(html).toContain('hidden sm:block');
     expect(html).toContain('text-h3');
     expect(html).toContain('font-bold');
     expect(html).toContain('tracking-display');
   });
 
-  it('lays the links out in a row, not a column', async () => {
+  it('lays the desktop links out in a row and the phone panel in a column', async () => {
     const html = await renderAstro(SiteNav, { items, currentPath: '/' });
-    expect(html).toContain('flex-row');
-    expect(html).not.toContain('flex-col');
+    const [panel, row] =
+      html.match(/<nav aria-label="Primary"[\s\S]*?<\/nav>/g) ?? [];
+    expect(panel).toContain('flex-col');
+    expect(row).toContain('flex-row');
+    expect(row).toContain('flex-wrap');
   });
 
   it('styles the links and the current item to the mockup', async () => {

@@ -1,0 +1,46 @@
+---
+import Link from '../core/Link.astro';
+import List from '../core/List.astro';
+import ListItem from '../core/ListItem.astro';
+
+export interface NavLinkItem {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  /** The primary routes, in order. */
+  items: NavLinkItem[];
+  /** Path of the page being rendered. Marked with `aria-current="page"`. */
+  currentPath: string;
+  /** Row for the desktop bar, column for the mobile menu panel. */
+  direction?: 'row' | 'column';
+  /** Let the desktop row wrap rather than clip. */
+  wrap?: boolean;
+}
+
+const { items, currentPath, direction = 'row', wrap = false } = Astro.props;
+
+const isCurrent = (item: NavLinkItem): boolean =>
+  item.href === currentPath || `${item.href}/` === currentPath;
+---
+
+<List direction={direction} wrap={wrap} gap="sm">
+  {items.map((item) => (
+    <ListItem marker={false}>
+      <Link
+        href={item.href}
+        underline={false}
+        aria-current={isCurrent(item) ? 'page' : undefined}
+        class:list={[
+          'inline-flex min-h-[length:var(--nav-min-height)] items-center rounded-control px-[length:var(--nav-link-padding-x)] text-small',
+          isCurrent(item)
+            ? 'font-semibold text-[color:var(--nav-link-active)]'
+            : 'text-[color:var(--nav-link)] hover:text-[color:var(--nav-link-hover)]',
+        ]}
+      >
+        {item.label}
+      </Link>
+    </ListItem>
+  ))}
+</List>

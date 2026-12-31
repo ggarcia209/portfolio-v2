@@ -1,13 +1,11 @@
 ---
+import ChevronDown from '@tabler/icons/outline/chevron-down.svg';
+
 import Box from '../core/Box.astro';
 import Link from '../core/Link.astro';
-import List from '../core/List.astro';
-import ListItem from '../core/ListItem.astro';
+import NavLinks, { type NavLinkItem } from './NavLinks.astro';
 
-export interface NavItem {
-  href: string;
-  label: string;
-}
+export interface NavItem extends NavLinkItem {}
 
 interface Props {
   /** The primary routes, in order. */
@@ -19,16 +17,13 @@ interface Props {
 }
 
 const { items, currentPath, brand = 'gcodes.io' } = Astro.props;
-
-const isCurrent = (item: NavItem): boolean =>
-  item.href === currentPath || `${item.href}/` === currentPath;
 ---
 
 <Box
   as="header"
   class="sticky top-0 z-[5] border-b-[length:var(--divider-width)] border-[color:var(--nav-border)] bg-[color:var(--nav-bg)]"
 >
-  <Box class="mx-auto flex min-h-[length:var(--nav-height)] w-full max-w-ultra flex-wrap items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)] max-sm:justify-start">
+  <Box class="mx-auto flex min-h-[length:var(--nav-height)] w-full max-w-ultra items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)]">
     <Link
       href="/"
       underline={false}
@@ -36,26 +31,30 @@ const isCurrent = (item: NavItem): boolean =>
     >
       {brand}
     </Link>
-    <Box as="nav" aria-label="Primary">
-      <List direction="row" wrap gap="sm" class="max-sm:gap-0">
-        {items.map((item) => (
-          <ListItem marker={false}>
-            <Link
-              href={item.href}
-              underline={false}
-              aria-current={isCurrent(item) ? 'page' : undefined}
-              class:list={[
-                'inline-flex min-h-[length:var(--nav-min-height)] items-center rounded-control px-[length:var(--nav-link-padding-x)] text-small',
-                isCurrent(item)
-                  ? 'font-semibold text-[color:var(--nav-link-active)]'
-                  : 'text-[color:var(--nav-link)] hover:text-[color:var(--nav-link-hover)]',
-              ]}
-            >
-              {item.label}
-            </Link>
-          </ListItem>
-        ))}
-      </List>
+
+    {/* A phone cannot fit six links on the bar, so it gets a disclosure: a
+        summary that opens a full width panel of links under the bar. A plain
+        details element keeps it working with no JavaScript, and it is not the
+        layered dropdown the section jump menus use. */}
+    <Box as="details" class="sm:hidden">
+      <Box
+        as="summary"
+        class="inline-flex min-h-[length:var(--nav-min-height)] cursor-pointer list-none items-center gap-stack-sm rounded-control px-[length:var(--nav-link-padding-x)] text-small font-semibold text-[color:var(--nav-fg)]"
+      >
+        Menu
+        <ChevronDown class="size-4" aria-hidden="true" />
+      </Box>
+      <Box
+        as="nav"
+        aria-label="Primary"
+        class="absolute inset-x-0 top-full border-b-[length:var(--divider-width)] border-[color:var(--nav-border)] bg-[color:var(--nav-bg)] px-[length:var(--nav-padding-x)] py-stack-sm shadow-[var(--menu-shadow)]"
+      >
+        <NavLinks items={items} currentPath={currentPath} direction="column" />
+      </Box>
+    </Box>
+
+    <Box as="nav" aria-label="Primary" class="hidden sm:block">
+      <NavLinks items={items} currentPath={currentPath} direction="row" wrap />
     </Box>
   </Box>
 </Box>

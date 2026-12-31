@@ -22,7 +22,13 @@ describe('content pages', () => {
       const html = await renderAstro(page);
       expect(html).toContain(heading);
       expect(html.match(/<h1/g)).toHaveLength(1);
-      expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+      // One marker per rendered navigation: the phone disclosure and the row.
+      const navBlocks =
+        html.match(/<nav aria-label="Primary"[\s\S]*?<\/nav>/g) ?? [];
+      expect(navBlocks.length).toBeGreaterThan(0);
+      for (const block of navBlocks) {
+        expect(block.match(/aria-current="page"/g)).toHaveLength(1);
+      }
       expect(html).toContain(`href="${path}"`);
       expect(html).toContain('id="main"');
     },
