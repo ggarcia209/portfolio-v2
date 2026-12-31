@@ -1,0 +1,307 @@
+name: CI
+
+# Every job runs on pull requests and on pushes to main. Nothing here deploys:
+# PROJECT.md keeps deployment manual through the AWS CLI.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the run it supersedes. Pushes to
+# main always run to completion.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Security gate. Scans the frontend and backend source with the Semgrep
+  # community rulesets. A finding fails the job and skips every later job.
+  semgrep:
+    name: Semgrep scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The image digest pins the scanner, not a mutable tag. The rule packs
+      # resolve from the Semgrep registry at run time, so a community rule can
+      # change without a commit here; the scan log records how many rules ran.
+      # Semgrep walks the files git tracks, so gitignored source is out of scope
+      # by design.
+      - name: Scan the source
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/src" \
+            --workdir /src \
+            semgrep/semgrep@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 \
+            semgrep scan \
+              --config p/security-audit \
+              --config p/secrets \
+              --config p/typescript \
+              --config p/golang \
+              --metrics off \
+              --error \
+              --sarif \
+              --output semgrep.sarif
+      - name: Upload the Semgrep findings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Security gate. Scans the frontend dependency tree, the backend Go modules
+  # and the repository filesystem for misconfiguration.
+  trivy:
+    name: Trivy scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Trivy
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+      # Each scan runs to completion so one failing scan still reports the other
+      # two, and the gate step below turns any failure into a failed job.
+      - name: Scan the frontend dependency tree
+        id: frontend
+        continue-on-error: true
+        shell: bash
+        run: |
+          trivy fs \
+            --quiet \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format table \
+            --output trivy-frontend.txt \
+            pnpm-lock.yaml
+      - name: Scan the backend Go modules
+        id: backend
+        continue-on-error: true
+        shell: bash
+        run: |
+          modules=()
+          while IFS= read -r manifest; do
+            modules+=("$(dirname "$manifest")")
+          done < <(find . -name go.mod -not -path './node_modules/*')
+          if (( ${#modules[@]} == 0 )); then
+            echo 'No Go module in the tree yet; nothing to scan.' | tee trivy-backend.txt
+            exit 0
+          fi
+          trivy fs \
+            --quiet \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format table \
+            --output trivy-backend.txt \
+            "${modules[@]}"
+      - name: Scan the repository for misconfiguration
+        id: misconfig
+        continue-on-error: true
+        shell: bash
+        run: |
+          trivy fs \
+            --quiet \
+            --ignorefile .trivyignore.yaml \
+            --scanners misconfig \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format table \
+            --output trivy-misconfig.txt \
+            .
+      - name: Upload the Trivy reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-reports
+          path: trivy-*.txt
+          if-no-files-found: warn
+          retention-days: 30
+      # The scans send their output to files, so without this the run page shows
+      # nothing about what was scanned or what came back.
+      - name: Publish the Trivy reports
+        if: always()
+        shell: bash
+        run: |
+          shopt -s nullglob
+          reports=(trivy-*.txt)
+          {
+            echo '### Trivy reports'
+            echo ''
+            echo '```'
+            if (( ${#reports[@]} )); then
+              cat "${reports[@]}"
+            else
+              echo 'No report was written. See the scan step logs.'
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # A non-zero exit covers both a finding and a failed scan, such as a
+      # blocked vulnerability database download, so name the scope instead of
+      # reporting findings that may never have been looked for.
+      - name: Fail on findings or a failed scan
+        if: always() && (steps.frontend.outcome == 'failure' || steps.backend.outcome == 'failure' || steps.misconfig.outcome == 'failure')
+        shell: bash
+        env:
+          FRONTEND: ${{ steps.frontend.outcome }}
+          BACKEND: ${{ steps.backend.outcome }}
+          MISCONFIG: ${{ steps.misconfig.outcome }}
+        run: |
+          for scope in FRONTEND BACKEND MISCONFIG; do
+            if [[ ${!scope} == failure ]]; then
+              echo "::error::Trivy scope ${scope} failed: HIGH or CRITICAL findings, or the scan itself errored. Check the trivy-reports artifact and this step's log." >&2
+            fi
+          done
+          exit 1
+
+  # Change detection. Runs only after both security gates pass, so a gate
+  # failure skips this job and every job that reads its flags.
+  changes:
+    name: Change detection
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [semgrep, trivy]
+    permissions:
+      contents: read
+    outputs:
+      frontend: ${{ steps.flags.outputs.frontend }}
+      backend: ${{ steps.flags.outputs.backend }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The diff runs against the base commit, so the clone needs it: the
+          # base branch tip for a pull request, the previous tip on main for a
+          # push.
+          fetch-depth: 0
+      # dorny/paths-filter would do this, but it matches a commit against a 40
+      # character SHA-1 and this repository uses the SHA-256 object format, so
+      # on a push it cannot resolve the base commit and the job fails. The
+      # pattern lists live in .github/path-filters.json instead.
+      - name: Set the change flags
+        id: flags
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            git diff --name-only "$BASE" HEAD
+          else
+            echo "base commit ${BASE} is not in the clone; treating every tracked path as changed" >&2
+            git ls-files
+          fi | node .github/scripts/change-flags.mjs
+
+  # Frontend jobs. Each one runs only when change detection set the frontend
+  # flag. Every job restores the pnpm store keyed on the lockfile, which the
+  # install job warms, so the checks read the dependencies it resolved.
+  frontend-install:
+    name: Frontend install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the frontend toolchain
+        uses: ./.github/actions/setup-frontend
+
+  frontend-test:
+    name: Frontend unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [changes, frontend-install]
+    if: needs.changes.outputs.frontend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the frontend toolchain
+        uses: ./.github/actions/setup-frontend
+      # The same test script developers run with `pnpm test`, with a JSON
+      # reporter added so the run leaves a report behind.
+      - name: Run the unit tests
+        run: pnpm test --reporter=default --reporter=json --outputFile=reports/vitest.json
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-report
+          path: reports/vitest.json
+          if-no-files-found: error
+          retention-days: 30
+
+  frontend-lint:
+    name: Frontend lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [changes, frontend-install]
+    if: needs.changes.outputs.frontend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the frontend toolchain
+        uses: ./.github/actions/setup-frontend
+      # The repository ESLint config covers the .astro, .ts and .tsx sources and
+      # the lint script runs with --max-warnings=0, so a warning fails the job.
+      - name: Lint the sources
+        run: pnpm lint
+
+  frontend-build:
+    name: Frontend build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [changes, frontend-install]
+    if: needs.changes.outputs.frontend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the frontend toolchain
+        uses: ./.github/actions/setup-frontend
+      # The build reads no secret and no environment configuration today.
+      # Non-secret build settings belong in this block; secrets never do.
+      - name: Build the site
+        run: pnpm build
+        env:
+          CI: 'true'
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

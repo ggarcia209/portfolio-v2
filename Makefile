@@ -1,10 +1,14 @@
 # Developer commands for portfolio-v2. GC-44 wires these targets into CI.
 PNPM ?= pnpm
 PYTHON ?= python3
+GO ?= go
+GOLANGCI_LINT ?= golangci-lint
+BACKEND_DIR := backend
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev build format format-check lint typecheck test coverage design-check ci
+.PHONY: help install dev build format format-check lint typecheck test coverage design-check \
+	go-build go-fmt go-test go-vet go-lint package-ssr ci
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -50,3 +54,21 @@ ci: format-check lint typecheck test build pages-check design-check ## Run the f
 
 pages-check: build ## Verify the built content pages against their acceptance criteria
 	node scripts/check-pages.mjs
+
+go-build: ## Build the Go backend module
+	cd $(BACKEND_DIR) && $(GO) build ./...
+
+go-fmt: ## Format the Go backend module with go fmt
+	cd $(BACKEND_DIR) && $(GO) fmt ./...
+
+go-test: ## Run the Go unit tests
+	cd $(BACKEND_DIR) && $(GO) test ./...
+
+go-vet: ## Vet the Go backend module
+	cd $(BACKEND_DIR) && $(GO) vet ./...
+
+go-lint: ## Lint the Go backend module with golangci-lint
+	cd $(BACKEND_DIR) && $(GOLANGCI_LINT) run ./...
+
+package-ssr: build ## Package the Astro server build into build/ssr/ssr.zip
+	node scripts/package-ssr.mjs

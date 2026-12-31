@@ -1,0 +1,25 @@
+name: Set up the frontend toolchain
+description: >-
+  Install the Node and pnpm versions the repository configuration names, restore
+  the pnpm store keyed on the lockfile and install the frozen dependencies. The
+  calling job checks out the repository first, because a local action is
+  resolved from the workspace.
+
+runs:
+  using: composite
+  steps:
+    # The Node version comes from .nvmrc and the pnpm version from the
+    # packageManager field in package.json.
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+    # cache: true restores the pnpm store keyed on pnpm-lock.yaml before the
+    # install step, and saves it again on a miss.
+    - name: Set up pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        cache: true
+    - name: Install the dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
