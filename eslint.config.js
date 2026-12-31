@@ -92,9 +92,14 @@ export default tseslint.config(
     rules: {
       // A lowercase element name is an HTML tag; a capitalised one is a
       // component. Nothing outside the core package may write a tag, apart
-      // from Astro's own <slot> and a bundled <script> — Astro hoists that one
-      // and never renders it where it is written. <script is:inline> IS
-      // rendered, so it stays banned, and <style> stays banned outright.
+      // from Astro's own <slot> and a *bundled* <script>/<style> — Astro
+      // hoists those and never renders them where they are written. The
+      // `is:inline` forms ARE rendered as written, so both are banned below.
+      //
+      // The `is:inline` attribute parses as a JSXNamespacedName, not a
+      // JSXIdentifier: `name.name` is undefined and the string "is:inline"
+      // appears nowhere on the node. Match the namespace and the name
+      // separately, or the selector silently never fires.
       'no-restricted-syntax': [
         'error',
         {
@@ -105,9 +110,9 @@ export default tseslint.config(
         },
         {
           selector:
-            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name="script"]:has(JSXAttribute[name.name="is:inline"])',
+            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name=/^(script|style)$/]:has(JSXAttribute[name.type="JSXNamespacedName"][name.namespace.name="is"][name.name.name="inline"])',
           message:
-            'An inline <script> emits raw markup into the page. Only src/components/core/ may do that; use a bundled <script> or a core component.',
+            'An is:inline <script> or <style> emits raw markup into the page. Only src/components/core/ may do that; use a bundled one or a core component.',
         },
       ],
     },
