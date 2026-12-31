@@ -1,14 +1,16 @@
 package contact_test
 
 import (
-	"bytes"
 	"errors"
-	"log/slog"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	gomock "go.uber.org/mock/gomock"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 
 	"github.com/ggarcia209/portfolio-v2/backend/internal/contact"
 	"github.com/ggarcia209/portfolio-v2/backend/pkg/sesmail"
@@ -161,7 +163,7 @@ func TestServiceImplementsSubmitter(t *testing.T) {
 	assert.Implements(t, (*contact.Submitter)(nil), contact.NewService(nil, testConfig()))
 }
 
-func TestDeliveryErrorLogValueHidesSubmitterContent(t *testing.T) {
+func TestDeliveryErrorLogFieldsHideSubmitterContent(t *testing.T) {
 	sesErr := &sesmail.SendError{
 		Code: "BadRequestException",
 		Err:  errors.New(`Email address is not verified: visitor@example.com`),
@@ -177,13 +179,23 @@ func TestDeliveryErrorLogValueHidesSubmitterContent(t *testing.T) {
 	err := service.Submit(t.Context(), validSubmission())
 	require.Error(t, err)
 
-	var logged bytes.Buffer
-	logger := slog.New(slog.NewJSONHandler(&logged, nil))
-	logger.Error("contact submission failed", slog.Any("error", err))
+	delivery := &contact.DeliveryError{}
+	require.ErrorAs(t, err, &delivery)
 
-	output := logged.String()
-	assert.Contains(t, output, "BadRequestException")
-	assert.Contains(t, output, "contact.Service.Submit")
+	core, logs := observer.New(zapcore.DebugLevel)
+	logger := zap.New(core)
+	logger.Error("contact submission failed", delivery.LogFields()...)
+
+	entries := logs.All()
+	require.Len(t, entries, 1)
+
+	entry := entries[0]
+	assert.Equal(t, map[string]any{
+		"code":      "BadRequestException",
+		"operation": "contact.Service.Submit",
+	}, entry.ContextMap())
+
+	output := fmt.Sprint(entry.Message, entry.ContextMap())
 	assert.NotContains(t, output, "visitor@example.com")
 	assert.NotContains(t, output, "Photography session")
 	assert.NotContains(t, output, "book a session")

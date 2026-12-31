@@ -3,8 +3,9 @@ package contact
 import (
 	"encoding/json"
 	"errors"
-	"log/slog"
 	"net/http"
+
+	"go.uber.org/zap"
 
 	"github.com/ggarcia209/portfolio-v2/backend/pkg/httpapi"
 )
@@ -38,15 +39,15 @@ type fieldErrorBody struct {
 // Handler serves POST /contact/submit.
 type Handler struct {
 	submitter    Submitter
-	logger       *slog.Logger
+	logger       *zap.SugaredLogger
 	maxBodyBytes int64
 }
 
 // NewHandler returns a Handler that passes submissions to submitter. A nil
 // logger discards its output.
-func NewHandler(submitter Submitter, logger *slog.Logger) *Handler {
+func NewHandler(submitter Submitter, logger *zap.SugaredLogger) *Handler {
 	if logger == nil {
-		logger = slog.New(slog.DiscardHandler)
+		logger = zap.NewNop().Sugar()
 	}
 
 	return &Handler{
@@ -121,14 +122,25 @@ func (h *Handler) writeDecodeError(w http.ResponseWriter, err error) {
 func (h *Handler) writeSubmitError(w http.ResponseWriter, err error) {
 	invalid := &InvalidSubmissionError{}
 	if errors.As(err, &invalid) {
-		h.logger.Warn("contact submission rejected", slog.Int("invalid_fields", len(invalid.Fields)))
+		h.logger.Warnw("contact submission rejected", zap.Int("invalid_fields", len(invalid.Fields)))
 		h.writeFieldErrors(w, invalid.Fields)
 
 		return
 	}
 
-	h.logger.Error("contact submission failed", slog.Any("error", err))
+	h.logger.Desugar().Error("contact submission failed", failureFields(err)...)
 	h.writeFailure(w, http.StatusBadGateway, MessageFailure)
+}
+
+// failureFields returns the log fields of a submit failure. A delivery failure
+// reports the SES error code only, so submitter content stays out of the log.
+func failureFields(err error) []zap.Field {
+	delivery := &DeliveryError{}
+	if errors.As(err, &delivery) {
+		return delivery.LogFields()
+	}
+
+	return []zap.Field{zap.String("error", "unclassified submit failure")}
 }
 
 // writeFieldErrors writes a 400 body that names the invalid fields.
@@ -152,11 +164,11 @@ func (h *Handler) writeFailure(w http.ResponseWriter, statusCode int, message st
 // write writes the body, and logs a failure to write it.
 func (h *Handler) write(w http.ResponseWriter, statusCode int, body any) {
 	if err := httpapi.WriteJSON(w, statusCode, body); err != nil {
-		h.logger.Error("contact response not written", slog.Any("error", err))
+		h.logger.Errorw("contact response not written", zap.Error(err))
 	}
 }
 
 // logBodyRejection logs a rejected request body with its reason only.
 func (h *Handler) logBodyRejection(reason string) {
-	h.logger.Warn("contact submission body rejected", slog.String("reason", reason))
+	h.logger.Warnw("contact submission body rejected", zap.String("reason", reason))
 }

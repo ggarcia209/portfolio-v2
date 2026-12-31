@@ -3,7 +3,8 @@ package contact
 import (
 	"context"
 	"fmt"
-	"log/slog"
+
+	"go.uber.org/zap"
 
 	"github.com/ggarcia209/portfolio-v2/backend/pkg/sesmail"
 )
@@ -72,8 +73,8 @@ func (e *InvalidSubmissionError) Error() string {
 }
 
 // DeliveryError reports that the admin notification was not sent. Its log
-// representation carries the SES error code only, so submitter content stays
-// out of the log.
+// fields carry the SES error code only, so submitter content stays out of the
+// log.
 type DeliveryError struct {
 	cause error
 }
@@ -88,15 +89,16 @@ func (e *DeliveryError) Unwrap() error {
 	return e.cause
 }
 
-// LogValue reports the operation and the SES error code.
-func (e *DeliveryError) LogValue() slog.Value {
+// LogFields returns the log fields of a failed delivery: the operation and the
+// SES error code.
+func (e *DeliveryError) LogFields() []zap.Field {
 	code := sesmail.CodeOf(e.cause)
 	if code == "" {
 		code = "unknown"
 	}
 
-	return slog.GroupValue(
-		slog.String("operation", "contact.Service.Submit"),
-		slog.String("code", code),
-	)
+	return []zap.Field{
+		zap.String("operation", "contact.Service.Submit"),
+		zap.String("code", code),
+	}
 }

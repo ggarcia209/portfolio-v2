@@ -1,13 +1,13 @@
 package main
 
 import (
-	"log/slog"
 	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	gomock "go.uber.org/mock/gomock"
+	"go.uber.org/zap"
 
 	"github.com/ggarcia209/portfolio-v2/backend/internal/contact"
 	"github.com/ggarcia209/portfolio-v2/backend/pkg/sesmail/mocks"
@@ -50,7 +50,7 @@ func TestBuildHandler(t *testing.T) {
 			sender := mocks.NewMockSender(ctrl)
 			getenv := func(key string) string { return tt.env[key] }
 
-			handler, err := buildHandler(getenv, sender, slog.New(slog.DiscardHandler))
+			handler, err := buildHandler(getenv, sender, zap.NewNop().Sugar())
 
 			if tt.expectErr != nil {
 				assert.ErrorIs(t, err, tt.expectErr)

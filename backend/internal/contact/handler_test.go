@@ -1,9 +1,8 @@
 package contact_test
 
 import (
-	"bytes"
 	"errors"
-	"log/slog"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -12,6 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	gomock "go.uber.org/mock/gomock"
+	"go.uber.org/zap"
+	"go.uber.org/zap/zapcore"
+	"go.uber.org/zap/zaptest/observer"
 
 	"github.com/ggarcia209/portfolio-v2/backend/internal/contact"
 	"github.com/ggarcia209/portfolio-v2/backend/internal/contact/mocks"
@@ -181,7 +183,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			tt.mockSetup(submitter)
 
 			recorder := httptest.NewRecorder()
-			handler := contact.NewHandler(submitter, slog.New(slog.DiscardHandler))
+			handler := contact.NewHandler(submitter, zap.NewNop().Sugar())
 			handler.ServeHTTP(recorder, newRequest(t, tt.contentType, tt.body))
 
 			assert.Equal(t, tt.expectStatus, recorder.Code)
@@ -205,8 +207,8 @@ func TestHandlerLogsNoSubmitterContent(t *testing.T) {
 	sender := sesmailmocks.NewMockSender(ctrl)
 	sender.EXPECT().Send(gomock.Any(), gomock.Any()).Return(sesErr)
 
-	var logged bytes.Buffer
-	logger := slog.New(slog.NewJSONHandler(&logged, nil))
+	core, logs := observer.New(zapcore.DebugLevel)
+	logger := zap.New(core).Sugar()
 
 	recorder := httptest.NewRecorder()
 	handler := contact.NewHandler(contact.NewService(sender, testConfig()), logger)
@@ -214,9 +216,18 @@ func TestHandlerLogsNoSubmitterContent(t *testing.T) {
 
 	require.Equal(t, http.StatusBadGateway, recorder.Code)
 
-	output := logged.String()
-	assert.Contains(t, output, "BadRequestException")
-	assert.Contains(t, output, "contact submission failed")
+	entries := logs.All()
+	require.Len(t, entries, 1)
+
+	entry := entries[0]
+	assert.Equal(t, zapcore.ErrorLevel, entry.Level)
+	assert.Equal(t, "contact submission failed", entry.Message)
+	assert.Equal(t, map[string]any{
+		"code":      "BadRequestException",
+		"operation": "contact.Service.Submit",
+	}, entry.ContextMap())
+
+	output := fmt.Sprint(entry.Message, entry.ContextMap())
 	assert.NotContains(t, output, "visitor@example.com")
 	assert.NotContains(t, output, "Photography session")
 	assert.NotContains(t, output, "book a session")
@@ -229,8 +240,8 @@ func TestHandlerLogsNoBodyContentOnRejection(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
 
-	var logged bytes.Buffer
-	logger := slog.New(slog.NewJSONHandler(&logged, nil))
+	core, logs := observer.New(zapcore.DebugLevel)
+	logger := zap.New(core).Sugar()
 
 	recorder := httptest.NewRecorder()
 	handler := contact.NewHandler(mocks.NewMockSubmitter(ctrl), logger)
@@ -238,8 +249,13 @@ func TestHandlerLogsNoBodyContentOnRejection(t *testing.T) {
 
 	require.Equal(t, http.StatusBadRequest, recorder.Code)
 
-	output := logged.String()
-	assert.Contains(t, output, "unknown_field")
+	entries := logs.All()
+	require.Len(t, entries, 1)
+
+	entry := entries[0]
+	assert.Equal(t, map[string]any{"reason": "unknown_field"}, entry.ContextMap())
+
+	output := fmt.Sprint(entry.Message, entry.ContextMap())
 	assert.NotContains(t, output, "secret")
 	assert.NotContains(t, output, "do not log me")
 }

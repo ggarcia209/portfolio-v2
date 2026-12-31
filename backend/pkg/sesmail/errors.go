@@ -3,7 +3,6 @@ package sesmail
 import (
 	"errors"
 	"fmt"
-	"log/slog"
 
 	"github.com/aws/smithy-go"
 )
@@ -29,19 +28,6 @@ func (e *SendError) Unwrap() error {
 	return e.Err
 }
 
-// LogValue reports the SES error code only, so no message text reaches the log.
-func (e *SendError) LogValue() slog.Value {
-	code := e.Code
-	if code == "" {
-		code = "unknown"
-	}
-
-	return slog.GroupValue(
-		slog.String("operation", "sesmail.SendEmail"),
-		slog.String("code", code),
-	)
-}
-
 // CodeOf returns the SES error code carried by err, or an empty string when
 // err carries none.
 func CodeOf(err error) string {
@@ -56,7 +42,8 @@ func CodeOf(err error) string {
 // newSendError wraps a failed SendEmail call with its SES error code.
 func newSendError(err error) *SendError {
 	code := ""
-	apiErr := smithy.APIError(nil)
+
+	var apiErr smithy.APIError
 
 	if errors.As(err, &apiErr) {
 		code = apiErr.ErrorCode()

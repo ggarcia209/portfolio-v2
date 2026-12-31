@@ -1,9 +1,7 @@
 package sesmail_test
 
 import (
-	"bytes"
 	"errors"
-	"log/slog"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -123,7 +121,9 @@ func TestClientImplementsSender(t *testing.T) {
 	assert.Implements(t, (*sesmail.Sender)(nil), sesmail.NewClient(nil))
 }
 
-func TestSendErrorLogValue(t *testing.T) {
+// TestSendErrorCarriesCodeForLogging pins the property a caller relies on to
+// log a failed send without the message that carries submitter content.
+func TestSendErrorCarriesCodeForLogging(t *testing.T) {
 	sesErr := &types.BadRequestException{
 		Message: aws.String("Email address is not verified: visitor@example.com"),
 	}
@@ -137,15 +137,12 @@ func TestSendErrorLogValue(t *testing.T) {
 	err := sesmail.NewClient(mockAPI).Send(t.Context(), validMessage())
 	require.Error(t, err)
 
-	var logged bytes.Buffer
-	logger := slog.New(slog.NewJSONHandler(&logged, nil))
-	logger.Error("send failed", slog.Any("error", err))
+	sendErr := &sesmail.SendError{}
+	require.ErrorAs(t, err, &sendErr)
 
-	output := logged.String()
-	assert.Contains(t, output, "BadRequestException")
-	assert.Contains(t, output, "sesmail.SendEmail")
-	assert.NotContains(t, output, "visitor@example.com")
-	assert.NotContains(t, output, "not verified")
+	assert.Equal(t, "BadRequestException", sendErr.Code)
+	assert.NotContains(t, sendErr.Code, "visitor@example.com")
+	assert.Contains(t, sendErr.Error(), "not verified")
 }
 
 func TestSendErrorWrapsCause(t *testing.T) {
