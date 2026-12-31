@@ -132,6 +132,25 @@ export const aboutSectionSchema = z.object({
   title: z.string().min(1),
 });
 
+/**
+ * Long-form copy a page prints above its entries: the Home intros and the
+ * About Me welcome. It lives here so a parity check can read it, which it
+ * could not when the same paragraphs were strings inside a page component.
+ */
+export const pageCopySchema = z.object({
+  /** One entry per paragraph, in the order they print. */
+  paragraphs: z.array(z.string().min(1)).min(1),
+  /** Photograph printed beside the copy, when the block has one. */
+  image: z
+    .object({
+      src: z.url(),
+      alt: z.string().min(1),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+    })
+    .optional(),
+});
+
 /** One role in the professional history. */
 export const resumeSchema = z.object({
   role: z.string().min(1),

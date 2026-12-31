@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
 import Box from '../components/core/Box.astro';
 import Grid from '../components/core/Grid.astro';
@@ -23,6 +23,12 @@ const testimonial = quotes.find((quote) =>
 /** The hero backdrop: preloaded in the head and handed to the hero, so the
  *  preload and the CSS background can never point at different files. */
 const heroImage = '/sample-img.jpg';
+
+/** The intros the page prints above its cards, from the page-copy collection. */
+const [engineeringCopy, photographyCopy] = await Promise.all([
+  getEntry('pageCopy', 'home-engineering'),
+  getEntry('pageCopy', 'home-photography'),
+]);
 
 const photoCollections = await getCollection('photoCollections');
 const previews = [
@@ -59,17 +65,17 @@ const previews = [
 
   <Section labelledBy="engineering" size="lg" container="wide">
     <SectionHeading id="engineering">Engineering</SectionHeading>
-    <Text as="p" class="mt-stack-lg max-w-measure">
-      About my engineering background: I first became interested in pursuing
-      software engineering as a career, and immediately started learning, once I
-      started my first non-tech job in the tech industry (Uber HQ's mailroom) in
-      April 2018. I started with Python to learn the basics, then picked up
-      Golang, which is the main programming language I use for my projects. I've
-      also learned AWS Cloud services in preparation for the AWS Certified
-      Developer and Solutions Architect certifications, and have implemented
-      what I've learned in some of my AWS Serverless projects. Below is an
-      overview of some of my work.
-    </Text>
+    {engineeringCopy?.data.paragraphs.map((paragraph, index) => (
+      <Text
+        as="p"
+        class:list={[
+          index === 0 ? 'mt-stack-lg' : 'mt-stack-md',
+          'max-w-measure',
+        ]}
+      >
+        {paragraph}
+      </Text>
+    ))}
 
     <Grid class="mt-stack-lg">
       {projects.map((project) => (
@@ -93,11 +99,17 @@ const previews = [
 
   <Section labelledBy="photography" size="md" container="wide">
     <SectionHeading id="photography">Photography</SectionHeading>
-    <Text as="p" class="mt-stack-lg max-w-measure">
-      Photography and videography are two of my favorite hobbies, and I also do
-      some professional work on the side when I have free time. Below are some
-      of the highlights of my work.
-    </Text>
+    {photographyCopy?.data.paragraphs.map((paragraph, index) => (
+      <Text
+        as="p"
+        class:list={[
+          index === 0 ? 'mt-stack-lg' : 'mt-stack-md',
+          'max-w-measure',
+        ]}
+      >
+        {paragraph}
+      </Text>
+    ))}
 
     <Box class="mt-stack-lg grid grid-cols-2 gap-stack-sm md:grid-cols-3">
       {previews.map((collection) => (

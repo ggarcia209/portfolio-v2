@@ -6,6 +6,7 @@ import { parse } from 'yaml';
 
 import {
   aboutSectionSchema,
+  pageCopySchema,
   photoCollectionSchema,
   photoSchema,
   projectSchema,
@@ -286,6 +287,49 @@ describe('serviceSchema', () => {
   });
 });
 
+describe('pageCopySchema', () => {
+  const copy = {
+    paragraphs: ['One paragraph of page copy.'],
+  };
+
+  it('accepts a block of paragraphs', () => {
+    expect(pageCopySchema.safeParse(copy).success).toBe(true);
+  });
+
+  it('accepts the optional image beside the copy', () => {
+    const result = pageCopySchema.safeParse({
+      ...copy,
+      image: {
+        src: 'https://example.test/me.jpeg',
+        alt: 'Gilberto Garcia',
+        width: 160,
+        height: 160,
+      },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects a block with no paragraphs', () => {
+    const result = pageCopySchema.safeParse({ paragraphs: [] });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('paragraphs');
+  });
+
+  it('rejects an image with no alt text', () => {
+    const result = pageCopySchema.safeParse({
+      ...copy,
+      image: {
+        src: 'https://example.test/me.jpeg',
+        alt: '',
+        width: 1,
+        height: 1,
+      },
+    });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('image.alt');
+  });
+});
+
 describe('aboutSectionSchema', () => {
   const section = { order: 1, title: 'Elevator Pitch' };
 
@@ -412,6 +456,7 @@ describe('content on disk', () => {
       resume: resumeSchema,
       quotes: quoteSchema,
       services: serviceSchema,
+      'page-copy': pageCopySchema,
     } as const;
 
     for (const [collection, schema] of Object.entries(schemas)) {

@@ -112,6 +112,17 @@ check(
 );
 check('home: link to the about page', home.includes('href="/about"'));
 
+// The long-form page copy lives in the page-copy collection, so a parity check
+// can finally see it: these are the v1 intros, verbatim.
+check(
+  'home: the engineering intro comes from the collection verbatim',
+  home.includes('About my engineering background: I first became interested'),
+);
+check(
+  'home: the photography intro comes from the collection verbatim',
+  home.includes('Photography and videography are two of my favorite hobbies'),
+);
+
 // Other Work's three links are divided by the same pipe the services rows use.
 check(
   'home: Other Work reads "GitHub | LeetCode | HackerRank"',
@@ -368,6 +379,16 @@ check(
   (about.match(/class="prose mt-stack-md max-w-none"/g) ?? []).length === 10,
 );
 check('about: sign-off', about.includes('- Gilberto'));
+// The welcome copy and its profile photograph come from the page-copy
+// collection rather than from the page component.
+check(
+  'about: the welcome copy comes from the collection verbatim',
+  about.includes('Thank you for visiting my website!'),
+);
+check(
+  'about: the profile photograph comes from the collection',
+  about.includes('https://d2bus5irtau496.cloudfront.net/web/img/index/me.jpeg'),
+);
 // The narrative no longer repeats the copyright line: the footer owns it.
 check(
   'about: the narrative prints no copyright line of its own',

@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 
 import Box from '../components/core/Box.astro';
 import Image from '../components/core/Image.astro';
@@ -25,8 +25,8 @@ const rendered = await Promise.all(
     Content: (await render(section)).Content,
   })),
 );
-const profileImage =
-  'https://d2bus5irtau496.cloudfront.net/web/img/index/me.jpeg';
+/** The welcome copy and the profile photograph beside it, from the collection. */
+const intro = await getEntry('pageCopy', 'about-intro');
 
 /**
  * `01-elevator-pitch` → `elevator-pitch`. One id form for the section, its
@@ -58,18 +58,20 @@ const menuItems = sections.map((section) => ({
         />
       )}
       <Box class="mt-stack-lg flex flex-col items-center gap-stack-lg md:flex-row md:items-start">
-        <Image
-          src={profileImage}
-          width={160}
-          height={160}
-          alt="Gilberto Garcia"
-          class="h-[length:var(--profile-image-size)] w-[length:var(--profile-image-size)] rounded-[length:var(--profile-image-radius)] bg-[color:var(--gallery-tile-bg)] object-cover"
-        />
-        <Text as="p">
-          Thank you for visiting my website! This page is dedicated to more
-          information about myself and my background. Below is my elevator pitch
-          (tl;dr version), followed by an in-depth overview of my background.
-        </Text>
+        {intro?.data.image && (
+          <Image
+            src={intro.data.image.src}
+            width={intro.data.image.width}
+            height={intro.data.image.height}
+            alt={intro.data.image.alt}
+            class="h-[length:var(--profile-image-size)] w-[length:var(--profile-image-size)] rounded-[length:var(--profile-image-radius)] bg-[color:var(--gallery-tile-bg)] object-cover"
+          />
+        )}
+        <Box class="flex flex-col gap-stack-md">
+          {intro?.data.paragraphs.map((paragraph) => (
+            <Text as="p">{paragraph}</Text>
+          ))}
+        </Box>
       </Box>
     </Box>
   </Section>

@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 
 import {
   aboutSectionSchema,
+  pageCopySchema,
   photoCollectionSchema,
   projectSchema,
   photoSchema,
@@ -14,7 +15,8 @@ import {
 
 /**
  * Content collections. Every page reads its content from here — no page carries
- * content of its own.
+ * long-form copy of its own; a page keeps only its own headings and hero
+ * subtitle, which are part of the shell rather than content.
  *
  * Astro validates each entry against its schema at build time, so front matter
  * that does not match fails the build and names the field that is wrong.
@@ -71,6 +73,12 @@ const about = defineCollection({
   schema: aboutSectionSchema,
 });
 
+/** Long-form copy a page prints above its entries. */
+const pageCopy = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/page-copy' }),
+  schema: pageCopySchema,
+});
+
 export const collections = {
   photos,
   photoCollections,
@@ -80,4 +88,5 @@ export const collections = {
   services,
   about,
   projects,
+  pageCopy,
 };
