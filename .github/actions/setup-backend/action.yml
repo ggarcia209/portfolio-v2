@@ -1,0 +1,28 @@
+name: Set up the backend toolchain
+description: >-
+  Install the Go version backend/go.mod pins, restore the module and build
+  caches keyed on the module files and download the modules. The calling job
+  checks out the repository first, because a local action is resolved from the
+  workspace.
+
+runs:
+  using: composite
+  steps:
+    # go-version-file reads the version from backend/go.mod, so the toolchain
+    # here cannot drift from the version the module pins.
+    - name: Set up Go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: backend/go.mod
+        # cache: true keys the module cache and the build cache on the files
+        # listed in cache-dependency-path, restores them before the download
+        # step below and saves them again on a miss. A change to either module
+        # file therefore starts a new cache entry.
+        cache: true
+        cache-dependency-path: |
+          backend/go.mod
+          backend/go.sum
+    - name: Download the modules
+      shell: bash
+      working-directory: backend
+      run: go mod download

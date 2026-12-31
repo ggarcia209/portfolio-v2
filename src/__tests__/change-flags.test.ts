@@ -56,6 +56,13 @@ describe('change flags script', () => {
     ]);
   });
 
+  it('sets the backend flag for the Go linter configuration', () => {
+    expect(flagsFor(['.golangci.yml'])).toEqual([
+      'frontend=false',
+      'backend=true',
+    ]);
+  });
+
   it.each([
     '.github/workflows/ci.yml',
     '.npmrc',

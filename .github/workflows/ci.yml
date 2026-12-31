@@ -305,3 +305,139 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 7
+
+  # Backend jobs. Each one runs only when change detection set the backend
+  # flag. The install job warms the Go module and build caches keyed on the
+  # module files, which every other backend job restores, so the checks read
+  # the modules it resolved.
+  backend-install:
+    name: Backend install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the backend toolchain
+        uses: ./.github/actions/setup-backend
+
+  backend-test:
+    name: Backend unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [changes, backend-install]
+    if: needs.changes.outputs.backend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the backend toolchain
+        uses: ./.github/actions/setup-backend
+      # -race builds the test binaries with the race detector, and
+      # -coverprofile writes one profile for the whole module. A failing test
+      # fails this step, and with it the job.
+      - name: Run the unit tests
+        shell: bash
+        working-directory: backend
+        run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
+      # Runs after a failed test run too, so the coverage of the tests that did
+      # run still reaches the run page. A package that failed to build leaves
+      # no profile to report.
+      - name: Report the coverage percentage
+        if: always()
+        shell: bash
+        working-directory: backend
+        run: |
+          {
+            echo '### Backend coverage'
+            echo ''
+            if [[ -f coverage.out ]]; then
+              total=$(go tool cover -func=coverage.out | tail -n 1 | awk '{print $NF}')
+              echo '| Scope | Coverage |'
+              echo '| --- | --- |'
+              echo "| Total | ${total} |"
+            else
+              echo 'No coverage profile was written. See the test step log.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the coverage profile
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-coverage
+          path: backend/coverage.out
+          if-no-files-found: error
+          retention-days: 30
+
+  backend-lint:
+    name: Backend lint
+    runs-on: ubuntu-24.04
+    # The extra minutes cover the linter build: the released golangci-lint
+    # binaries are built with go 1.26 and cannot type check a module that
+    # pins go 1.27.5, so the action installs it with the pinned toolchain.
+    timeout-minutes: 20
+    needs: [changes, backend-install]
+    if: needs.changes.outputs.backend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the backend toolchain
+        uses: ./.github/actions/setup-backend
+      # The configuration lives at the repository root; --config names it
+      # because this step runs in the module directory. The action fails the
+      # job on any finding.
+      - name: Lint the module
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16.0
+          install-mode: goinstall
+          working-directory: backend
+          args: --config=../.golangci.yml
+      - name: Vet the module
+        shell: bash
+        working-directory: backend
+        run: go vet ./...
+
+  backend-build:
+    name: Backend build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [changes, backend-install]
+    if: needs.changes.outputs.backend == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the backend toolchain
+        uses: ./.github/actions/setup-backend
+      - name: Build every package
+        shell: bash
+        working-directory: backend
+        run: go build ./...
+      # Cross compiles each function for the Linux arm64 target that GC-34
+      # records and zips it into build/lambda, the path deployment.yaml
+      # packages. The step needs the zip binary, which the runner image has.
+      - name: Package the Lambda functions
+        run: make package-lambda
+      - name: Upload the Lambda artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-lambda
+          path: build/lambda/*.zip
+          if-no-files-found: error
+          retention-days: 7

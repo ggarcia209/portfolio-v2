@@ -22,6 +22,9 @@ lib-cov
 coverage
 *.lcov
 
+# Coverage profile written by the backend unit test job.
+coverage.out
+
 # nyc test coverage
 .nyc_output
 

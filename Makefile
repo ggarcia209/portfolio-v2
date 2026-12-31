@@ -1,14 +1,21 @@
-# Developer commands for portfolio-v2. GC-44 wires these targets into CI.
+# Developer commands for portfolio-v2. GC-44 and GC-45 wire these targets into CI.
 PNPM ?= pnpm
 PYTHON ?= python3
 GO ?= go
 GOLANGCI_LINT ?= golangci-lint
 BACKEND_DIR := backend
 
+# The Go Lambda functions run on provided.al2023, which is Linux, on the arm64
+# architecture that deployment.yaml records for the SSR function (GC-34).
+LAMBDA_GOOS ?= linux
+LAMBDA_GOARCH ?= arm64
+LAMBDA_DIR := build/lambda
+LAMBDA_FUNCTIONS := contactsubmit
+
 .DEFAULT_GOAL := help
 
 .PHONY: help install dev build format format-check lint typecheck test coverage design-check \
-	go-build go-fmt go-test go-vet go-lint package-ssr ci
+	go-build go-fmt go-test go-vet go-lint package-ssr package-lambda ci
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -69,3 +76,13 @@ go-lint: ## Lint the Go backend module with golangci-lint
 
 package-ssr: build ## Package the Astro server build into build/ssr/ssr.zip
 	node scripts/package-ssr.mjs
+
+package-lambda: ## Build and package each Go Lambda function into build/lambda/<name>.zip
+	@set -e; for name in $(LAMBDA_FUNCTIONS); do \
+		mkdir -p $(LAMBDA_DIR)/$$name; \
+		( cd $(BACKEND_DIR) && GOOS=$(LAMBDA_GOOS) GOARCH=$(LAMBDA_GOARCH) CGO_ENABLED=0 \
+			$(GO) build -trimpath -tags lambda.norpc -ldflags '-s -w' \
+			-o ../$(LAMBDA_DIR)/$$name/bootstrap ./cmd/$$name ); \
+		( cd $(LAMBDA_DIR)/$$name && zip -X -q -FS ../$$name.zip bootstrap ); \
+		echo "$(LAMBDA_DIR)/$$name.zip"; \
+	done

@@ -21,13 +21,28 @@ The API contract of `POST /contact/submit` lives in
 
 Run them from the repository root.
 
-| Command         | Purpose                              |
-| --------------- | ------------------------------------ |
-| `make go-build` | Build the module                     |
-| `make go-fmt`   | Format the module with `go fmt`      |
-| `make go-test`  | Run the unit tests                   |
-| `make go-vet`   | Vet the module                       |
-| `make go-lint`  | Lint the module with `golangci-lint` |
+| Command               | Purpose                                   |
+| --------------------- | ----------------------------------------- |
+| `make go-build`       | Build the module                          |
+| `make go-fmt`         | Format the module with `go fmt`           |
+| `make go-test`        | Run the unit tests                        |
+| `make go-vet`         | Vet the module                            |
+| `make go-lint`        | Lint the module with `golangci-lint`      |
+| `make package-lambda` | Package each function into `build/lambda` |
+
+`make package-lambda` cross compiles every function in `cmd/` for Linux arm64
+and writes `build/lambda/<name>.zip`, which holds the `bootstrap` binary that
+the `provided.al2023` runtime invokes. The backend CI jobs run the same command
+and upload the zip as an artifact.
+
+`make go-lint` reads the linter configuration at
+[`../.golangci.yml`](../.golangci.yml). The released `golangci-lint` binaries
+are built with Go 1.26 and refuse a module that pins a newer Go, so build the
+linter with the toolchain `go.mod` pins:
+
+```sh
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+```
 
 ## Mocks
 

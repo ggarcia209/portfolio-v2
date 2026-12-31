@@ -14,6 +14,7 @@ export interface Step {
   shell?: string;
   env?: Record<string, string>;
   with?: Record<string, unknown>;
+  'working-directory'?: string;
   'continue-on-error'?: boolean;
 }
 
@@ -67,6 +68,9 @@ export const ciText = readText(join(workflowDir, 'ci.yml'));
 export const ci = parse(ciText) as Workflow;
 export const setupFrontend = actions.find(
   (action) => action.name === '.github/actions/setup-frontend',
+);
+export const setupBackend = actions.find(
+  (action) => action.name === '.github/actions/setup-backend',
 );
 
 /** The named job, or a clear failure when the workflow has no such job. */
