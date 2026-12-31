@@ -85,6 +85,19 @@ export const serviceSchema = z.object({
     .optional(),
 });
 
+/** One project card on the Home page. */
+export const projectSchema = z.object({
+  /** Position in the engineering grid, matching the v1 page. */
+  order: z.number().int().positive(),
+  title: z.string().min(1),
+  subtitle: z.string().min(1),
+  description: z.string().min(1),
+  /** Destinations printed on the card: a site, or a profile list. */
+  links: z
+    .array(z.object({ label: z.string().min(1), href: z.url() }))
+    .optional(),
+});
+
 /** Front matter of one About Me narrative section. */
 export const aboutSectionSchema = z.object({
   /** Position in the narrative, matching the v1 page. */

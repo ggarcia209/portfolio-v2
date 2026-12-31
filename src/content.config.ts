@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 import {
   aboutSectionSchema,
   photoCollectionSchema,
+  projectSchema,
   photoSchema,
   quoteSchema,
   resourceSchema,
@@ -58,6 +59,12 @@ const services = defineCollection({
   schema: serviceSchema,
 });
 
+/** Project cards on the Home page. */
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/projects' }),
+  schema: projectSchema,
+});
+
 /** About Me narrative sections, one markdown file each. */
 const about = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/about' }),
@@ -72,4 +79,5 @@ export const collections = {
   quotes,
   services,
   about,
+  projects,
 };

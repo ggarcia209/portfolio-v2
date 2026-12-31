@@ -1,0 +1,11 @@
+{
+  "order": 5,
+  "title": "Other Work",
+  "subtitle": "Addtional Links:",
+  "description": "GitHub, LeetCode, HackerRank",
+  "links": [
+    { "label": "GitHub", "href": "https://github.com/ggarcia209" },
+    { "label": "LeetCode", "href": "https://leetcode.com/ggarcia209/" },
+    { "label": "HackerRank", "href": "https://www.hackerrank.com/ggarciaxcv" }
+  ]
+}

@@ -1,0 +1,88 @@
+---
+import Box from '../core/Box.astro';
+import Heading from '../core/Heading.astro';
+import Text from '../core/Text.astro';
+import Quote from './Quote.astro';
+
+interface HeroQuote {
+  /** One entry per paragraph. */
+  text: string[];
+  attribution: string;
+  source?: { label: string; href: string };
+}
+
+interface Props {
+  /** The brand line, right column, the loudest text on the page. */
+  statement: string;
+  /** The person's name, left column, rendered as the page h1. */
+  identity: string;
+  /** The frozen tagline under the name. */
+  tagline?: string;
+  /** The Home testimonial, left column under the name and titles. */
+  quote?: HeroQuote;
+  /** Masked background photograph. */
+  image?: string;
+}
+
+const {
+  statement,
+  identity,
+  tagline,
+  quote,
+  image = '/hero.jpg',
+} = Astro.props;
+---
+
+<Box
+  as="section"
+  aria-labelledby="hero-title"
+  class="relative isolate flex min-h-[var(--hero-full-height)] items-center overflow-hidden bg-[color:var(--color-surface-subtle)] text-[color:var(--color-hero-foreground)]"
+>
+  <Box
+    class="absolute inset-0 -z-10 bg-cover bg-[position:center_70%]"
+    class:list={[`bg-[url('${image}')]`]}
+    aria-hidden="true"
+  />
+  <Box
+    class="absolute inset-0 -z-10 bg-[color:var(--hero-scrim)]"
+    aria-hidden="true"
+  />
+
+  <Box class="mx-auto grid w-full max-w-[var(--hero-max-width)] grid-cols-1 gap-stack-lg px-gutter py-[var(--hero-padding-y)] md:grid-cols-2 md:gap-[var(--hero-column-gap)]">
+    <Box class="flex flex-col">
+      <Heading
+        as="h1"
+        size="h2"
+        id="hero-title"
+        class="text-[length:var(--hero-identity-size)] text-[color:var(--color-hero-foreground)]"
+      >
+        {identity}
+      </Heading>
+      {tagline && (
+        <Text
+          as="p"
+          class="mt-[var(--hero-title-gap)] text-[length:var(--hero-tagline-size)] text-[color:var(--color-hero-muted-foreground)]"
+        >
+          {tagline}
+        </Text>
+      )}
+      {quote && (
+        <Quote
+          class="mt-[var(--hero-quote-gap)] rounded-[length:var(--hero-quote-panel-radius)] bg-[color:var(--hero-quote-bg)] p-[length:var(--hero-quote-panel-padding)] text-[length:var(--hero-quote-size)] text-[color:var(--color-hero-foreground)]"
+          paragraphs={quote.text}
+          attribution={quote.attribution}
+          source={quote.source}
+        />
+      )}
+    </Box>
+
+    <Box class="order-first md:order-none">
+      <Text
+        as="p"
+        class="m-0 text-[length:var(--hero-statement-size)] leading-[var(--hero-statement-line-height)] tracking-display text-[color:var(--color-hero-foreground)]"
+      >
+        {statement}
+      </Text>
+    </Box>
+  </Box>
+</Box>

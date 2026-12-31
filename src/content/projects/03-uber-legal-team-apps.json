@@ -1,0 +1,6 @@
+{
+  "order": 3,
+  "title": "Uber Legal Team Apps",
+  "subtitle": "Small Google Script Apps built to automate tasks for Uber Technologies' Legal Team.",
+  "description": "Email Reminders: built application to send automatic email reminders for new hires' training courses. Document Translation: built application to automatically generate Google Slides presentations in multiple languages."
+}

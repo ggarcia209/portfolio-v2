@@ -1,0 +1,47 @@
+---
+import Box from '../core/Box.astro';
+import Link from '../core/Link.astro';
+import Subheading from '../core/Subheading.astro';
+import Text from '../core/Text.astro';
+
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** Project name. */
+  title: string;
+  /** One-line role or scope. */
+  subtitle: string;
+  /** What the project does. */
+  description: string;
+  /** Destinations printed on the card. */
+  links?: ProjectLink[];
+}
+
+const { title, subtitle, description, links = [] } = Astro.props;
+---
+
+<Box
+  as="article"
+  class="flex h-full flex-col gap-stack-sm rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]"
+>
+  <Subheading>{title}</Subheading>
+  <Text as="p" size="small" tone="muted">
+    {subtitle}
+  </Text>
+  <Text as="p">{description}</Text>
+  {links.length > 0 && (
+    <Text as="p" size="small" class="mt-auto">
+      {links.map((link, index) => (
+        <>
+          {index > 0 && ' · '}
+          <Link href={link.href} external>
+            {link.label}
+          </Link>
+        </>
+      ))}
+    </Text>
+  )}
+</Box>
