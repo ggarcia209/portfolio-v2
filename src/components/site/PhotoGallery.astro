@@ -76,7 +76,9 @@ const caption = count === 1 ? '1 photograph' : `${count} photographs`;
       >
         <CarouselContent>
           {photos.map((photo, index) => (
-            <CarouselItem>
+            // Landscape frames are shorter than a portrait one, so centre the
+            // frame in the item instead of letting it sit at the top.
+            <CarouselItem class="flex items-center justify-center">
               <Image
                 src={photo.src}
                 alt={photo.alt}

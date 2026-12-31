@@ -38,6 +38,19 @@ describe('PhotoGallery', () => {
     expect(markup).toContain('aria-label="Faces of Mission photographs"');
   });
 
+  it('centres each photograph in its carousel item', async () => {
+    const markup = await html;
+    // A landscape frame is shorter than a portrait one, and a stretched item
+    // would leave it at the top with the gap under it.
+    const items =
+      markup.match(/<[a-z]+[^>]*data-sw-carousel-item[^>]*>/g) ?? [];
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item).toContain('items-center');
+      expect(item).toContain('justify-center');
+    }
+  });
+
   it('puts the collection id on the dialog root, where the runtime looks for it', async () => {
     const markup = await html;
     // The dialog runtime matches a trigger to the dialog ROOT's id, so the id
