@@ -20,6 +20,10 @@ const testimonial = quotes.find((quote) =>
   quote.data.attribution.includes('David Tian'),
 );
 
+/** The hero backdrop: preloaded in the head and handed to the hero, so the
+ *  preload and the CSS background can never point at different files. */
+const heroImage = '/sample-img.jpg';
+
 const photoCollections = await getCollection('photoCollections');
 const previews = [
   'you-are-my-other-me',
@@ -37,11 +41,13 @@ const previews = [
   title="gcodes.io"
   description="Gilberto Garcia — engineer, designer and photographer."
   currentPath="/"
+  preloadImage={heroImage}
 >
   <BrandHero
     identity="Gilberto Garcia"
     tagline="Engineer | Designer | Photographer"
     statement="Let's build something they'll remember"
+    image={heroImage}
     quote={
       testimonial && {
         text: testimonial.data.text,

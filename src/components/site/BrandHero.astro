@@ -34,9 +34,17 @@ const {
   image = DEFAULT_IMAGE,
 } = Astro.props;
 
+/**
+ * Only a same-origin path or an https URL is a legitimate backdrop. Anything
+ * else — a quote, a `)` that would close the `url()` — falls back to the
+ * default rather than rendering an invisible hero in silence.
+ */
+const SAFE_IMAGE = /^(\/[\w./-]+|https:\/\/[\w./-]+)$/;
+const backdrop = SAFE_IMAGE.test(image) ? image : DEFAULT_IMAGE;
+
 // The default backdrop is a literal class so Tailwind generates its rule; a
 // caller-supplied image falls back to a style, which Tailwind cannot see.
-const isDefaultImage = image === DEFAULT_IMAGE;
+const isDefaultImage = backdrop === DEFAULT_IMAGE;
 ---
 
 <Box
@@ -49,7 +57,7 @@ const isDefaultImage = image === DEFAULT_IMAGE;
       'absolute inset-0 -z-10 bg-cover bg-[position:center_70%]',
       isDefaultImage && "bg-[url('/sample-img.jpg')]",
     ]}
-    style={isDefaultImage ? undefined : `background-image: url('${image}')`}
+    style={isDefaultImage ? undefined : `background-image: url('${backdrop}')`}
     aria-hidden="true"
   />
   <Box

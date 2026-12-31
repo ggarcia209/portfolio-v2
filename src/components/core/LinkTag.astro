@@ -8,9 +8,20 @@ interface Props {
   type?: string;
   /** Icon sizes, e.g. `32x32`. */
   sizes?: string;
+  /** Content type a `preload` fetches, e.g. `image`. */
+  as?: string;
+  /** Fetch priority hint, e.g. `high` for the LCP image. */
+  fetchpriority?: 'high' | 'low' | 'auto';
 }
 
-const { rel, href, type, sizes } = Astro.props;
+const { rel, href, type, sizes, as, fetchpriority } = Astro.props;
 ---
 
-<link rel={rel} href={href} type={type} sizes={sizes} />
+<link
+  rel={rel}
+  href={href}
+  type={type}
+  sizes={sizes}
+  as={as}
+  fetchpriority={fetchpriority}
+/>

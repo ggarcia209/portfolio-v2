@@ -52,6 +52,22 @@ check(
 check('home: brand hero backdrop', home.includes('sample-img.jpg'));
 check('home: preserved testimonial', home.includes('David Tian'));
 
+// The backdrop is a CSS background, which the preload scanner cannot see: the
+// head has to announce it, and the file the contrast check measures has to be
+// the file the site serves.
+check(
+  'home: the hero photograph is preloaded',
+  /<link rel="preload" href="\/sample-img\.jpg" as="image" fetchpriority="high">/.test(
+    home,
+  ),
+);
+check(
+  'design: the served hero image matches the one the contrast check measures',
+  readFileSync(resolve(here, '..', 'public', 'sample-img.jpg')).equals(
+    readFileSync(resolve(here, '..', 'docs', 'sample-img.jpg')),
+  ),
+);
+
 // Hero spacing. On a phone the statement leads the stack, and its bottom
 // margin matches the hero's top padding so it sits evenly spaced: 64px above,
 // 64px below, measured at 390x780. Nothing here may touch the 0.5rem gap
