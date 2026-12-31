@@ -228,7 +228,7 @@ primitive.
 ```ts
 interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
   attribution?: string; // name and role line
-  source?: { label: string; href: string }; // optional credit link, e.g. "AngelList.co"
+  source?: { label: string; href: string }; // optional credit link; unused today (see brand-guidelines)
   centered?: boolean; // hero placement
   paragraphs?: string[]; // multi-paragraph quotations
 }

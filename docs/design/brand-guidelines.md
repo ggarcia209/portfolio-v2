@@ -41,7 +41,12 @@ system setting with no toggle anywhere.
   - Home tagline: `Engineer | Designer | Photographer`
   - About Me quote: `"The future belongs to those who prepare for it today" - Malcom X`
   - Home testimonial: the David Tian recommendation, all three paragraphs, signed
-    `- David Tian, Senior Software Engineer, Uber Technologies, Inc.` and credited `(via AngelList.co)`
+    `- David Tian, Senior Software Engineer, Uber Technologies, Inc.`
+    — **no credit link**: the v1 `(via AngelList.co)` was dropped in review
+    (GC-17, commit `66e933d`), so the source URL is gone from
+    `src/content/quotes/home-testimonial.json` and both
+    `check-pages.mjs` and `content-schemas.test.ts` assert its absence.
+    `quoteSchema.source` stays for another quote that wants one.
   - About Me sign-off: `- Gilberto` at the end of the narrative
   - Home brand hero statement: `Let's build something they'll remember`
 - v1 copy carries a couple of typos ("inlcuding", "Addtional"). They are carried over verbatim in
