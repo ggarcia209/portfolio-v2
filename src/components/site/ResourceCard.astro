@@ -1,5 +1,5 @@
 ---
-import Box from '../core/Box.astro';
+import Card from '../core/Card.astro';
 import Link from '../core/Link.astro';
 import Subheading from '../core/Subheading.astro';
 import Text from '../core/Text.astro';
@@ -25,10 +25,7 @@ interface Props {
 const { title, credit, description, url, alsoSee = [] } = Astro.props;
 ---
 
-<Box
-  as="article"
-  class="flex h-full flex-col gap-stack-sm rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]"
->
+<Card>
   <Subheading>{title}</Subheading>
   <Text as="p" size="small" tone="muted">
     {credit}
@@ -51,4 +48,4 @@ const { title, credit, description, url, alsoSee = [] } = Astro.props;
       ))}
     </Text>
   )}
-</Box>
+</Card>

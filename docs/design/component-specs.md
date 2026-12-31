@@ -459,6 +459,12 @@ Used by: Home "More About Me" and "View More", Contact submit, error retry.
 
 ### Card
 
+> **Implemented in `src/components/core/Card.astro`, not from the Starwind CLI.** The vendored
+> Starwind `Card` renders a `div` with `rounded-xl`, `--spacing(5)` vertical padding and no
+> horizontal inset, which is not the surface the table below describes, and a card is an
+> `<article>` — so the surface lives in the core package where the other hand-written markup does.
+> The vendored copy was removed rather than left in the tree unused.
+
 | Property   | Default                               | Hover                 |
 | ---------- | ------------------------------------- | --------------------- |
 | Background | `--card-bg`                           | `--card-bg`           |

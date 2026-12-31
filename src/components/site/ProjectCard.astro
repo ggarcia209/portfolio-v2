@@ -1,5 +1,6 @@
 ---
 import Box from '../core/Box.astro';
+import Card from '../core/Card.astro';
 import Subheading from '../core/Subheading.astro';
 import Text from '../core/Text.astro';
 import SeparatedList from './SeparatedList.astro';
@@ -42,10 +43,7 @@ const years =
       : `${startYear} – ${endYear}`;
 ---
 
-<Box
-  as="article"
-  class="flex h-full flex-col gap-stack-sm rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]"
->
+<Card>
   <Box class="flex items-baseline justify-between gap-stack-md">
     <Subheading>{title}</Subheading>
     {years && (
@@ -66,4 +64,4 @@ const years =
   {links.length > 0 && (
     <SeparatedList items={links} size="small" class="mt-auto" />
   )}
-</Box>
+</Card>
