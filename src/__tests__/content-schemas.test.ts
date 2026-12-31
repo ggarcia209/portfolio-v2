@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   photoCollectionSchema,
   photoSchema,
+  projectSchema,
   quoteSchema,
   resourceSchema,
   resumeSchema,
@@ -113,6 +114,29 @@ describe('photo ordering in content', () => {
       const expected = sorted.map((_, index) => index + 1);
       expect(sorted, `${collection} orders`).toEqual(expected);
     }
+  });
+});
+
+describe('projects ordering in content', () => {
+  const files = readdirSync(join(contentDir, 'projects')).filter((file) =>
+    file.endsWith('.json'),
+  );
+  const projects = entries('projects') as { order: number }[];
+
+  it('leaves the order to the data, not to the filename', () => {
+    expect(files.length).toBe(5);
+    for (const file of files) {
+      expect(file, `${file} still carries an order prefix`).toMatch(
+        /^[a-z][a-z0-9-]*\.json$/,
+      );
+    }
+  });
+
+  it('numbers the cards 1..n with no gaps or repeats', () => {
+    const orders = projects
+      .map((project) => project.order)
+      .sort((a, b) => a - b);
+    expect(orders).toEqual([1, 2, 3, 4, 5]);
   });
 });
 
@@ -246,6 +270,7 @@ describe('content on disk', () => {
     const schemas = {
       photos: photoSchema,
       'photo-collections': photoCollectionSchema,
+      projects: projectSchema,
       resources: resourceSchema,
       resume: resumeSchema,
       quotes: quoteSchema,
