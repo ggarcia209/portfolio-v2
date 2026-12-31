@@ -1,0 +1,59 @@
+---
+import Box from '../core/Box.astro';
+import Link from '../core/Link.astro';
+import List from '../core/List.astro';
+import ListItem from '../core/ListItem.astro';
+import Subheading from '../core/Subheading.astro';
+import Text from '../core/Text.astro';
+
+export interface ServiceLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** Row number as printed, e.g. "01". */
+  index: string;
+  /** Service name. */
+  title: string;
+  /** What the service delivers. */
+  deliverables: string[];
+  /** Outbound links to the products this service ships. */
+  links?: ServiceLink[];
+}
+
+const { index, title, deliverables, links = [] } = Astro.props;
+---
+
+<Box
+  as="article"
+  class="grid grid-cols-1 gap-stack-md border-t border-[color:var(--service-rule)] py-[length:var(--service-padding-y)] md:grid-cols-[length:var(--service-index-width)_1fr] md:gap-[length:var(--service-gap)]"
+>
+  <Text
+    as="p"
+    class="m-0 font-heading tabular-nums text-[length:var(--service-index-size)] text-[color:var(--service-index-fg)]"
+  >
+    {index}
+  </Text>
+  <Box>
+    <Subheading>{title}</Subheading>
+    <List direction="row" wrap gap="md" class="mt-stack-md">
+      {deliverables.map((deliverable) => (
+        <ListItem marker={false} class="text-foreground">
+          {deliverable}
+        </ListItem>
+      ))}
+    </List>
+    {links.length > 0 && (
+      <List direction="row" wrap gap="lg" class="mt-stack-lg">
+        {links.map((link) => (
+          <ListItem marker={false}>
+            <Link href={link.href} external class="text-small font-semibold">
+              {link.label}
+            </Link>
+          </ListItem>
+        ))}
+      </List>
+    )}
+  </Box>
+</Box>

@@ -1,0 +1,12 @@
+{
+  "index": "01",
+  "slug": "software-engineering",
+  "title": "Software engineering",
+  "deliverables": [
+    "Full stack application development",
+    "AI integration",
+    "System design",
+    "Security review",
+    "Performance optimization"
+  ]
+}

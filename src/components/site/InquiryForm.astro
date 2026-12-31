@@ -1,0 +1,98 @@
+---
+import Box from '../core/Box.astro';
+import Form from '../core/Form.astro';
+import Text from '../core/Text.astro';
+import { Button } from '../starwind/button';
+import { Input } from '../starwind/input';
+import { Label } from '../starwind/label';
+import { NativeSelect, NativeSelectOption } from '../starwind/native-select';
+import { Textarea } from '../starwind/textarea';
+
+interface Props {
+  /** Services offered, printed as the picker options. */
+  services: string[];
+  /** Endpoint the inquiry posts to, owned by the Epic 3 service. */
+  action?: string;
+}
+
+const { services, action = '/api/inquiry' } = Astro.props;
+---
+
+<Box class="max-w-prose">
+  <Text as="p" tone="subheader" class="mb-stack-md">
+    Tell me which service you need and a sentence about the work. I reply by
+    email.
+  </Text>
+
+  <Form
+    class="flex flex-col gap-stack-md"
+    action={action}
+    novalidate
+    data-inquiry-form
+  >
+    <Box class="flex flex-col gap-stack-sm">
+      <Label for="inquiry-name">Name</Label>
+      <Input id="inquiry-name" name="name" autocomplete="name" required />
+    </Box>
+
+    <Box class="flex flex-col gap-stack-sm">
+      <Label for="inquiry-email">Email Address</Label>
+      <Input
+        id="inquiry-email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        aria-describedby="inquiry-email-error"
+      />
+      <Text
+        as="p"
+        size="small"
+        tone="destructive"
+        id="inquiry-email-error"
+        data-error-for="email"
+        hidden
+      />
+    </Box>
+
+    <Box class="flex flex-col gap-stack-sm">
+      <Label for="inquiry-service">Service</Label>
+      <NativeSelect id="inquiry-service" name="service">
+        {services.map((service) => (
+          <NativeSelectOption value={service}>{service}</NativeSelectOption>
+        ))}
+        <NativeSelectOption value="not-sure">Not sure yet</NativeSelectOption>
+      </NativeSelect>
+    </Box>
+
+    <Box class="flex flex-col gap-stack-sm">
+      <Label for="inquiry-message">Message</Label>
+      <Textarea
+        id="inquiry-message"
+        name="message"
+        required
+        aria-describedby="inquiry-message-error"
+      />
+      <Text
+        as="p"
+        size="small"
+        tone="destructive"
+        id="inquiry-message-error"
+        data-error-for="message"
+        hidden
+      />
+    </Box>
+
+    <Box class="flex items-center gap-stack-md">
+      <Button type="submit">Send inquiry</Button>
+    </Box>
+  </Form>
+</Box>
+
+<script>
+  import { connectInquiryForm } from '../../scripts/inquiry';
+
+  for (const form of document.querySelectorAll('[data-inquiry-form]')) {
+    if (form instanceof HTMLFormElement) connectInquiryForm(form);
+  }
+</script>

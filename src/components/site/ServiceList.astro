@@ -1,0 +1,29 @@
+---
+import Box from '../core/Box.astro';
+import ServiceItem, { type ServiceLink } from './ServiceItem.astro';
+
+export interface Service {
+  index: string;
+  title: string;
+  deliverables: string[];
+  links?: ServiceLink[];
+}
+
+interface Props {
+  /** Numbered service rows, in order. */
+  services: Service[];
+}
+
+const { services } = Astro.props;
+---
+
+<Box class="border-b border-[color:var(--service-rule)]">
+  {services.map((service) => (
+    <ServiceItem
+      index={service.index}
+      title={service.title}
+      deliverables={service.deliverables}
+      links={service.links}
+    />
+  ))}
+</Box>

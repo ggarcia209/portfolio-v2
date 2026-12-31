@@ -1,0 +1,21 @@
+{
+  "index": "02",
+  "slug": "web-development",
+  "title": "Web development",
+  "deliverables": [
+    "Website design and development",
+    "Online branding",
+    "SEO optimization",
+    "Web hosting"
+  ],
+  "links": [
+    {
+      "label": "Abacaxi Resume Builder",
+      "href": "https://abacaxiapp.com"
+    },
+    {
+      "label": "Gilberto Garcia Photography",
+      "href": "https://ggarciaphoto.com"
+    }
+  ]
+}
