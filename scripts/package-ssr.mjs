@@ -6,29 +6,36 @@
 // directory, and the ssr function in deployment.yaml points its CodeUri at it.
 //
 // Usage: node scripts/package-ssr.mjs [--source <dir>] [--output <zip>]
+//
+// The script shells out to the zip binary, which must be on the PATH.
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 
 // The adapter output, and the CodeUri of the ssr function in deployment.yaml.
-const DEFAULTS = { source: 'dist/lambda', output: 'build/ssr/ssr.zip' };
+export const DEFAULTS = { source: 'dist/lambda', output: 'build/ssr/ssr.zip' };
 
 // Lambda reads a zip up to 50 MB; the unzipped package may reach 250 MB.
-const MAX_ZIP_BYTES = 50 * 1024 * 1024;
-const MAX_UNZIPPED_BYTES = 250 * 1024 * 1024;
+export const MAX_ZIP_BYTES = 50 * 1024 * 1024;
+export const MAX_UNZIPPED_BYTES = 250 * 1024 * 1024;
 
 // The bundled server entry that the handler entry.handler resolves to.
 const HANDLER_ENTRY = 'entry.mjs';
 
 // parseArguments reads the --source and --output flags.
-function parseArguments(argv) {
+export function parseArguments(argv) {
   const options = { ...DEFAULTS };
 
   for (let index = 0; index < argv.length; index += 2) {
     const flag = argv[index];
     const value = argv[index + 1];
+
+    if (flag !== '--source' && flag !== '--output') {
+      throw new Error(`Unknown argument: ${flag}`);
+    }
 
     if (value === undefined) {
       throw new Error(`Missing value for ${flag}`);
@@ -36,10 +43,8 @@ function parseArguments(argv) {
 
     if (flag === '--source') {
       options.source = value;
-    } else if (flag === '--output') {
-      options.output = value;
     } else {
-      throw new Error(`Unknown argument: ${flag}`);
+      options.output = value;
     }
   }
 
@@ -47,7 +52,7 @@ function parseArguments(argv) {
 }
 
 // directorySize returns the byte count of every file under dir.
-function directorySize(dir) {
+export function directorySize(dir) {
   let total = 0;
 
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -59,7 +64,7 @@ function directorySize(dir) {
 }
 
 // requireServerBuild fails when the adapter output is absent.
-function requireServerBuild(source) {
+export function requireServerBuild(source) {
   const entry = join(source, HANDLER_ENTRY);
   let isFile;
 
@@ -77,51 +82,79 @@ function requireServerBuild(source) {
 }
 
 // formatSize returns a byte count for the report line.
-function formatSize(bytes) {
+export function formatSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-// writeZip replaces output with a zip of the contents of source. The zip holds
-// the source directory contents at its root, so entry.mjs sits beside the
-// handler that Lambda invokes.
-function writeZip(source, output) {
-  const artifact = resolve(output);
+// checkLimits fails when the artifact is too large for Lambda.
+export function checkLimits(zippedBytes, unzippedBytes) {
+  if (zippedBytes > MAX_ZIP_BYTES || unzippedBytes > MAX_UNZIPPED_BYTES) {
+    throw new Error(
+      `The artifact exceeds the Lambda limits: ${formatSize(zippedBytes)} zipped, ${formatSize(unzippedBytes)} unzipped. The limits are 50.00 MB and 250.00 MB.`,
+    );
+  }
+}
 
-  rmSync(dirname(artifact), { recursive: true, force: true });
+// writeZip replaces the artifact with a zip of the contents of source. The zip
+// holds the source directory contents at its root, so entry.mjs sits beside the
+// handler that Lambda invokes. Only the artifact is removed, so a rebuild keeps
+// every other file in its output directory.
+export function writeZip(source, output) {
+  const artifact = resolve(output);
+  const sourceDir = resolve(source);
+
+  if (artifact === sourceDir || artifact.startsWith(`${sourceDir}${sep}`)) {
+    throw new Error(
+      `The artifact ${artifact} is inside the source directory ${sourceDir}. Pass an --output outside --source.`,
+    );
+  }
+
+  rmSync(artifact, { force: true });
   mkdirSync(dirname(artifact), { recursive: true });
 
   // -r recurses, -X drops the extra file attributes, -q silences the file list.
-  execFileSync('zip', ['-r', '-X', '-q', artifact, '.'], {
-    cwd: resolve(source),
-    stdio: 'inherit',
-  });
+  try {
+    execFileSync('zip', ['-r', '-X', '-q', artifact, '.'], {
+      cwd: sourceDir,
+      stdio: 'inherit',
+    });
+  } catch (error) {
+    if (error?.code === 'ENOENT') {
+      throw new Error(
+        'The zip binary is not on the PATH. Install zip before packaging.',
+      );
+    }
+
+    throw error;
+  }
 
   return artifact;
 }
 
 // main packages the server build and checks the Lambda limits.
-function main() {
-  const options = parseArguments(process.argv.slice(2));
+export function main(argv, write = console.log) {
+  const options = parseArguments(argv);
   requireServerBuild(options.source);
 
   const artifact = writeZip(options.source, options.output);
   const zippedBytes = statSync(artifact).size;
   const unzippedBytes = directorySize(options.source);
 
-  if (zippedBytes > MAX_ZIP_BYTES || unzippedBytes > MAX_UNZIPPED_BYTES) {
-    throw new Error(
-      `The artifact exceeds the Lambda limits: ${formatSize(zippedBytes)} zipped, ${formatSize(unzippedBytes)} unzipped. The limits are 50.00 MB and 250.00 MB.`,
-    );
-  }
+  checkLimits(zippedBytes, unzippedBytes);
 
-  console.log(
+  write(
     `${relative(process.cwd(), artifact)}: ${formatSize(zippedBytes)} zipped, ${formatSize(unzippedBytes)} unzipped`,
   );
+
+  return artifact;
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
+// Run only when invoked as a script, so tests can import the helpers.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  try {
+    main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }
