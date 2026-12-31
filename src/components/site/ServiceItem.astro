@@ -25,9 +25,12 @@ interface Props {
 const { index, title, deliverables, links = [] } = Astro.props;
 ---
 
+{/* The number and the title share a line at every width: on a phone the row
+    reads "01 Software engineering", and from md the number takes its own
+    column. The deliverables and links follow under them. */}
 <Box
   as="article"
-  class="grid grid-cols-1 gap-stack-md border-t border-[color:var(--service-rule)] py-[length:var(--service-padding-y)] md:grid-cols-[length:var(--service-index-width)_1fr] md:gap-[length:var(--service-gap)]"
+  class="grid grid-cols-[auto_1fr] items-baseline gap-x-stack-md gap-y-0 border-t border-[color:var(--service-rule)] py-[length:var(--service-padding-y)] md:grid-cols-[length:var(--service-index-width)_1fr] md:gap-x-[length:var(--service-gap)]"
 >
   <Text
     as="p"
@@ -35,8 +38,8 @@ const { index, title, deliverables, links = [] } = Astro.props;
   >
     {index}
   </Text>
-  <Box>
-    <Subheading>{title}</Subheading>
+  <Subheading>{title}</Subheading>
+  <Box class="col-span-2 md:col-span-1 md:col-start-2">
     <List direction="row" wrap gap="md" class="mt-stack-md">
       {deliverables.map((deliverable) => (
         <ListItem marker={false} class="text-foreground">
