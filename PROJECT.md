@@ -39,7 +39,9 @@ Cloud resources already exist for live website:
 2. Deprecation of old lambda functions in V1 site
 3. Cloudfront CDN config changes routing to new Lambda origin
 
-See `deployment.yaml` for current infrastructure configuration.
+See `deployment.yaml` for current infrastructure configuration, and
+[`docs/deploy/cdn.md`](docs/deploy/cdn.md) for the stack parameters, the cache
+invalidation command and the post-deploy checks.
 
 ### Lambda packaging
 

@@ -37,6 +37,22 @@ Parameters:
     Type: String
     Default: 'arn:aws:acm:us-east-1:000000000000:certificate/00000000-0000-0000-0000-000000000000'
     Description: Enter the ACM certificate ARN for ApiDomainName.
+  SiteDomainName:
+    Type: String
+    Default: 'gcodes.io'
+    Description: Public domain name the CloudFront distribution serves.
+  SiteCertificateArn:
+    Type: String
+    Default: 'arn:aws:acm:us-east-1:000000000000:certificate/00000000-0000-0000-0000-000000000000'
+    Description: >-
+      ACM certificate ARN for SiteDomainName. CloudFront reads certificates from
+      us-east-1.
+  StaticBucketName:
+    Type: String
+    Default: 'gcodes-io-web'
+    Description: >-
+      S3 bucket of the static assets and the photo keys under /web/img/. The v1
+      site serves the same keys from this bucket.
   AllowedOrigins:
     Type: String
     Default: 'https://gcodes.io,https://www.gcodes.io'
@@ -312,6 +328,182 @@ Resources:
       Roles:
         - !Ref SsrExecutionRole
 
+  # CloudFront distribution of the site. Rendered pages come from the API
+  # Gateway stage, static assets and photos from the S3 origin.
+  SiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub 'portfolio site ${ApiStageName}'
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        Aliases:
+          - !Ref SiteDomainName
+        ViewerCertificate:
+          AcmCertificateArn: !Ref SiteCertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        Restrictions:
+          GeoRestriction:
+            RestrictionType: none
+        WebACLId: !GetAtt SiteWebAcl.Arn
+        Origins:
+          - Id: api
+            DomainName: !Sub '${ApiGatewayDeployment}.execute-api.${AWS::Region}.amazonaws.com'
+            OriginPath: !Sub '/${ApiStageName}'
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols:
+                - TLSv1.2
+          - Id: static
+            DomainName: !Sub '${StaticBucketName}.s3.${AWS::Region}.amazonaws.com'
+            S3OriginConfig:
+              OriginAccessIdentity: !Sub 'origin-access-identity/cloudfront/${SiteOriginAccessIdentity}'
+        # Every other path, including the five page routes, is rendered by the
+        # SSR function behind the API Gateway stage origin.
+        DefaultCacheBehavior:
+          TargetOriginId: api
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+            - PUT
+            - PATCH
+            - POST
+            - DELETE
+          CachedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachePolicyId: !Ref SsrCachePolicy
+          OriginRequestPolicyId: !Ref SsrOriginRequestPolicy
+          Compress: true
+        CacheBehaviors:
+          # The v1 key layout under /web/img/ stays on the S3 origin, so the
+          # photo keys GC-22 keeps need no move.
+          - PathPattern: '/web/img/*'
+            TargetOriginId: static
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachePolicyId: !Ref StaticCachePolicy
+            Compress: true
+  # The distribution is fronted by a WAF with the AWS managed common rule set.
+  # A CLOUDFRONT scoped WebACL lives in us-east-1, where the certificate is too.
+  SiteWebAcl:
+    Type: AWS::WAFv2::WebACL
+    Properties:
+      Name: !Sub 'portfolio-${ApiStageName}'
+      Scope: CLOUDFRONT
+      Description: Managed rules in front of the portfolio distribution.
+      DefaultAction:
+        Allow: {}
+      Rules:
+        - Name: AWSManagedRulesCommonRuleSet
+          Priority: 0
+          OverrideAction:
+            None: {}
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesCommonRuleSet
+          VisibilityConfig:
+            CloudWatchMetricsEnabled: true
+            MetricName: portfolioCommonRules
+            SampledRequestsEnabled: true
+      VisibilityConfig:
+        CloudWatchMetricsEnabled: true
+        MetricName: portfolioSiteAcl
+        SampledRequestsEnabled: true
+  SiteOriginAccessIdentity:
+    Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
+    Properties:
+      CloudFrontOriginAccessIdentityConfig:
+        Comment: Read access to the portfolio static bucket
+  SiteStaticBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StaticBucketName
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CloudFrontReadWeb
+            Effect: Allow
+            Principal:
+              CanonicalUser: !GetAtt SiteOriginAccessIdentity.S3CanonicalUserId
+            Action: s3:GetObject
+            Resource: !Sub 'arn:aws:s3:::${StaticBucketName}/web/*'
+  # Rendered HTML. The cap keeps a stale page short lived, and every query
+  # string reaches the SSR function so a cache entry cannot mix two of them.
+  SsrCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub 'portfolio-ssr-${ApiStageName}'
+        Comment: Rendered pages from the SSR function.
+        MinTTL: 0
+        DefaultTTL: 0
+        MaxTTL: 300
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          HeadersConfig:
+            HeaderBehavior: none
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringBehavior: all
+  # Static assets and photos. The long TTL is safe because a key changes when
+  # the asset does.
+  StaticCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub 'portfolio-static-${ApiStageName}'
+        Comment: Static assets and photos from the S3 origin.
+        MinTTL: 86400
+        DefaultTTL: 604800
+        MaxTTL: 31536000
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          HeadersConfig:
+            HeaderBehavior: none
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringBehavior: none
+  # Forwards the request headers the Astro server reads. Host stays out, so the
+  # origin answers for its own domain name.
+  SsrOriginRequestPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub 'portfolio-ssr-origin-${ApiStageName}'
+        Comment: Every viewer header except Host, and no cookie.
+        HeadersConfig:
+          HeaderBehavior: allExcept
+          Headers:
+            - Host
+        CookiesConfig:
+          CookieBehavior: none
+        QueryStringBehavior: none
+
 Outputs:
   Endpoint:
     Value: !Sub 'https://${ApiGatewayDeployment}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}/'
+  DistributionId:
+    Value: !Ref SiteDistribution
+    Description: Distribution ID. It is the argument of the cache invalidation.
+  DistributionDomainName:
+    Value: !GetAtt SiteDistribution.DomainName
+    Description: Domain name CloudFront serves the site from.
+  SiteUrl:
+    Value: !Sub 'https://${SiteDomainName}'
+    Description: Public URL of the site.
