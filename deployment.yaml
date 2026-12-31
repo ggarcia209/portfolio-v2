@@ -247,6 +247,7 @@ Resources:
             Resource: '*'
       Roles:
         - !Ref EmailExecutionRole
+  # The log group name follows FunctionName on the ssr function.
   SsrLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
