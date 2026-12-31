@@ -92,15 +92,22 @@ export default tseslint.config(
     rules: {
       // A lowercase element name is an HTML tag; a capitalised one is a
       // component. Nothing outside the core package may write a tag, apart
-      // from Astro's own <slot> and its bundled <script> and <style>.
+      // from Astro's own <slot> and a bundled <script> — Astro hoists that one
+      // and never renders it where it is written. <script is:inline> IS
+      // rendered, so it stays banned, and <style> stays banned outright.
       'no-restricted-syntax': [
         'error',
         {
           selector:
-            // slot renders no element; script and style are Astro build directives.
             'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name=/^(?!(slot|script|style)$)[a-z]/]',
           message:
             'Raw HTML is only allowed in src/components/core/. Compose a core component instead.',
+        },
+        {
+          selector:
+            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name="script"]:has(JSXAttribute[name.name="is:inline"])',
+          message:
+            'An inline <script> emits raw markup into the page. Only src/components/core/ may do that; use a bundled <script> or a core component.',
         },
       ],
     },
