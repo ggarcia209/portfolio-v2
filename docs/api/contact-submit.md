@@ -8,7 +8,7 @@ implement it.
 
 | Item             | Value                                         |
 | ---------------- | --------------------------------------------- |
-| Method           | `POST`, and `OPTIONS` for the preflight        |
+| Method           | `POST`, and `OPTIONS` for the preflight       |
 | Path             | `/contact/submit`                             |
 | Base URL         | `Outputs.Endpoint` from `deployment.yaml`     |
 | Authentication   | None                                          |
@@ -237,13 +237,13 @@ The handler owns the CORS response headers. API Gateway carries one origin
 string per stage and cannot reject an unlisted origin, so a preflight is routed
 to the handler, which answers it from the allow list.
 
-| Header                        | Value                                             |
-| ----------------------------- | ------------------------------------------------- |
-| `Access-Control-Allow-Origin` | the request origin, when it is on the allow list   |
-| `Access-Control-Allow-Methods` | `POST, OPTIONS`, on a preflight response          |
-| `Access-Control-Allow-Headers` | `Content-Type`, on a preflight response           |
-| `Access-Control-Allow-Credentials` | never sent                                   |
-| `Vary`                        | `Origin`                                          |
+| Header                             | Value                                            |
+| ---------------------------------- | ------------------------------------------------ |
+| `Access-Control-Allow-Origin`      | the request origin, when it is on the allow list |
+| `Access-Control-Allow-Methods`     | `POST, OPTIONS`, on a preflight response         |
+| `Access-Control-Allow-Headers`     | `Content-Type`, on a preflight response          |
+| `Access-Control-Allow-Credentials` | never sent                                       |
+| `Vary`                             | `Origin`                                         |
 
 `Access-Control-Allow-Credentials` is absent because the form sends no cookie,
 and a wildcard origin could not pair with it in any case.
