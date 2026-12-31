@@ -32,7 +32,21 @@ const { services, action = '/api/inquiry' } = Astro.props;
   >
     <Box class="flex flex-col gap-stack-sm">
       <Label for="inquiry-name">Name</Label>
-      <Input id="inquiry-name" name="name" autocomplete="name" required />
+      <Input
+        id="inquiry-name"
+        name="name"
+        autocomplete="name"
+        required
+        aria-describedby="inquiry-name-error"
+      />
+      <Text
+        as="p"
+        size="small"
+        tone="destructive"
+        id="inquiry-name-error"
+        data-error-for="name"
+        hidden
+      />
     </Box>
 
     <Box class="flex flex-col gap-stack-sm">

@@ -476,9 +476,15 @@ for (const field of [
     services.includes(`for="${field}"`) && services.includes(`id="${field}"`),
   );
 }
+// The form carries novalidate, so every field that must be filled needs a slot
+// to print its message into — not just the email field.
 check(
-  'services: the email error slot is wired',
-  services.includes('data-error-for="email"'),
+  'services: every required field has an error slot wired',
+  ['name', 'email', 'message'].every(
+    (field) =>
+      services.includes(`data-error-for="${field}"`) &&
+      services.includes(`aria-describedby="inquiry-${field}-error"`),
+  ),
 );
 check(
   'services: hero copy is not the placeholder',

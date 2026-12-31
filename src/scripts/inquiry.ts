@@ -17,12 +17,16 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Validate the inquiry form.
  *
- * An empty or malformed email blocks the submission and names the field with a
- * message that prints under it; the other fields carry the native `required`
- * attribute, so the browser and this check agree.
+ * The form carries `novalidate`, so the browser enforces nothing: every field
+ * that must be filled has a check here and a message that prints under it.
+ * Problems come back in document order, which is the order focus visits them.
  */
 export function validateInquiry(values: InquiryValues): InquiryProblem[] {
   const problems: InquiryProblem[] = [];
+
+  if (values.name.trim() === '') {
+    problems.push({ field: 'name', message: 'Enter your name.' });
+  }
 
   if (values.email.trim() === '') {
     problems.push({ field: 'email', message: 'Enter your email address.' });
@@ -69,8 +73,29 @@ export function clearProblems(form: HTMLFormElement): void {
   }
 }
 
-/** Wire a form so an invalid email blocks submission and shows a message. */
+/** Clear the message and invalid mark on one field, once it has been edited. */
+export function clearProblemFor(form: HTMLFormElement, field: string): void {
+  form
+    .querySelector<HTMLElement>(`[name="${field}"]`)
+    ?.removeAttribute('aria-invalid');
+  const error = form.querySelector<HTMLElement>(`[data-error-for="${field}"]`);
+  if (error) {
+    error.textContent = '';
+    error.setAttribute('hidden', '');
+  }
+}
+
+/** Wire a form so an invalid field blocks submission and shows a message. */
 export function connectInquiryForm(form: HTMLFormElement): void {
+  // A field stops complaining the moment it is edited: waiting for the next
+  // submit leaves the error and aria-invalid sitting on a fixed field.
+  form.addEventListener('input', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const field = target.getAttribute('name');
+    if (field) clearProblemFor(form, field);
+  });
+
   form.addEventListener('submit', (event) => {
     clearProblems(form);
     const data = new FormData(form);

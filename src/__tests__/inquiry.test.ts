@@ -36,4 +36,22 @@ describe('inquiry validation', () => {
       validateInquiry({ ...values, email: 'x', message: '' }),
     ).toHaveLength(2);
   });
+
+  it('blocks an empty name — novalidate means the browser checks nothing', () => {
+    expect(validateInquiry({ ...values, name: '' })).toEqual([
+      { field: 'name', message: 'Enter your name.' },
+    ]);
+  });
+
+  it('treats a whitespace name as empty', () => {
+    expect(validateInquiry({ ...values, name: '   ' })[0]?.field).toBe('name');
+  });
+
+  it('reports every empty field in document order', () => {
+    expect(
+      validateInquiry({ ...values, name: '', email: '', message: '' }).map(
+        (problem) => problem.field,
+      ),
+    ).toEqual(['name', 'email', 'message']);
+  });
 });
