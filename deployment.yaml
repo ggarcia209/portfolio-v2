@@ -3,15 +3,6 @@ Transform: AWS::Serverless-2016-10-31
 
 Description: portfolio API Deployment
 
-Globals:
-  Api:
-    Cors:
-      AllowMethods: "'DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT'"
-      AllowHeaders: "'Content-Type,X-Amz-Date,X-Amz-Security-Token,Authorization,X-Api-Key,X-Requested-With,Accept,Access-Control-Allow-Methods,Access-Control-Allow-Origin,Access-Control-Allow-Headers'"
-      AllowOrigin: "'*'"
-    BinaryMediaTypes:
-      - ~1
-
 Parameters:
   ApiStageName:
     Type: String
@@ -36,6 +27,16 @@ Parameters:
     Type: String
     Default: 'example@example.com'
     Description: Enter the email address to deliver admin notifications to.
+  ApiDomainName:
+    Type: String
+    Default: 'api.gcodes.io'
+    Description: >-
+      Custom domain of the API Gateway stage. The ACM certificate in
+      ApiCertificateArn covers it, and the stage serves TLS 1.2 and above.
+  ApiCertificateArn:
+    Type: String
+    Default: 'arn:aws:acm:us-east-1:000000000000:certificate/00000000-0000-0000-0000-000000000000'
+    Description: Enter the ACM certificate ARN for ApiDomainName.
   AllowedOrigins:
     Type: String
     Default: 'https://gcodes.io,https://www.gcodes.io'
@@ -56,18 +57,27 @@ Resources:
         Format: '{"stage" : "$context.stage","request_id" : "$context.requestId","api_id" : "$context.apiId","resource_path" : "$context.resourcePath","resource_id" : "$context.resourceId","http_method" : "$context.httpMethod","source_ip" : "$context.identity.sourceIp","user-agent" : "$context.identity.userAgent","account_id" : "$context.identity.accountId","api_key" : "$context.identity.apiKey","caller" : "$context.identity.caller","user" : "$context.identity.user","user_arn" : "$context.identity.userArn"}'
       Auth:
         ApiKeyRequired: false
+      # Images and other binary responses reach the browser unchanged.
       BinaryMediaTypes:
         - ~1
+      # The custom domain carries the stage, and its security policy is what the
+      # Trivy misconfiguration scan checks (AVD-AWS-0112).
+      Domain:
+        DomainName: !Ref ApiDomainName
+        CertificateArn: !Ref ApiCertificateArn
+        SecurityPolicy: TLS_1_2
   ApiAccessLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub placeholder-${ApiStageName}
+      LogGroupName: !Sub '/aws/apigateway/portfolio-${ApiStageName}'
       RetentionInDays: 365
   ApiCWLRoleArn:
     Type: AWS::ApiGateway::Account
     Properties:
       CloudWatchRoleArn: !GetAtt 'ApiAccessLogsCloudWatchRole.Arn'
   # Lambda
+  # The v1 serve functions keep their resources but no longer hold API routes:
+  # the ssr proxy integration serves every page path. GC-38 removes them.
   index:
     Type: AWS::Serverless::Function
     Properties:
@@ -76,13 +86,6 @@ Resources:
       Handler: index
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   photography:
     Type: AWS::Serverless::Function
@@ -92,13 +95,6 @@ Resources:
       Handler: photography
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/photography'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   about:
     Type: AWS::Serverless::Function
@@ -108,13 +104,6 @@ Resources:
       Handler: about
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/about'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   resources:
     Type: AWS::Serverless::Function
@@ -124,13 +113,6 @@ Resources:
       Handler: resources
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/resources'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   contact:
     Type: AWS::Serverless::Function
@@ -140,13 +122,6 @@ Resources:
       Handler: contact
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/contact'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   # The contact form function, packaged by `make package-contact` into
   # build/contact/contact.zip as the bootstrap binary of cmd/contactsubmit.
@@ -181,7 +156,11 @@ Resources:
             Method: options
       Role: !GetAtt 'ContactExecutionRole.Arn'
   # Server side rendering. Runs the Astro server build that `make package-ssr`
-  # writes to build/ssr/ssr.zip. API Gateway routes are added by GC-36.
+  # writes to build/ssr/ssr.zip.
+  #
+  # It serves every page path: '/' answers the root and '/{proxy+}' answers the
+  # five routes and any nested path beneath them, so a new page needs no gateway
+  # change. The contact routes are more specific and win their own traffic.
   ssr:
     Type: AWS::Serverless::Function
     Properties:
@@ -196,6 +175,19 @@ Resources:
       Environment:
         Variables:
           NODE_ENV: production
+      Events:
+        Root:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGatewayDeployment
+            Path: '/'
+            Method: any
+        Proxy:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGatewayDeployment
+            Path: '/{proxy+}'
+            Method: any
       Role: !GetAtt 'SsrExecutionRole.Arn'
   # iam roles + policies
   ApiAccessLogsCloudWatchRole:
