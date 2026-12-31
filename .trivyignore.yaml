@@ -1,8 +1,12 @@
+# An ignore entry needs an id, the paths it covers, an expiration date, and a
+# statement naming the ticket that removes it.
 misconfigurations:
-  - id: AVD-AWS-0112
+  - id: AVD-AWS-0011
     paths:
       - deployment.yaml
     expiration: 2027-03-31
     statement: >-
-      deployment.yaml is the v1 SAM stack. GC-36 owns the ApiGatewayDeployment
-      resource and sets the TLS 1.2 security policy, then removes this entry.
+      The SiteDistribution resource serves the site without a Web Application
+      Firewall. GC-65 adds one, with the rule set and its cost recorded in the
+      ticket, and removes this entry. The entry expires 2027-03-31 so the
+      decision is revisited either way.

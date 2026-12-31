@@ -3,15 +3,6 @@ Transform: AWS::Serverless-2016-10-31
 
 Description: portfolio API Deployment
 
-Globals:
-  Api:
-    Cors:
-      AllowMethods: "'DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT'"
-      AllowHeaders: "'Content-Type,X-Amz-Date,X-Amz-Security-Token,Authorization,X-Api-Key,X-Requested-With,Accept,Access-Control-Allow-Methods,Access-Control-Allow-Origin,Access-Control-Allow-Headers'"
-      AllowOrigin: "'*'"
-    BinaryMediaTypes:
-      - ~1
-
 Parameters:
   ApiStageName:
     Type: String
@@ -28,12 +19,47 @@ Parameters:
     Description: Enter the SES verified email address for sending automated system emails.
   ServiceEmailAddressArn:
     Type: String
-    Default: ''
-    Description: Enter the SES ARN for the service email address.
+    Default: 'arn:aws:ses:us-east-1:000000000000:identity/example@example.com'
+    Description: >-
+      ARN of the verified SES identity the contact function sends from. The
+      ses:SendEmail grant is scoped to this ARN.
   AdminEmailAddress:
     Type: String
     Default: 'example@example.com'
     Description: Enter the email address to deliver admin notifications to.
+  ApiDomainName:
+    Type: String
+    Default: 'api.gcodes.io'
+    Description: >-
+      Custom domain of the API Gateway stage. The ACM certificate in
+      ApiCertificateArn covers it, and the stage serves TLS 1.2 and above.
+  ApiCertificateArn:
+    Type: String
+    Default: 'arn:aws:acm:us-east-1:000000000000:certificate/00000000-0000-0000-0000-000000000000'
+    Description: Enter the ACM certificate ARN for ApiDomainName.
+  SiteDomainName:
+    Type: String
+    Default: 'gcodes.io'
+    Description: Public domain name the CloudFront distribution serves.
+  SiteCertificateArn:
+    Type: String
+    Default: 'arn:aws:acm:us-east-1:000000000000:certificate/00000000-0000-0000-0000-000000000000'
+    Description: >-
+      ACM certificate ARN for SiteDomainName. CloudFront reads certificates from
+      us-east-1.
+  StaticBucketName:
+    Type: String
+    Default: 'gcodes-io-web'
+    Description: >-
+      S3 bucket of the static assets and the photo keys under /web/img/. The v1
+      site serves the same keys from this bucket.
+  AllowedOrigins:
+    Type: String
+    Default: 'https://gcodes.io,https://www.gcodes.io'
+    Description: >-
+      Comma separated origins the contact form may call from. This parameter is
+      the single source of the CORS allow list: it reaches the contact handler
+      as ALLOWED_ORIGINS.
 Resources:
   # API Gateway
   ApiGatewayDeployment:
@@ -47,18 +73,27 @@ Resources:
         Format: '{"stage" : "$context.stage","request_id" : "$context.requestId","api_id" : "$context.apiId","resource_path" : "$context.resourcePath","resource_id" : "$context.resourceId","http_method" : "$context.httpMethod","source_ip" : "$context.identity.sourceIp","user-agent" : "$context.identity.userAgent","account_id" : "$context.identity.accountId","api_key" : "$context.identity.apiKey","caller" : "$context.identity.caller","user" : "$context.identity.user","user_arn" : "$context.identity.userArn"}'
       Auth:
         ApiKeyRequired: false
+      # Images and other binary responses reach the browser unchanged.
       BinaryMediaTypes:
         - ~1
+      # The custom domain carries the stage, and its security policy is what the
+      # Trivy misconfiguration scan checks (AVD-AWS-0112).
+      Domain:
+        DomainName: !Ref ApiDomainName
+        CertificateArn: !Ref ApiCertificateArn
+        SecurityPolicy: TLS_1_2
   ApiAccessLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub placeholder-${ApiStageName}
+      LogGroupName: !Sub '/aws/apigateway/portfolio-${ApiStageName}'
       RetentionInDays: 365
   ApiCWLRoleArn:
     Type: AWS::ApiGateway::Account
     Properties:
       CloudWatchRoleArn: !GetAtt 'ApiAccessLogsCloudWatchRole.Arn'
   # Lambda
+  # The v1 serve functions keep their resources but no longer hold API routes:
+  # the ssr proxy integration serves every page path. GC-38 removes them.
   index:
     Type: AWS::Serverless::Function
     Properties:
@@ -67,13 +102,6 @@ Resources:
       Handler: index
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   photography:
     Type: AWS::Serverless::Function
@@ -83,13 +111,6 @@ Resources:
       Handler: photography
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/photography'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   about:
     Type: AWS::Serverless::Function
@@ -99,13 +120,6 @@ Resources:
       Handler: about
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/about'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   resources:
     Type: AWS::Serverless::Function
@@ -115,13 +129,6 @@ Resources:
       Handler: resources
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/resources'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
   contact:
     Type: AWS::Serverless::Function
@@ -131,35 +138,45 @@ Resources:
       Handler: contact
       Timeout: 10
       Environment:
-      Events:
-        RootHandler:
-          Type: Api
-          Properties:
-            RestApiId: !Ref ApiGatewayDeployment
-            Path: '/contact'
-            Method: get
       Role: !GetAtt 'ServeHtmlExecutionRole.Arn'
+  # The contact form function, packaged by `make package-contact` into
+  # build/contact/contact.zip as the bootstrap binary of cmd/contactsubmit.
   contactSubmit:
     Type: AWS::Serverless::Function
     Properties:
+      FunctionName: !Sub 'portfolio-contact-${ApiStageName}'
       CodeUri: build/contact/contact.zip
-      Runtime: go1.x
-      Handler: contactSubmit
+      Runtime: provided.al2023
+      Handler: bootstrap
+      Architectures:
+        - arm64
+      MemorySize: 256
       Timeout: 10
       Environment:
         Variables:
           SES_SERVICE_EMAIL_ADDRESS: !Ref ServiceEmailAddress
           SES_ADMIN_EMAIL_ADDRESS: !Ref AdminEmailAddress
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
       Events:
-        RootHandler:
+        Submit:
           Type: Api
           Properties:
             RestApiId: !Ref ApiGatewayDeployment
             Path: '/contact/submit'
             Method: post
-      Role: !GetAtt 'EmailExecutionRole.Arn'
+        Preflight:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGatewayDeployment
+            Path: '/contact/submit'
+            Method: options
+      Role: !GetAtt 'ContactExecutionRole.Arn'
   # Server side rendering. Runs the Astro server build that `make package-ssr`
-  # writes to build/ssr/ssr.zip. API Gateway routes are added by GC-36.
+  # writes to build/ssr/ssr.zip.
+  #
+  # It serves every page path: '/' answers the root and '/{proxy+}' answers the
+  # five routes and any nested path beneath them, so a new page needs no gateway
+  # change. The contact routes are more specific and win their own traffic.
   ssr:
     Type: AWS::Serverless::Function
     Properties:
@@ -174,6 +191,19 @@ Resources:
       Environment:
         Variables:
           NODE_ENV: production
+      Events:
+        Root:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGatewayDeployment
+            Path: '/'
+            Method: any
+        Proxy:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ApiGatewayDeployment
+            Path: '/{proxy+}'
+            Method: any
       Role: !GetAtt 'SsrExecutionRole.Arn'
   # iam roles + policies
   ApiAccessLogsCloudWatchRole:
@@ -218,9 +248,16 @@ Resources:
             Resource: '*'
       Roles:
         - !Ref ServeHtmlExecutionRole
-  EmailExecutionRole:
+  # The log group name follows FunctionName on the contactSubmit function.
+  ContactLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/portfolio-contact-${ApiStageName}'
+      RetentionInDays: 30
+  ContactExecutionRole:
     Type: AWS::IAM::Role
     Properties:
+      Description: Execution role of the contactSubmit Lambda function.
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement:
@@ -228,25 +265,35 @@ Resources:
             Principal:
               Service:
                 - lambda.amazonaws.com
-                - logs.amazonaws.com
-                - ses.amazonaws.com
-                - sqs.amazonaws.com
             Action:
               - sts:AssumeRole
-  EmailSESPolicy:
-    DependsOn: EmailExecutionRole
+  ContactLogsPolicy:
     Type: AWS::IAM::Policy
     Properties:
-      PolicyName: EmailSESPolicy
+      PolicyName: ContactLogsPolicy
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - logs:CreateLogStream
+              - logs:PutLogEvents
+            Resource: !Sub '${ContactLogGroup.Arn}:*'
+      Roles:
+        - !Ref ContactExecutionRole
+  ContactSESPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: ContactSESPolicy
       PolicyDocument:
         Version: '2012-10-17'
         Statement:
           - Effect: Allow
             Action:
               - ses:SendEmail
-            Resource: '*'
+            Resource: !Ref ServiceEmailAddressArn
       Roles:
-        - !Ref EmailExecutionRole
+        - !Ref ContactExecutionRole
   # The log group name follows FunctionName on the ssr function.
   SsrLogGroup:
     Type: AWS::Logs::LogGroup
@@ -281,6 +328,214 @@ Resources:
       Roles:
         - !Ref SsrExecutionRole
 
+  # CloudFront distribution of the site. Rendered pages come from the API
+  # Gateway stage, static assets and photos from the S3 origin.
+  SiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub 'portfolio site ${ApiStageName}'
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        Aliases:
+          - !Ref SiteDomainName
+        ViewerCertificate:
+          AcmCertificateArn: !Ref SiteCertificateArn
+          SslSupportMethod: sni-only
+          MinimumProtocolVersion: TLSv1.2_2021
+        Restrictions:
+          GeoRestriction:
+            RestrictionType: none
+        Origins:
+          - Id: api
+            DomainName: !Sub '${ApiGatewayDeployment}.execute-api.${AWS::Region}.amazonaws.com'
+            OriginPath: !Sub '/${ApiStageName}'
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols:
+                - TLSv1.2
+          - Id: static
+            DomainName: !Sub '${StaticBucketName}.s3.${AWS::Region}.amazonaws.com'
+            S3OriginConfig:
+              OriginAccessIdentity: !Sub 'origin-access-identity/cloudfront/${SiteOriginAccessIdentity}'
+        # Every other path, including the five page routes, is rendered by the
+        # SSR function behind the API Gateway stage origin. The site reads, so
+        # the default answers reads only: the one write it makes is the contact
+        # submission, which has a behaviour of its own.
+        DefaultCacheBehavior:
+          TargetOriginId: api
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachePolicyId: !Ref SsrCachePolicy
+          OriginRequestPolicyId: !Ref SsrOriginRequestPolicy
+          ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
+          Compress: true
+        CacheBehaviors:
+          # The contact submission is never cached. Its response depends on the
+          # request Origin, which the cache policy of the default behaviour does
+          # not key on, and CachingDisabled is the AWS managed policy that keeps
+          # a response out of the edge cache. The origin request policy forwards
+          # the Origin header the handler answers to.
+          - PathPattern: '/contact/submit'
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+              - POST
+            CachedMethods:
+              - GET
+              - HEAD
+            # AWS managed CachingDisabled policy.
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref SsrOriginRequestPolicy
+            ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
+            Compress: true
+          # The v1 key layout under /web/img/ stays on the S3 origin, so the
+          # photo keys GC-22 keeps need no move.
+          - PathPattern: '/web/img/*'
+            TargetOriginId: static
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachePolicyId: !Ref StaticCachePolicy
+            ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
+            Compress: true
+  # Security headers on every response of the distribution. The policy overrides
+  # any value the origin set, so the headers hold for rendered pages and for
+  # static assets alike.
+  SiteResponseHeadersPolicy:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub 'portfolio-security-${ApiStageName}'
+        Comment: Security headers of the portfolio distribution.
+        SecurityHeadersConfig:
+          # The site reads and posts to itself, so every fetch directive is
+          # 'self'. One inline script reaches the browser: the Starwind theme
+          # bootstrap, which sets the theme class before first paint. GC-66 hashes
+          # it so script-src can drop 'unsafe-inline'. The six built pages carry
+          # one external stylesheet and no style block or style attribute, so
+          # style-src needs no 'unsafe-inline' either.
+          ContentSecurityPolicy:
+            ContentSecurityPolicy: >-
+              default-src 'self'; base-uri 'self'; connect-src 'self';
+              form-action 'self'; frame-ancestors 'none'; frame-src 'none';
+              img-src 'self' data:; object-src 'none'; script-src 'self'
+              'unsafe-inline'; style-src 'self'
+            Override: true
+          ContentTypeOptions:
+            Override: true
+          FrameOptions:
+            FrameOption: DENY
+            Override: true
+          ReferrerPolicy:
+            ReferrerPolicy: strict-origin-when-cross-origin
+            Override: true
+          StrictTransportSecurity:
+            AccessControlMaxAgeSec: 63072000
+            IncludeSubdomains: true
+            Preload: true
+            Override: true
+  SiteOriginAccessIdentity:
+    Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
+    Properties:
+      CloudFrontOriginAccessIdentityConfig:
+        Comment: Read access to the portfolio static bucket
+  SiteStaticBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StaticBucketName
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CloudFrontReadWeb
+            Effect: Allow
+            Principal:
+              CanonicalUser: !GetAtt SiteOriginAccessIdentity.S3CanonicalUserId
+            Action: s3:GetObject
+            Resource: !Sub 'arn:aws:s3:::${StaticBucketName}/web/*'
+  # Rendered HTML. The cap keeps a stale page short lived, and every query
+  # string reaches the SSR function so a cache entry cannot mix two of them.
+  SsrCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub 'portfolio-ssr-${ApiStageName}'
+        Comment: Rendered pages from the SSR function.
+        MinTTL: 0
+        DefaultTTL: 0
+        MaxTTL: 300
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          HeadersConfig:
+            HeaderBehavior: none
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: all
+  # Static assets and photos. The long TTL is safe because a key changes when
+  # the asset does.
+  StaticCachePolicy:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub 'portfolio-static-${ApiStageName}'
+        Comment: Static assets and photos from the S3 origin.
+        MinTTL: 86400
+        DefaultTTL: 604800
+        MaxTTL: 31536000
+        ParametersInCacheKeyAndForwardedToOrigin:
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+          HeadersConfig:
+            HeaderBehavior: none
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+  # Forwards the request headers the Astro server reads. Host stays out, so the
+  # origin answers for its own domain name.
+  SsrOriginRequestPolicy:
+    Type: AWS::CloudFront::OriginRequestPolicy
+    Properties:
+      OriginRequestPolicyConfig:
+        Name: !Sub 'portfolio-ssr-origin-${ApiStageName}'
+        Comment: Every viewer header except Host, and no cookie.
+        HeadersConfig:
+          HeaderBehavior: allExcept
+          Headers:
+            - Host
+        CookiesConfig:
+          CookieBehavior: none
+        QueryStringsConfig:
+          QueryStringBehavior: none
+
 Outputs:
   Endpoint:
     Value: !Sub 'https://${ApiGatewayDeployment}.execute-api.${AWS::Region}.amazonaws.com/${ApiStageName}/'
+  DistributionId:
+    Value: !Ref SiteDistribution
+    Description: Distribution ID. It is the argument of the cache invalidation.
+  DistributionDomainName:
+    Value: !GetAtt SiteDistribution.DomainName
+    Description: Domain name CloudFront serves the site from.
+  SiteUrl:
+    Value: !Sub 'https://${SiteDomainName}'
+    Description: Public URL of the site.

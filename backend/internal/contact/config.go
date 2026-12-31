@@ -6,11 +6,14 @@ import (
 	"strings"
 )
 
-// Environment variables that carry the email addresses. They match the
-// environment of the contactSubmit function in deployment.yaml.
+// Environment variables of the contactSubmit function. They match the
+// environment of the function in deployment.yaml.
 const (
 	EnvarServiceEmailAddress = "SES_SERVICE_EMAIL_ADDRESS"
 	EnvarAdminEmailAddress   = "SES_ADMIN_EMAIL_ADDRESS"
+	// EnvarAllowedOrigins carries the comma separated origins the form may call
+	// from. The AllowedOrigins parameter of the stack is its single source.
+	EnvarAllowedOrigins = "ALLOWED_ORIGINS"
 )
 
 var (
@@ -18,12 +21,16 @@ var (
 	ErrMissingFromAddress = errors.New("service email address is empty")
 	// ErrMissingToAddress reports an empty admin address.
 	ErrMissingToAddress = errors.New("admin email address is empty")
+	// ErrMissingAllowedOrigins reports an empty origin list.
+	ErrMissingAllowedOrigins = errors.New("allowed origins list is empty")
 )
 
-// Config holds the addresses the service sends from and to.
+// Config holds the addresses the service sends from and to, and the origins the
+// contact form may call from.
 type Config struct {
-	FromAddress string
-	ToAddress   string
+	FromAddress    string
+	ToAddress      string
+	AllowedOrigins string
 }
 
 // LoadConfig reads the addresses through getenv.
@@ -38,5 +45,14 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 		return Config{}, fmt.Errorf("contact.LoadConfig: %w", ErrMissingToAddress)
 	}
 
-	return Config{FromAddress: fromAddress, ToAddress: toAddress}, nil
+	allowedOrigins := strings.TrimSpace(getenv(EnvarAllowedOrigins))
+	if allowedOrigins == "" {
+		return Config{}, fmt.Errorf("contact.LoadConfig: %w", ErrMissingAllowedOrigins)
+	}
+
+	return Config{
+		FromAddress:    fromAddress,
+		ToAddress:      toAddress,
+		AllowedOrigins: allowedOrigins,
+	}, nil
 }
