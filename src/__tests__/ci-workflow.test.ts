@@ -225,6 +225,12 @@ describe('triggers and shape', () => {
     }
   });
 
+  it('records that dependabot commits carry no ticket number', () => {
+    expect(readText(join(githubDir, 'dependabot.yml'))).toContain(
+      'exempt from the ticket rule',
+    );
+  });
+
   it('keeps dependabot on the github-actions and npm ecosystems', () => {
     expect(dependabot.version).toBe(2);
     const ecosystems = (dependabot.updates ?? []).map(
