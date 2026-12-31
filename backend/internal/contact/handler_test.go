@@ -96,7 +96,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         validBody(),
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusUnsupportedMediaType,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageUnsupportedMediaType + `"}`,
 		},
 		{
 			name:         "missing content type",
@@ -104,7 +104,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         validBody(),
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusUnsupportedMediaType,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageUnsupportedMediaType + `"}`,
 		},
 		{
 			name:         "empty body",
@@ -112,7 +112,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         "",
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusBadRequest,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageInvalidRequest + `"}`,
 		},
 		{
 			name:         "unknown field",
@@ -120,7 +120,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         `{"email":"visitor@example.com","nickname":"Gil"}`,
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusBadRequest,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageInvalidRequest + `"}`,
 		},
 		{
 			name:         "field with a wrong type",
@@ -128,7 +128,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         `{"email":42}`,
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusBadRequest,
-			expectBody: `{"success":false,"message":"` + contact.MessageFailure +
+			expectBody: `{"success":false,"message":"` + contact.MessageInvalidRequest +
 				`","errors":[{"field":"email","message":"` + contact.MessageWrongType + `"}]}`,
 		},
 		{
@@ -137,7 +137,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         `[{"email":"visitor@example.com"}]`,
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusBadRequest,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageInvalidRequest + `"}`,
 		},
 		{
 			name:         "body is a string",
@@ -145,7 +145,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         `"visitor@example.com"`,
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusBadRequest,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageInvalidRequest + `"}`,
 		},
 		{
 			name:         "body is a number",
@@ -153,7 +153,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         `42`,
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusBadRequest,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageInvalidRequest + `"}`,
 		},
 		{
 			name:         "malformed json",
@@ -161,7 +161,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         `{"email":`,
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusBadRequest,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageInvalidRequest + `"}`,
 		},
 		{
 			name:         "body above the limit",
@@ -169,7 +169,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 			body:         overflowBody(),
 			mockSetup:    func(_ *mocks.MockSubmitter) {},
 			expectStatus: http.StatusRequestEntityTooLarge,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageBodyTooLarge + `"}`,
 		},
 		{
 			name:        "invalid fields are reported",
@@ -184,7 +184,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 				})
 			},
 			expectStatus: http.StatusBadRequest,
-			expectBody: `{"success":false,"message":"` + contact.MessageFailure + `","errors":[` +
+			expectBody: `{"success":false,"message":"` + contact.MessageInvalidRequest + `","errors":[` +
 				`{"field":"email","message":"` + contact.MessageEmailInvalid + `"},` +
 				`{"field":"message","message":"Message is required."}]}`,
 		},
@@ -196,7 +196,7 @@ func TestHandlerServeHTTP(t *testing.T) {
 				submitter.EXPECT().Submit(gomock.Any(), gomock.Any()).Return(errors.New("delivery failed"))
 			},
 			expectStatus: http.StatusBadGateway,
-			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+			expectBody:   `{"success":false,"message":"` + contact.MessageDeliveryFailed + `"}`,
 		},
 	}
 

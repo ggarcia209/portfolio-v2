@@ -11,15 +11,44 @@ import (
 )
 
 // Messages the response body carries. They match docs/api/contact-submit.md.
+// A success message states the outcome; a failure message names the class of
+// error the status code reports. Visitor-facing copy belongs to the form
+// (GC-33), not to this API.
 const (
 	// MessageSuccess is the body message of a 200 response.
-	MessageSuccess = "Your message has been sent. I will follow up at the email provided as soon as possible."
-	// MessageFailure is the body message of every response that is not a 200.
-	// The detail of a failure belongs in the field errors and in the log.
-	MessageFailure = "On no! Something went wrong! Please contact me on LinkedIn for now."
+	MessageSuccess = "request succeeded"
+	// MessageInvalidRequest is the body message of a 400 response.
+	MessageInvalidRequest = "invalid request"
+	// MessageUnsupportedMediaType is the body message of a 415 response.
+	MessageUnsupportedMediaType = "unsupported media type"
+	// MessageBodyTooLarge is the body message of a 413 response.
+	MessageBodyTooLarge = "request body is too large"
+	// MessageTooManyRequests is the body message of a 429 response, which the
+	// abuse controls (GC-29) will emit.
+	MessageTooManyRequests = "too many requests"
+	// MessageDeliveryFailed is the body message of a 502 response.
+	MessageDeliveryFailed = "email delivery failed"
 	// MessageWrongType is the field error message of a wrongly typed field.
 	MessageWrongType = "Must be a string."
 )
+
+// messageFor returns the response message of a status code.
+func messageFor(statusCode int) string {
+	switch statusCode {
+	case http.StatusOK:
+		return MessageSuccess
+	case http.StatusRequestEntityTooLarge:
+		return MessageBodyTooLarge
+	case http.StatusUnsupportedMediaType:
+		return MessageUnsupportedMediaType
+	case http.StatusTooManyRequests:
+		return MessageTooManyRequests
+	case http.StatusBadGateway:
+		return MessageDeliveryFailed
+	default:
+		return MessageInvalidRequest
+	}
+}
 
 // messageBody is the JSON body of a response without field errors.
 type messageBody struct {
@@ -157,14 +186,17 @@ func (h *Handler) writeFieldErrors(w http.ResponseWriter, fieldErrors []FieldErr
 
 	h.write(w, http.StatusBadRequest, fieldErrorBody{
 		Success: false,
-		Message: MessageFailure,
+		Message: MessageInvalidRequest,
 		Errors:  fieldErrors,
 	})
 }
 
-// writeFailure writes the failure body with the given status code.
+// writeFailure writes the failure body of a status code.
 func (h *Handler) writeFailure(w http.ResponseWriter, statusCode int) {
-	h.write(w, statusCode, messageBody{Success: false, Message: MessageFailure})
+	h.write(w, statusCode, messageBody{
+		Success: false,
+		Message: messageFor(statusCode),
+	})
 }
 
 // write writes the body, and logs a failure to write it.

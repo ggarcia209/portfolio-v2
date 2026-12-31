@@ -75,21 +75,23 @@ because the remaining budget after a failed attempt is too small for one.
 ## Response
 
 Every response body carries `success` and `message`. `success` is `true` only
-for `200`. `message` is safe to show to the visitor, and it is one of two
-values: the success message on `200`, or the failure message on every other
-status. The reason for a failure belongs in `errors` and in the server log, not
-in `message`.
+for `200`. `message` states the outcome: the success message on a `200`, and the
+class of error the status code reports on any other status. The detail of a
+failure belongs in `errors` and in the server log, not in `message`.
 
-### Status codes
+Visitor-facing copy is the form's own business (GC-33). This API reports the
+outcome and the field errors, so the copy can change without a contract change.
 
-| Status | Condition                                                                                             |
-| ------ | ----------------------------------------------------------------------------------------------------- |
-| `200`  | The email was accepted by SES, or the honeypot field was filled.                                      |
-| `400`  | The body is not valid JSON, holds an unknown field, holds a wrongly typed field, or fails validation. |
-| `413`  | The request body is larger than 32768 bytes.                                                          |
-| `415`  | `Content-Type` is not `application/json`.                                                             |
-| `429`  | The caller exceeded the rate limit. Enforced by the abuse controls (GC-29).                           |
-| `502`  | SES did not accept the email. The visitor may retry the submission.                                   |
+### Status codes and messages
+
+| Status | `message`                   | Condition                                                                                             |
+| ------ | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `200`  | `request succeeded`         | The email was accepted by SES, or the honeypot field was filled.                                      |
+| `400`  | `invalid request`           | The body is not valid JSON, holds an unknown field, holds a wrongly typed field, or fails validation. |
+| `413`  | `request body is too large` | The request body is larger than 32768 bytes.                                                          |
+| `415`  | `unsupported media type`    | `Content-Type` is not `application/json`.                                                             |
+| `429`  | `too many requests`         | The caller exceeded the rate limit. Enforced by the abuse controls (GC-29).                           |
+| `502`  | `email delivery failed`     | SES did not accept the email. The visitor may retry the submission.                                   |
 
 A filled `honeypot` returns `200` with the success body and sends no email,
 whatever the other fields hold. The check runs before validation, so a bot
@@ -102,7 +104,7 @@ learns nothing about the traps it hit.
 ```json
 {
   "success": true,
-  "message": "Your message has been sent. I will follow up at the email provided as soon as possible."
+  "message": "request succeeded"
 }
 ```
 
@@ -111,13 +113,12 @@ learns nothing about the traps it hit.
 `400 Bad Request`
 
 `errors` carries one entry per invalid field. A response for a reason that is
-not a field, such as a `413` or a `502`, carries no `errors` field. The
-`message` is the failure message on every status that is not a `200`.
+not a field, such as a `413` or a `502`, carries no `errors` field.
 
 ```json
 {
   "success": false,
-  "message": "On no! Something went wrong! Please contact me on LinkedIn for now.",
+  "message": "invalid request",
   "errors": [
     {
       "field": "email",
@@ -143,23 +144,23 @@ Field error messages:
 | `message` | `Message is required.`                      |
 | `message` | `Message must be 5000 characters or fewer.` |
 
-A body that cannot be decoded returns the failure message and no `errors` entry,
-except for a field that holds a value of the wrong type:
+A body that cannot be decoded returns `400` with `invalid request` and no
+`errors` entry, except for a field that holds a value of the wrong type:
 
-| Condition                                 | Response                                      |
-| ----------------------------------------- | --------------------------------------------- |
-| Empty body                                | `400`, failure message                        |
-| Unknown field                             | `400`, failure message                        |
-| Any other malformed JSON                  | `400`, failure message                        |
-| Body that is not a JSON object            | `400`, failure message                        |
-| Known field holding a value of wrong type | `400`, failure message and one `errors` entry |
+| Condition                                 | Response                                        |
+| ----------------------------------------- | ----------------------------------------------- |
+| Empty body                                | `400`, `invalid request`                        |
+| Unknown field                             | `400`, `invalid request`                        |
+| Any other malformed JSON                  | `400`, `invalid request`                        |
+| Body that is not a JSON object            | `400`, `invalid request`                        |
+| Known field holding a value of wrong type | `400`, `invalid request` and one `errors` entry |
 
 Field error body for a wrongly typed field:
 
 ```json
 {
   "success": false,
-  "message": "On no! Something went wrong! Please contact me on LinkedIn for now.",
+  "message": "invalid request",
   "errors": [
     {
       "field": "subject",
@@ -176,7 +177,7 @@ Field error body for a wrongly typed field:
 ```json
 {
   "success": false,
-  "message": "On no! Something went wrong! Please contact me on LinkedIn for now.",
+  "message": "too many requests",
   "retryAfterSeconds": 60
 }
 ```
@@ -190,7 +191,7 @@ The response carries the same value in a `Retry-After` header.
 ```json
 {
   "success": false,
-  "message": "On no! Something went wrong! Please contact me on LinkedIn for now."
+  "message": "email delivery failed"
 }
 ```
 
@@ -204,7 +205,7 @@ SES error code only, and the submitter content never reaches the log.
 ```json
 {
   "success": false,
-  "message": "On no! Something went wrong! Please contact me on LinkedIn for now."
+  "message": "request body is too large"
 }
 ```
 
@@ -213,7 +214,7 @@ SES error code only, and the submitter content never reaches the log.
 ```json
 {
   "success": false,
-  "message": "On no! Something went wrong! Please contact me on LinkedIn for now."
+  "message": "unsupported media type"
 }
 ```
 
