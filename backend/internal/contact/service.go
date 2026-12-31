@@ -29,16 +29,18 @@ func NewService(sender sesmail.Sender, cfg Config) *Service {
 }
 
 // Submit validates submission and emails it to the admin address. A submission
-// with a filled honeypot returns no error and sends no email.
+// with a filled honeypot is accepted, returns no error, and sends no email.
 func (s *Service) Submit(ctx context.Context, submission Submission) error {
 	normalized := submission.Normalized()
 
-	if fieldErrors := Validate(normalized); len(fieldErrors) > 0 {
-		return &InvalidSubmissionError{Fields: fieldErrors}
-	}
-
+	// A filled honeypot marks a submission a script sent. Accept it before
+	// validation, so the trap and its message stay hidden from a bot.
 	if normalized.Spam() {
 		return nil
+	}
+
+	if fieldErrors := Validate(normalized); len(fieldErrors) > 0 {
+		return &InvalidSubmissionError{Fields: fieldErrors}
 	}
 
 	htmlBody, err := RenderHTML(normalized)

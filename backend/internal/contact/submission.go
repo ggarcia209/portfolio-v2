@@ -4,21 +4,20 @@ package contact
 
 import "strings"
 
-// Field names of the request body. They match docs/api/contact-submit.md.
+// Field names of the validated request fields. They match the field error
+// entries of docs/api/contact-submit.md.
 const (
-	FieldEmail    = "email"
-	FieldSubject  = "subject"
-	FieldMessage  = "message"
-	FieldHoneypot = "honeypot"
+	FieldEmail   = "email"
+	FieldSubject = "subject"
+	FieldMessage = "message"
 )
 
 // Field limits of the request body. They match docs/api/contact-submit.md and
 // count Unicode code points of the trimmed value.
 const (
-	MaxEmailLength    = 254
-	MaxSubjectLength  = 200
-	MaxMessageLength  = 5000
-	MaxHoneypotLength = 100
+	MaxEmailLength   = 254
+	MaxSubjectLength = 200
+	MaxMessageLength = 5000
 )
 
 // Submission is the contact form request body.
@@ -47,7 +46,8 @@ func (s Submission) Normalized() Submission {
 }
 
 // Spam reports whether the honeypot field is filled. A filled honeypot marks a
-// submission a script sent, so the submission is accepted and never sent.
+// submission a script sent, so the submission is accepted, validated no
+// further, and never sent.
 func (s Submission) Spam() bool {
 	return s.Normalized().Honeypot != ""
 }

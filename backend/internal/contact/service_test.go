@@ -3,6 +3,7 @@ package contact_test
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -106,6 +107,19 @@ func TestServiceSubmit(t *testing.T) {
 			name:       "filled honeypot is accepted and not sent",
 			submission: contact.Submission{Email: "visitor@example.com", Subject: "Photography session", Message: "Hello", Honeypot: "https://spam.example.com"},
 			mockSetup:  func(_ *sesmailmocks.MockSender) {},
+		},
+		{
+			name:       "filled honeypot hides the field errors a bot would trigger",
+			submission: contact.Submission{Honeypot: "https://spam.example.com"},
+			mockSetup:  func(_ *sesmailmocks.MockSender) {},
+		},
+		{
+			name: "filled honeypot is accepted whatever the other fields hold",
+			submission: contact.Submission{
+				Email:    "not-an-address",
+				Honeypot: strings.Repeat("a", contact.MaxMessageLength),
+			},
+			mockSetup: func(_ *sesmailmocks.MockSender) {},
 		},
 		{
 			name:       "invalid fields are not sent",

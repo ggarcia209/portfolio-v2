@@ -16,15 +16,15 @@ const (
 )
 
 // Validate returns one FieldError for each invalid field, in field order. It
-// performs no IO, so it stays directly testable.
+// performs no IO, so it stays directly testable. The honeypot is not validated,
+// because a filled honeypot is accepted before Validate runs.
 func Validate(s Submission) []FieldError {
 	normalized := s.Normalized()
-	fieldErrors := make([]FieldError, 0, 4)
+	fieldErrors := make([]FieldError, 0, 3)
 
 	fieldErrors = appendFieldError(fieldErrors, FieldEmail, emailError(normalized.Email))
 	fieldErrors = appendFieldError(fieldErrors, FieldSubject, requiredLengthError(normalized.Subject, MaxSubjectLength, "Subject"))
 	fieldErrors = appendFieldError(fieldErrors, FieldMessage, requiredLengthError(normalized.Message, MaxMessageLength, "Message"))
-	fieldErrors = appendFieldError(fieldErrors, FieldHoneypot, optionalLengthError(normalized.Honeypot, MaxHoneypotLength, "Honeypot"))
 
 	return fieldErrors
 }

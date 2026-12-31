@@ -230,49 +230,6 @@ func TestValidateMessage(t *testing.T) {
 	}
 }
 
-func TestValidateHoneypot(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name      string
-		honeypot  string
-		expectMsg string
-	}{
-		{
-			name:     "empty honeypot",
-			honeypot: "",
-		},
-		{
-			name:     "honeypot at the limit",
-			honeypot: repeat("a", contact.MaxHoneypotLength),
-		},
-		{
-			name:      "honeypot above the limit",
-			honeypot:  repeat("a", contact.MaxHoneypotLength+1),
-			expectMsg: "Honeypot must be 100 characters or fewer.",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-
-			submission := validSubmission()
-			submission.Honeypot = tt.honeypot
-
-			fieldErrors := contact.Validate(submission)
-
-			if tt.expectMsg == "" {
-				assert.Empty(t, fieldErrors)
-
-				return
-			}
-
-			assert.Equal(t, []contact.FieldError{{Field: contact.FieldHoneypot, Message: tt.expectMsg}}, fieldErrors)
-		})
-	}
-}
-
 func TestValidateReportsEveryInvalidField(t *testing.T) {
 	t.Parallel()
 
@@ -308,19 +265,14 @@ func TestValidateReportsEveryInvalidField(t *testing.T) {
 			},
 		},
 		{
-			name: "every field invalid and the honeypot too long",
+			name: "a filled honeypot is not a field error",
 			submission: contact.Submission{
-				Email:    "",
-				Subject:  "",
-				Message:  "",
-				Honeypot: repeat("a", contact.MaxHoneypotLength+1),
+				Email:    "visitor@example.com",
+				Subject:  "Photography session",
+				Message:  "Hello",
+				Honeypot: repeat("a", 5000),
 			},
-			expectFields: []contact.FieldError{
-				{Field: contact.FieldEmail, Message: contact.MessageEmailRequired},
-				{Field: contact.FieldSubject, Message: "Subject is required."},
-				{Field: contact.FieldMessage, Message: "Message is required."},
-				{Field: contact.FieldHoneypot, Message: "Honeypot must be 100 characters or fewer."},
-			},
+			expectFields: []contact.FieldError{},
 		},
 	}
 

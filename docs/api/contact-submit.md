@@ -26,12 +26,12 @@ case, and the documented spelling is lower case.
 
 ### Request fields
 
-| Field      | Type   | Required | Limit      | Notes                                               |
-| ---------- | ------ | -------- | ---------- | --------------------------------------------------- |
-| `email`    | string | Yes      | 254 chars  | Mailbox address of the submitter. Reply-to address. |
-| `subject`  | string | Yes      | 200 chars  | Short summary of the message.                       |
-| `message`  | string | Yes      | 5000 chars | Body of the message.                                |
-| `honeypot` | string | No       | 100 chars  | Must be empty for a human submission.               |
+| Field      | Type   | Required | Limit      | Notes                                                |
+| ---------- | ------ | -------- | ---------- | ---------------------------------------------------- |
+| `email`    | string | Yes      | 254 chars  | Mailbox address of the submitter. Reply-to address.  |
+| `subject`  | string | Yes      | 200 chars  | Short summary of the message.                        |
+| `message`  | string | Yes      | 5000 chars | Body of the message.                                 |
+| `honeypot` | string | No       | none       | Must be empty for a human submission. Not validated. |
 
 ### Limits and normalisation
 
@@ -41,7 +41,10 @@ case, and the documented spelling is lower case.
 - **Required fields:** a value that is empty after trimming counts as missing.
 - **Email format:** the address must be a bare mailbox address, with no display
   name, and the domain must contain a dot.
-- **Request body size:** a body larger than 32768 bytes returns `413`.
+- **Request body size:** a body larger than 32768 bytes returns `413`. The body
+  cap, not a field limit, bounds the `honeypot` value.
+- **Honeypot:** the field is not validated. A filled honeypot marks a script,
+  so the submission is accepted before validation runs.
 
 ### Request example
 
@@ -85,7 +88,9 @@ for `200`. `message` is safe to show to the visitor.
 | `429`  | The caller exceeded the rate limit. Enforced by the abuse controls (GC-29).                           |
 | `502`  | SES did not accept the email. The visitor may retry the submission.                                   |
 
-A filled `honeypot` returns `200` with the success body, and sends no email.
+A filled `honeypot` returns `200` with the success body and sends no email,
+whatever the other fields hold. The check runs before validation, so a bot
+learns nothing about the traps it hit.
 
 ### Success body
 
@@ -124,16 +129,15 @@ not a field, such as a `413` or a `502`, carries no `errors` field.
 
 Field error messages:
 
-| Field      | Message                                     |
-| ---------- | ------------------------------------------- |
-| `email`    | `Email is required.`                        |
-| `email`    | `Enter a valid email address.`              |
-| `email`    | `Email must be 254 characters or fewer.`    |
-| `subject`  | `Subject is required.`                      |
-| `subject`  | `Subject must be 200 characters or fewer.`  |
-| `message`  | `Message is required.`                      |
-| `message`  | `Message must be 5000 characters or fewer.` |
-| `honeypot` | `Honeypot must be 100 characters or fewer.` |
+| Field     | Message                                     |
+| --------- | ------------------------------------------- |
+| `email`   | `Email is required.`                        |
+| `email`   | `Enter a valid email address.`              |
+| `email`   | `Email must be 254 characters or fewer.`    |
+| `subject` | `Subject is required.`                      |
+| `subject` | `Subject must be 200 characters or fewer.`  |
+| `message` | `Message is required.`                      |
+| `message` | `Message must be 5000 characters or fewer.` |
 
 A body that cannot be decoded returns these messages instead of field errors:
 
@@ -214,7 +218,6 @@ SES error code only, and the submitter content never reaches the log.
 | `email` length    | 254     |
 | `subject` length  | 200     |
 | `message` length  | 5000    |
-| `honeypot` length | 100     |
 | Request body size | 32768 B |
 | Function timeout  | 10 s    |
 
