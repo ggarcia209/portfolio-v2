@@ -122,6 +122,7 @@ export function writeZip(source, output) {
     if (error?.code === 'ENOENT') {
       throw new Error(
         'The zip binary is not on the PATH. Install zip before packaging.',
+        { cause: error },
       );
     }
 
