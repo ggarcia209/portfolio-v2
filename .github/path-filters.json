@@ -1,0 +1,36 @@
+{
+  "frontend": [
+    "src/**",
+    "public/**",
+    "docs/design/**",
+    "astro.config.mjs",
+    "tsconfig.json",
+    "eslint.config.js",
+    "vitest.config.ts",
+    "starwind.config.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "Makefile",
+    ".nvmrc",
+    ".prettierrc.json",
+    ".prettierignore"
+  ],
+  "backend": [
+    "service/**",
+    "cmd/**",
+    "internal/**",
+    "pkg/**",
+    "**/go.mod",
+    "**/go.sum",
+    ".golangci.yml",
+    "deployment.yaml"
+  ],
+  "shared": [
+    ".github/**",
+    ".npmrc",
+    "pnpm-workspace.yaml",
+    "docs/planning/**",
+    "PROJECT.md",
+    ".trivyignore.yaml"
+  ]
+}

@@ -172,8 +172,8 @@ jobs:
           done
           exit 1
 
-  # Change detection. Runs only after both security gates pass, so a gate failure
-  # skips this job and every job that reads its flags.
+  # Change detection. Runs only after both security gates pass, so a gate
+  # failure skips this job and every job that reads its flags.
   changes:
     name: Change detection
     runs-on: ubuntu-24.04
@@ -181,8 +181,6 @@ jobs:
     needs: [semgrep, trivy]
     permissions:
       contents: read
-      pull-requests: read
-    # Both flags read the shared filter, so a shared path sets both of them.
     outputs:
       frontend: ${{ steps.flags.outputs.frontend }}
       backend: ${{ steps.flags.outputs.backend }}
@@ -191,81 +189,26 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The filters are the single source of truth for which side a path belongs
-      # to. A shared path sets both flags.
-      - name: Detect the changed paths
-        id: filter
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          # On a push the ref names the branch pushed to, so paths-filter diffs
-          # the pushed range against the previous commit instead of walking back
-          # to the merge base. A pull request takes its base from the event and
-          # ignores this input, so it stays empty there.
-          base: ${{ github.event_name == 'push' && github.ref || '' }}
-          filters: |
-            frontend:
-              - 'src/**'
-              - 'public/**'
-              - 'docs/design/**'
-              - 'astro.config.mjs'
-              - 'tsconfig.json'
-              - 'eslint.config.js'
-              - 'vitest.config.ts'
-              - 'starwind.config.json'
-              - 'package.json'
-              - 'pnpm-lock.yaml'
-              - 'Makefile'
-              - '.nvmrc'
-              - '.prettierrc.json'
-              - '.prettierignore'
-            backend:
-              - 'service/**'
-              - 'cmd/**'
-              - 'internal/**'
-              - 'pkg/**'
-              - '**/go.mod'
-              - '**/go.sum'
-              - '.golangci.yml'
-              - 'deployment.yaml'
-            shared:
-              - '.github/**'
-              - '.npmrc'
-              - 'pnpm-workspace.yaml'
-              - 'docs/planning/**'
-              - 'PROJECT.md'
-              - '.trivyignore.yaml'
-      # A shared path applies to both sides, so each flag is its own filter or
-      # the shared one. The summary makes the decision readable in the run.
+          # The diff runs against the base commit, so the clone needs it: the
+          # base branch tip for a pull request, the previous tip on main for a
+          # push.
+          fetch-depth: 0
+      # dorny/paths-filter would do this, but it matches a commit against a 40
+      # character SHA-1 and this repository uses the SHA-256 object format, so
+      # on a push it cannot resolve the base commit and the job fails. The
+      # pattern lists live in .github/path-filters.json instead.
       - name: Set the change flags
         id: flags
         shell: bash
         env:
-          CHANGED_FRONTEND: ${{ steps.filter.outputs.frontend }}
-          CHANGED_BACKEND: ${{ steps.filter.outputs.backend }}
-          CHANGED_SHARED: ${{ steps.filter.outputs.shared }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          if [[ $CHANGED_FRONTEND == true || $CHANGED_SHARED == true ]]; then
-            frontend=true
+          if git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            git diff --name-only "$BASE" HEAD
           else
-            frontend=false
-          fi
-          if [[ $CHANGED_BACKEND == true || $CHANGED_SHARED == true ]]; then
-            backend=true
-          else
-            backend=false
-          fi
-          {
-            echo "frontend=$frontend"
-            echo "backend=$backend"
-          } >> "$GITHUB_OUTPUT"
-          {
-            echo '### Change detection'
-            echo ''
-            echo '| Flag | Value |'
-            echo '| --- | --- |'
-            echo "| frontend | $frontend |"
-            echo "| backend | $backend |"
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "base commit ${BASE} is not in the clone; treating every tracked path as changed" >&2
+            git ls-files
+          fi | node .github/scripts/change-flags.mjs
 
   # Frontend jobs. Each one runs only when change detection set the frontend
   # flag. Every job restores the pnpm store keyed on the lockfile, which the
