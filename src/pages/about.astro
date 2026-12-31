@@ -28,8 +28,14 @@ const rendered = await Promise.all(
 const profileImage =
   'https://d2bus5irtau496.cloudfront.net/web/img/index/me.jpeg';
 
+/**
+ * `01-elevator-pitch` → `elevator-pitch`. One id form for the section, its
+ * heading and the menu link to it, so the three can never drift apart.
+ */
+const anchor = (id: string) => id.split('-').slice(1).join('-');
+
 const menuItems = sections.map((section) => ({
-  href: `#${section.id.split('-').slice(1).join('-')}`,
+  href: `#${anchor(section.id)}`,
   label: section.data.title,
 }));
 ---
@@ -39,7 +45,7 @@ const menuItems = sections.map((section) => ({
   description="Gilberto Garcia's background, from the Central Valley to software engineering."
   currentPath="/about"
 >
-  <PageHero heading="About Me" />
+  <PageHero heading="About Me" headingId="about-heading" />
 
   <Section labelledBy="about-heading" size="sm" container="prose">
     <Box class="rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]">
@@ -68,18 +74,15 @@ const menuItems = sections.map((section) => ({
     </Box>
   </Section>
 
-  <Section labelledBy="about-sections" size="sm" container="default">
+  {/* The menu's own <nav> carries the name, so the wrapping section has none. */}
+  <Section size="sm" container="default">
     <NavMenu label="Jump to section" items={menuItems} />
   </Section>
 
   {rendered.map((section) => (
     <>
-      <Section
-        size="sm"
-        container="default"
-        labelledBy={`section-${section.id}`}
-      >
-        <SectionHeading id={`section-${section.id}`}>
+      <Section size="sm" container="default" labelledBy={anchor(section.id)}>
+        <SectionHeading id={anchor(section.id)}>
           {section.data.title}
         </SectionHeading>
         <Box class="prose mt-stack-md max-w-none">

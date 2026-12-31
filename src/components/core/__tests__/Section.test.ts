@@ -15,4 +15,9 @@ describe('Section', () => {
       await renderAstro(Section, { labelledBy: 'work', container: 'wide' }),
     ).toContain('max-w-wide');
   });
+
+  it('omits aria-labelledby when no heading names the section', async () => {
+    // Better an unnamed region than one pointing at an id nothing renders.
+    expect(await renderAstro(Section, {})).not.toContain('aria-labelledby');
+  });
 });

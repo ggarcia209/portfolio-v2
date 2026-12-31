@@ -9,17 +9,11 @@ import Text from '../components/core/Text.astro';
 import PageHero from '../components/site/PageHero.astro';
 import ResourceCard from '../components/site/ResourceCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const topicTitles = {
-  'software-engineering': 'Software Engineering',
-  'personal-growth': 'Personal Growth',
-  finance: 'Finance',
-  'health-and-fitness': 'Health and Fitness',
-} as const;
+import { resourceTopicTitles, resourceTopics } from '../content/schemas';
 
 const resources = await getCollection('resources');
-const topics = Object.keys(topicTitles) as (keyof typeof topicTitles)[];
-const resourcesFor = (topic: keyof typeof topicTitles) =>
+const topics = resourceTopics;
+const resourcesFor = (topic: (typeof resourceTopics)[number]) =>
   resources.filter((resource) => resource.data.topic === topic);
 ---
 
@@ -28,9 +22,16 @@ const resourcesFor = (topic: keyof typeof topicTitles) =>
   description="Books and websites I used to learn software engineering, personal growth, finance and fitness."
   currentPath="/resources"
 >
-  <PageHero heading="Resources" subtitle="There's always more to learn!" />
+  <PageHero
+    heading="Resources"
+    headingId="resources-heading"
+    subtitle="There's always more to learn!"
+  />
 
-  <Section labelledBy="resources-intro" size="sm" container="prose">
+  {/* No heading names this aside, so the section carries no aria-labelledby:
+      pointing it at the disclaimer would make a 400-character paragraph the
+      region's name. */}
+  <Section size="sm" container="prose">
     <Box class="prose">
       <Text as="p" id="resources-intro" size="none" tone="none" class="note">
         The lists below contain the resources I used to help me on my
@@ -44,7 +45,7 @@ const resourcesFor = (topic: keyof typeof topicTitles) =>
 
   {topics.map((topic) => (
     <Section labelledBy={topic} size="md" container="wide">
-      <SectionHeading id={topic}>{topicTitles[topic]}</SectionHeading>
+      <SectionHeading id={topic}>{resourceTopicTitles[topic]}</SectionHeading>
       <Grid class="mt-stack-lg">
         {resourcesFor(topic).map((resource) => (
           <ResourceCard

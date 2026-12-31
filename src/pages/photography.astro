@@ -10,12 +10,7 @@ import PhotoGallery from '../components/site/PhotoGallery.astro';
 import NavMenu from '../components/site/NavMenu.astro';
 import PageHero from '../components/site/PageHero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const themeTitles = {
-  'current-events': 'Current Events',
-  people: 'People',
-  places: 'Places',
-} as const;
+import { photoThemeTitles, photoThemes } from '../content/schemas';
 
 const collections = (await getCollection('photoCollections')).sort(
   (a, b) => a.data.order - b.data.order,
@@ -33,7 +28,7 @@ const menuItems = collections.map((collection) => ({
   label: collection.data.title,
 }));
 
-const themes = Object.keys(themeTitles) as (keyof typeof themeTitles)[];
+const themes = photoThemes;
 ---
 
 <BaseLayout
@@ -43,6 +38,7 @@ const themes = Object.keys(themeTitles) as (keyof typeof themeTitles)[];
 >
   <PageHero
     heading="Photography"
+    headingId="photography-heading"
     subtitle="Welcome to my photography page! I've curated some of my favorite work below. Enjoy!"
   />
 
@@ -52,7 +48,7 @@ const themes = Object.keys(themeTitles) as (keyof typeof themeTitles)[];
 
   {themes.map((theme) => (
     <Section labelledBy={theme} size="md" container="wide">
-      <SectionHeading id={theme}>{themeTitles[theme]}</SectionHeading>
+      <SectionHeading id={theme}>{photoThemeTitles[theme]}</SectionHeading>
       {collections
         .filter((collection) => collection.data.theme === theme)
         .map((collection) => (

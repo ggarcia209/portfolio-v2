@@ -8,11 +8,15 @@ interface Props {
   heading: string;
   /** Line under the heading, on the page surface. */
   subtitle?: string;
-  /** Id for the heading, so a section can point at it. */
-  headingId?: string;
+  /**
+   * Id for the heading, so a section can point its `aria-labelledby` at it.
+   * Required: the h1 is always the page's heading, and a defaulted id silently
+   * makes every reference to it dangle.
+   */
+  headingId: string;
 }
 
-const { heading, subtitle, headingId = 'page-heading' } = Astro.props;
+const { heading, subtitle, headingId } = Astro.props;
 ---
 
 <Box as="section" class="py-section-y-sm">

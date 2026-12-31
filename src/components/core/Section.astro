@@ -2,8 +2,12 @@
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'section'> {
-  /** Id of the heading that names this section. Required: a section always has an accessible name. */
-  labelledBy: string;
+  /**
+   * Id of the heading that names this section. Omit it only when the content
+   * carries its own name — a nav landmark, say. A value that names no element
+   * in the document is a dangling reference, so pass a heading id you render.
+   */
+  labelledBy?: string;
   /** Vertical rhythm. */
   size?: 'sm' | 'md' | 'lg';
   /** Container width the content sits in. */
