@@ -6,21 +6,78 @@ import Text from '../core/Text.astro';
 interface Props {
   /** Name and role line under the quotation. */
   attribution?: string;
-  /** Optional credit link, e.g. AngelList.co. */
+  /** Optional credit link, printed after the attribution. */
   source?: { label: string; href: string };
   /** Centre the quotation. Used when the quote sits in a page hero or a card. */
   centered?: boolean;
   /**
-   * `hero` reads the light-on-photograph tokens, for a quote over the hero
-   * image. `pull` reads the card intro pull-quote tokens: larger, on the
-   * heading ink.
+   * Which set of quote tokens to read. `hero` is the light-on-photograph set
+   * for a quote over the hero image; `pull` is the card intro's pull quote —
+   * larger, italic, on the heading ink.
    */
-  variant?: 'default' | 'hero' | 'pull';
+  variant?: QuoteVariant;
   /** One entry per paragraph. */
   paragraphs?: string[];
   /** Class for the figure. */
   class?: string;
 }
+
+type QuoteVariant = 'default' | 'hero' | 'pull';
+
+/**
+ * The token set each variant reads, in one table.
+ *
+ * The three variants are mutually exclusive — two booleans and three ternaries
+ * said otherwise and had to be kept aligned by hand. A missing key in this
+ * object is a type error, so a new variant cannot half-exist.
+ */
+const VARIANTS: Record<
+  QuoteVariant,
+  {
+    /** Colour of the quotation itself. */
+    color: string;
+    /** Type size of the quotation. */
+    size: string;
+    /** Leading and style of the quotation, when the variant sets its own. */
+    leading: string | null;
+    /** Text scale of the attribution line. */
+    attributionSize: 'small' | 'body-lg' | 'none';
+    /** Colour of the attribution line. */
+    attributionColor: string;
+    /** Colour of the credit link, when the variant overrides it. */
+    linkColor: string | undefined;
+    /** Whether the attribution takes the quotation's own size. */
+    attributionSharesSize: boolean;
+  }
+> = {
+  default: {
+    color: 'text-[color:var(--quote-fg)]',
+    size: 'text-[length:var(--quote-font-size)]',
+    leading: null,
+    attributionSize: 'small',
+    attributionColor: 'text-[color:var(--quote-attribution)]',
+    linkColor: undefined,
+    attributionSharesSize: false,
+  },
+  hero: {
+    color: 'text-[color:var(--color-hero-foreground)]',
+    size: 'text-[length:var(--hero-quote-size)]',
+    leading: null,
+    attributionSize: 'none',
+    attributionColor: 'text-[color:var(--color-hero-muted-foreground)]',
+    linkColor: 'text-[color:var(--color-hero-foreground)]',
+    attributionSharesSize: true,
+  },
+  pull: {
+    color: 'text-[color:var(--card-intro-quote-fg)]',
+    size: 'text-[length:var(--card-intro-quote-size)]',
+    leading: 'leading-[var(--card-intro-quote-line-height)] italic',
+    attributionSize: 'body-lg',
+    attributionColor: 'text-[color:var(--quote-attribution)]',
+    linkColor: undefined,
+    attributionSharesSize: false,
+  },
+};
 
 const {
   attribution,
@@ -31,24 +88,15 @@ const {
   class: className,
 } = Astro.props;
 
-const isHero = variant === 'hero';
-const isPull = variant === 'pull';
-const quoteColor = isHero
-  ? 'text-[color:var(--color-hero-foreground)]'
-  : isPull
-    ? 'text-[color:var(--card-intro-quote-fg)]'
-    : 'text-[color:var(--quote-fg)]';
-const attributionColor = isHero
-  ? 'text-[color:var(--color-hero-muted-foreground)]'
-  : 'text-[color:var(--quote-attribution)]';
-const quoteSize = isHero
-  ? 'text-[length:var(--hero-quote-size)]'
-  : isPull
-    ? 'text-[length:var(--card-intro-quote-size)]'
-    : 'text-[length:var(--quote-font-size)]';
-const quoteLeading = isPull
-  ? 'leading-[var(--card-intro-quote-line-height)] italic'
-  : null;
+const {
+  color: quoteColor,
+  size: quoteSize,
+  leading: quoteLeading,
+  attributionSize,
+  attributionColor,
+  linkColor,
+  attributionSharesSize,
+} = VARIANTS[variant];
 ---
 
 <Box
@@ -80,11 +128,11 @@ const quoteLeading = isPull
   {(attribution ?? source) && (
     <Text
       as="figcaption"
-      size={isHero ? 'none' : isPull ? 'body-lg' : 'small'}
+      size={attributionSize}
       tone="none"
       class:list={[
         'mt-stack-sm',
-        isHero ? quoteSize : null,
+        attributionSharesSize ? quoteSize : null,
         attributionColor,
         centered ? 'text-center' : 'pl-stack-md',
       ]}
@@ -93,12 +141,7 @@ const quoteLeading = isPull
       {source && (
         <>
           {' ('}
-          <Link
-            href={source.href}
-            class={
-              isHero ? 'text-[color:var(--color-hero-foreground)]' : undefined
-            }
-          >
+          <Link href={source.href} class={linkColor}>
             {source.label}
           </Link>
           {')'}
