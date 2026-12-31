@@ -1,0 +1,83 @@
+import { z } from 'astro/zod';
+
+/**
+ * Zod schemas for the content collections.
+ *
+ * They live here rather than inline in `src/content.config.ts` so a unit test
+ * can validate an entry — valid or invalid — without the Astro content layer.
+ * `content.config.ts` attaches them to the collections, and Astro validates
+ * every entry against them at build time.
+ */
+
+/** Topics the Resources page groups by, matching the v1 page. */
+export const resourceTopics = [
+  'software-engineering',
+  'personal-growth',
+  'finance',
+  'health-and-fitness',
+] as const;
+
+/** Types of resource the Resources page lists. */
+export const resourceTypes = ['book', 'website'] as const;
+
+const slug = z
+  .string()
+  .min(1)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'must be a lowercase slug');
+
+/** A photograph, with the dimensions its tile reserves. */
+export const photoSchema = z.object({
+  src: z.url(),
+  alt: z.string().min(1),
+  title: z.string().min(1),
+  /** Id of the photoCollections entry this photo belongs to. */
+  collection: slug,
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+
+/** A gallery collection: what the Photography page lists. */
+export const photoCollectionSchema = z.object({
+  title: z.string().min(1),
+  slug,
+  description: z.string().min(1),
+  /** Cover image, with its dimensions. */
+  cover: z.object({
+    src: z.url(),
+    alt: z.string().min(1),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+  }),
+});
+
+/** A book or website on the Resources page. */
+export const resourceSchema = z.object({
+  title: z.string().min(1),
+  url: z.url(),
+  type: z.enum(resourceTypes),
+  topic: z.enum(resourceTopics),
+  description: z.string().min(1),
+});
+
+/** One role in the professional history. */
+export const resumeSchema = z.object({
+  role: z.string().min(1),
+  organization: z.string().min(1),
+  /** Free-form period, e.g. "2019 - 2021", as it reads on the page. */
+  period: z.string().min(1),
+  highlights: z.array(z.string().min(1)).min(1),
+});
+
+/** A preserved quotation. */
+export const quoteSchema = z.object({
+  /** One entry per paragraph, so a multi-paragraph quotation stays intact. */
+  text: z.array(z.string().min(1)).min(1),
+  attribution: z.string().min(1),
+  /** Optional credit link printed after the attribution. */
+  source: z
+    .object({
+      label: z.string().min(1),
+      href: z.url(),
+    })
+    .optional(),
+});

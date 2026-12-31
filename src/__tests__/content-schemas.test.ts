@@ -1,0 +1,222 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  photoCollectionSchema,
+  photoSchema,
+  quoteSchema,
+  resourceSchema,
+  resumeSchema,
+} from '../content/schemas';
+
+const contentDir = join(import.meta.dirname, '..', 'content');
+
+const entries = (collection: string): Record<string, unknown>[] =>
+  readdirSync(join(contentDir, collection))
+    .filter((file) => file.endsWith('.json'))
+    .map(
+      (file) =>
+        JSON.parse(
+          readFileSync(join(contentDir, collection, file), 'utf8'),
+        ) as Record<string, unknown>,
+    );
+
+interface SafeParseOutcome {
+  success: boolean;
+  error?: { issues: { path: PropertyKey[] }[] };
+}
+
+/** The dotted path of the first issue, e.g. `cover.alt`. */
+const firstIssuePath = (result: SafeParseOutcome): string =>
+  (result.error?.issues[0]?.path ?? []).map(String).join('.');
+
+describe('photos schema', () => {
+  const photo = {
+    src: 'https://example.test/photo.jpg',
+    alt: 'A portrait',
+    title: 'Portrait',
+    collection: 'portraits',
+    width: 1200,
+    height: 900,
+  };
+
+  it('accepts a complete photograph', () => {
+    expect(photoSchema.safeParse(photo).success).toBe(true);
+  });
+
+  it('names the missing field', () => {
+    const { alt, ...withoutAlt } = photo;
+    expect(alt).toBe('A portrait');
+    const result = photoSchema.safeParse(withoutAlt);
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('alt');
+  });
+
+  it('rejects a src that is not a URL', () => {
+    const result = photoSchema.safeParse({ ...photo, src: 'photo.jpg' });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('src');
+  });
+
+  it('rejects dimensions that are not positive integers', () => {
+    expect(photoSchema.safeParse({ ...photo, width: 0 }).success).toBe(false);
+    expect(photoSchema.safeParse({ ...photo, height: 12.5 }).success).toBe(
+      false,
+    );
+  });
+
+  it('rejects a collection id that is not a slug', () => {
+    const result = photoSchema.safeParse({
+      ...photo,
+      collection: 'Portraits 2024',
+    });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('collection');
+  });
+});
+
+describe('photoCollections schema', () => {
+  const collection = {
+    title: 'Portraits',
+    slug: 'portraits',
+    description: 'People photographed on the street.',
+    cover: {
+      src: 'https://example.test/cover.jpg',
+      alt: 'A street portrait',
+      width: 1600,
+      height: 1200,
+    },
+  };
+
+  it('accepts a collection with a cover', () => {
+    expect(photoCollectionSchema.safeParse(collection).success).toBe(true);
+  });
+
+  it('names a missing cover field', () => {
+    const result = photoCollectionSchema.safeParse({
+      ...collection,
+      cover: { src: collection.cover.src, alt: '', width: 10, height: 10 },
+    });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('cover.alt');
+  });
+});
+
+describe('resources schema', () => {
+  const resource = {
+    title: 'The Go Programming Language',
+    url: 'https://www.gopl.io/',
+    type: 'book',
+    topic: 'software-engineering',
+    description: 'A practical guide to writing Go.',
+  };
+
+  it('accepts a book', () => {
+    expect(resourceSchema.safeParse(resource).success).toBe(true);
+  });
+
+  it('accepts a website', () => {
+    expect(
+      resourceSchema.safeParse({ ...resource, type: 'website' }).success,
+    ).toBe(true);
+  });
+
+  it('rejects an unknown type and names the field', () => {
+    const result = resourceSchema.safeParse({ ...resource, type: 'podcast' });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('type');
+  });
+
+  it('rejects an unknown topic and names the field', () => {
+    const result = resourceSchema.safeParse({ ...resource, topic: 'cooking' });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('topic');
+  });
+});
+
+describe('resume schema', () => {
+  const role = {
+    role: 'Software Engineer',
+    organization: 'Uber Technologies, Inc.',
+    period: '2019 - 2021',
+    highlights: ['Built internal legal team apps.'],
+  };
+
+  it('accepts a role with highlights', () => {
+    expect(resumeSchema.safeParse(role).success).toBe(true);
+  });
+
+  it('requires at least one highlight', () => {
+    const result = resumeSchema.safeParse({ ...role, highlights: [] });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('highlights');
+  });
+});
+
+describe('quotes schema', () => {
+  it('accepts a quote with an attribution and optional source', () => {
+    const result = quoteSchema.safeParse({
+      text: ['A line worth keeping.'],
+      attribution: '- Someone',
+      source: {
+        label: 'AngelList.co',
+        href: 'https://angel.co/u/gilbertogarcia209',
+      },
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('requires text and names the field', () => {
+    const result = quoteSchema.safeParse({ attribution: '- Someone' });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('text');
+  });
+});
+
+describe('content on disk', () => {
+  it('holds both preserved quotes verbatim', () => {
+    const quotes = entries('quotes').map((quote) => quoteSchema.parse(quote));
+    const about = quotes.find((quote) =>
+      quote.attribution.includes('Malcom X'),
+    );
+    const home = quotes.find((quote) =>
+      quote.attribution.includes('David Tian'),
+    );
+
+    expect(about?.text.join(' ')).toBe(
+      '"The future belongs to those who prepare for it today"',
+    );
+    expect(about?.attribution).toBe('- Malcom X');
+
+    expect(home?.text).toHaveLength(3);
+    expect(home?.text[2]).toBe(
+      'Having worked with him at Uber, I highly recommend Gilberto as a software engineer!"',
+    );
+    expect(home?.attribution).toBe(
+      '- David Tian, Senior Software Engineer, Uber Technologies, Inc.',
+    );
+    expect(home?.source?.href).toBe('https://angel.co/u/gilbertogarcia209');
+  });
+
+  it('validates every entry on disk against its schema', () => {
+    const schemas = {
+      photos: photoSchema,
+      'photo-collections': photoCollectionSchema,
+      resources: resourceSchema,
+      resume: resumeSchema,
+      quotes: quoteSchema,
+    } as const;
+
+    for (const [collection, schema] of Object.entries(schemas)) {
+      for (const entry of entries(collection)) {
+        const result = schema.safeParse(entry);
+        expect(
+          result.success,
+          `${collection} entry failed: ${JSON.stringify(result.error?.issues ?? [])}`,
+        ).toBe(true);
+      }
+    }
+  });
+});
