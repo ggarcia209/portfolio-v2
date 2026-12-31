@@ -46,11 +46,10 @@ export const readText = (path: string): string => readFileSync(path, 'utf8');
 
 export const documents = readdirSync(workflowDir)
   .filter((name) => /\.ya?ml$/.test(name))
-  .map((name) => ({
-    name,
-    text: readText(join(workflowDir, name)),
-    doc: parse(readText(join(workflowDir, name))) as Workflow,
-  }));
+  .map((name) => {
+    const text = readText(join(workflowDir, name));
+    return { name, text, doc: parse(text) as Workflow };
+  });
 
 // A composite action carries the same pin rule as a workflow.
 export const actions = readdirSync(actionsDir)
