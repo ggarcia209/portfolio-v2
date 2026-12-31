@@ -3,6 +3,7 @@
     "src/**",
     "public/**",
     "docs/design/**",
+    "scripts/**",
     "astro.config.mjs",
     "tsconfig.json",
     "eslint.config.js",
@@ -16,6 +17,7 @@
     ".prettierignore"
   ],
   "backend": [
+    "backend/**",
     "service/**",
     "cmd/**",
     "internal/**",

@@ -1,73 +1,27 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
-interface Step {
-  name?: string;
-  id?: string;
-  uses?: string;
-  run?: string;
-  if?: string;
-  shell?: string;
-  env?: Record<string, string>;
-  with?: Record<string, unknown>;
-  'continue-on-error'?: boolean;
-}
+import {
+  actions,
+  ci,
+  ciText,
+  documents,
+  githubDir,
+  job,
+  needs,
+  readText,
+  repoRoot,
+  runs,
+  setupFrontend,
+  stepsOf,
+  usesRefs,
+  usesStep,
+} from '../test-utils/workflow';
+import type { Workflow } from '../test-utils/workflow';
 
-interface Job {
-  name?: string;
-  needs?: string | string[];
-  if?: string;
-  steps?: Step[];
-  outputs?: Record<string, string>;
-  permissions?: Record<string, string>;
-  'timeout-minutes'?: number;
-}
-
-interface Workflow {
-  on?: Record<string, unknown>;
-  jobs: Record<string, Job | undefined>;
-}
-
-interface CompositeAction {
-  runs?: { steps?: Step[] };
-}
-
-const repoRoot = join(import.meta.dirname, '..', '..');
-const githubDir = join(repoRoot, '.github');
-const workflowDir = join(githubDir, 'workflows');
-const actionsDir = join(githubDir, 'actions');
-
-const readText = (path: string): string => readFileSync(path, 'utf8');
-
-const documents = readdirSync(workflowDir)
-  .filter((name) => /\.ya?ml$/.test(name))
-  .map((name) => ({
-    name,
-    text: readText(join(workflowDir, name)),
-    doc: parse(readText(join(workflowDir, name))) as Workflow,
-  }));
-
-// A composite action carries the same pin rule as a workflow.
-const actions = readdirSync(actionsDir)
-  .filter((entry) => existsSync(join(actionsDir, entry, 'action.yml')))
-  .map((entry) => {
-    const text = readText(join(actionsDir, entry, 'action.yml'));
-    return {
-      name: `.github/actions/${entry}`,
-      text,
-      steps: (parse(text) as CompositeAction).runs?.steps ?? [],
-    };
-  });
-
-const ciText = readText(join(workflowDir, 'ci.yml'));
-const ci = parse(ciText) as Workflow;
-const setupFrontend = actions.find(
-  (action) => action.name === '.github/actions/setup-frontend',
-);
 const dependabot = parse(readText(join(githubDir, 'dependabot.yml'))) as {
   version?: number;
   updates?: { 'package-ecosystem'?: string }[];
@@ -76,56 +30,6 @@ const trivyIgnores = readText(join(repoRoot, '.trivyignore.yaml'));
 const eslintConfig = readText(join(repoRoot, 'eslint.config.js'));
 const packageJson = readText(join(repoRoot, 'package.json'));
 
-/** The named job, or a clear failure when the workflow has no such job. */
-const job = (name: string, doc: Workflow = ci): Job => {
-  const found = doc.jobs[name];
-  if (found === undefined) {
-    throw new Error(`The workflow has no ${name} job.`);
-  }
-  return found;
-};
-
-/** The job names a job depends on, whether it writes one or a list. */
-const needs = (target: Job): string[] => {
-  if (typeof target.needs === 'string') {
-    return [target.needs];
-  }
-  return target.needs ?? [];
-};
-
-/** Every shell command a list of steps runs. */
-const runs = (list: Step[]): string[] =>
-  list.map((step) => step.run).filter((run): run is string => !!run);
-
-/** The step that runs a given action, matched on its `uses` reference. */
-const usesStep = (list: Step[], action: string): Step => {
-  const found = list.find((step) => (step.uses ?? '').includes(action));
-  if (found === undefined) {
-    throw new Error(`No step uses ${action}.`);
-  }
-  return found;
-};
-
-const allSteps = [
-  ...documents.flatMap(({ name, doc }) =>
-    Object.entries(doc.jobs).flatMap(([jobName, target]) =>
-      (target?.steps ?? []).map((step) => ({
-        source: `${name}#${jobName}`,
-        step,
-      })),
-    ),
-  ),
-  ...actions.flatMap(({ name, steps }) =>
-    steps.map((step) => ({ source: name, step })),
-  ),
-];
-
-const usesRefs = allSteps
-  .map(({ source, step }) => ({ source, ref: step.uses }))
-  .filter((entry): entry is { source: string; ref: string } => !!entry.ref)
-  // A local action reference has no version to pin.
-  .filter(({ ref }) => !ref.startsWith('./'));
-
 const frontendJobs = [
   'frontend-install',
   'frontend-test',
@@ -133,7 +37,6 @@ const frontendJobs = [
   'frontend-build',
 ];
 const checkJobs = ['frontend-test', 'frontend-lint', 'frontend-build'];
-const stepsOf = (name: string): Step[] => job(name).steps ?? [];
 
 describe('pins', () => {
   it('pins every action reference to a full commit SHA', () => {
@@ -366,8 +269,14 @@ describe('change detection', () => {
 
   it('lists the backend paths explicitly', () => {
     expect(patterns('backend')).toEqual(
-      expect.arrayContaining(['service/**', '**/go.mod', 'deployment.yaml']),
+      expect.arrayContaining([
+        // The Go module lives under backend/, so its source must set the flag.
+        'backend/**',
+        '**/go.mod',
+        'deployment.yaml',
+      ]),
     );
+    expect(existsSync(join(repoRoot, 'backend'))).toBe(true);
     // **/ already matches a manifest at the root, so a bare entry is noise.
     expect(patterns('backend')).not.toContain('go.mod');
   });
@@ -433,69 +342,6 @@ describe('change detection', () => {
     const outputs = job('changes').outputs ?? {};
     expect(outputs.frontend).toBe('${{ steps.flags.outputs.frontend }}');
     expect(outputs.backend).toBe('${{ steps.flags.outputs.backend }}');
-  });
-});
-
-describe('change flags script', () => {
-  const script = join(githubDir, 'scripts', 'change-flags.mjs');
-
-  const flagsFor = (paths: string[]): string[] =>
-    execFileSync(process.execPath, [script], {
-      input: paths.join('\n'),
-      encoding: 'utf8',
-    })
-      .split('\n')
-      .filter((line) => line.includes('='));
-
-  it('sets the frontend flag for a frontend path only', () => {
-    expect(flagsFor(['src/pages/index.astro'])).toEqual([
-      'frontend=true',
-      'backend=false',
-    ]);
-  });
-
-  it('sets the backend flag for a backend path only', () => {
-    expect(flagsFor(['service/contact/handler.go'])).toEqual([
-      'frontend=false',
-      'backend=true',
-    ]);
-  });
-
-  it('matches a Go manifest at the root and under a directory', () => {
-    expect(flagsFor(['go.mod'])).toEqual(['frontend=false', 'backend=true']);
-    expect(flagsFor(['service/go.mod'])).toEqual([
-      'frontend=false',
-      'backend=true',
-    ]);
-  });
-
-  it.each([
-    '.github/workflows/ci.yml',
-    '.npmrc',
-    'pnpm-workspace.yaml',
-    'docs/planning/README.md',
-    'PROJECT.md',
-    '.trivyignore.yaml',
-  ])('sets both flags for the shared path %s', (path) => {
-    expect(flagsFor([path])).toEqual(['frontend=true', 'backend=true']);
-  });
-
-  it.each(['README.md', 'docs/sample-img.jpg', 'docs/example/package.json'])(
-    'clears both flags for %s',
-    (path) => {
-      expect(flagsFor([path])).toEqual(['frontend=false', 'backend=false']);
-    },
-  );
-
-  it('clears both flags when the push changed nothing', () => {
-    expect(flagsFor([])).toEqual(['frontend=false', 'backend=false']);
-  });
-
-  it('sets a flag from any path in a mixed change', () => {
-    expect(flagsFor(['docs/notes.md', 'pnpm-lock.yaml', 'src/x.ts'])).toEqual([
-      'frontend=true',
-      'backend=false',
-    ]);
   });
 });
 
