@@ -22,8 +22,11 @@ const collections = (await getCollection('photoCollections')).sort(
 );
 const photos = await getCollection('photos');
 
+/** The photos of one collection, in their `order` — never in file order. */
 const photosFor = (slug: string) =>
-  photos.filter((photo) => photo.data.collection === slug);
+  photos
+    .filter((photo) => photo.data.collection === slug)
+    .sort((a, b) => a.data.order - b.data.order);
 
 const menuItems = collections.map((collection) => ({
   href: `#${collection.data.slug}`,

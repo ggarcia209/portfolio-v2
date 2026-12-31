@@ -35,6 +35,8 @@ export const photoSchema = z.object({
   title: z.string().min(1),
   /** Id of the photoCollections entry this photo belongs to. */
   collection: slug,
+  /** Position within its own collection; restarts at 1 for every collection. */
+  order: z.number().int().positive(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
 });

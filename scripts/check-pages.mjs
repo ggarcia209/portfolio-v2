@@ -207,6 +207,27 @@ expect(
   photography.includes('href="#treasure-island"'),
 );
 
+// Photos are ordered by their own `order`, not by the order of the files.
+// Each collection restarts at 1, so the sequence of thumbnails per collection
+// must read 1, 2, 3, … in the built page.
+const numbered = [
+  ...photography.matchAll(/Open ([^"]+), photograph (\d+) full size/g),
+].map((match) => ({ title: match[1], number: Number(match[2]) }));
+const numbersByTitle = new Map();
+for (const { title, number } of numbered) {
+  const numbers = numbersByTitle.get(title) ?? [];
+  numbers.push(number);
+  numbersByTitle.set(title, numbers);
+}
+expect(
+  'photography: thumbnails render in each photograph’s order',
+  numbersByTitle.size > 0 &&
+    [...numbersByTitle].every(([, numbers]) =>
+      numbers.every((number, index) => number === index + 1),
+    ),
+  `${numbersByTitle.size} collections numbered from 1`,
+);
+
 // GC-19 — About Me: the preserved quote and the ten v1 sections in order.
 const about = page('about');
 expect(

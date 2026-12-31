@@ -38,6 +38,7 @@ describe('photos schema', () => {
     alt: 'A portrait',
     title: 'Portrait',
     collection: 'portraits',
+    order: 1,
     width: 1200,
     height: 900,
   };
@@ -74,6 +75,44 @@ describe('photos schema', () => {
     });
     expect(result.success).toBe(false);
     expect(firstIssuePath(result)).toBe('collection');
+  });
+
+  it('rejects an order that is not a positive integer', () => {
+    expect(photoSchema.safeParse({ ...photo, order: 0 }).success).toBe(false);
+    expect(photoSchema.safeParse({ ...photo, order: 1.5 }).success).toBe(false);
+    const result = photoSchema.safeParse({ ...photo, order: -1 });
+    expect(result.success).toBe(false);
+    expect(firstIssuePath(result)).toBe('order');
+  });
+});
+
+describe('photo ordering in content', () => {
+  const photos = entries('photos') as {
+    collection: string;
+    order: number;
+  }[];
+
+  const ordersByCollection = new Map<string, number[]>();
+  for (const photo of photos) {
+    const orders = ordersByCollection.get(photo.collection) ?? [];
+    orders.push(photo.order);
+    ordersByCollection.set(photo.collection, orders);
+  }
+
+  it('gives every photograph an order', () => {
+    expect(photos.length).toBe(82);
+    for (const photo of photos) {
+      expect(Number.isInteger(photo.order)).toBe(true);
+      expect(photo.order).toBeGreaterThan(0);
+    }
+  });
+
+  it('numbers each collection from 1 with no gaps or repeats', () => {
+    for (const [collection, orders] of ordersByCollection) {
+      const sorted = [...orders].sort((a, b) => a - b);
+      const expected = sorted.map((_, index) => index + 1);
+      expect(sorted, `${collection} orders`).toEqual(expected);
+    }
   });
 });
 

@@ -3,6 +3,7 @@
   "alt": "Portraits, photograph 1",
   "title": "Portraits 1",
   "collection": "portraits",
+  "order": 1,
   "width": 1200,
   "height": 1500
 }
