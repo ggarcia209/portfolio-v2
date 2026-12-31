@@ -8,7 +8,7 @@ implement it.
 
 | Item             | Value                                         |
 | ---------------- | --------------------------------------------- |
-| Method           | `POST`                                        |
+| Method           | `POST`, and `OPTIONS` for the preflight        |
 | Path             | `/contact/submit`                             |
 | Base URL         | `Outputs.Endpoint` from `deployment.yaml`     |
 | Authentication   | None                                          |
@@ -233,9 +233,35 @@ body and the `Retry-After` header carry its value in `retryAfterSeconds`.
 
 ## CORS
 
-CORS headers are set by API Gateway from the `Globals.Api.Cors` block in
-`deployment.yaml`. The handler sets none. GC-30 narrows the `AllowOrigin` value
-to the production origins.
+The handler owns the CORS response headers. API Gateway carries one origin
+string per stage and cannot reject an unlisted origin, so a preflight is routed
+to the handler, which answers it from the allow list.
+
+| Header                        | Value                                             |
+| ----------------------------- | ------------------------------------------------- |
+| `Access-Control-Allow-Origin` | the request origin, when it is on the allow list   |
+| `Access-Control-Allow-Methods` | `POST, OPTIONS`, on a preflight response          |
+| `Access-Control-Allow-Headers` | `Content-Type`, on a preflight response           |
+| `Access-Control-Allow-Credentials` | never sent                                   |
+| `Vary`                        | `Origin`                                          |
+
+`Access-Control-Allow-Credentials` is absent because the form sends no cookie,
+and a wildcard origin could not pair with it in any case.
+
+The allow list comes from the `AllowedOrigins` parameter of `deployment.yaml`,
+through the `ALLOWED_ORIGINS` environment variable of the `contactSubmit`
+function. The parameter is the single source of truth: the handler refuses to
+start when the list is empty or holds the wildcard.
+
+Outcomes:
+
+- **Preflight from a listed origin:** `204` with the headers above and no body.
+- **Preflight from an origin that is not listed, or from no origin at all:**
+  `403` with the `origin not allowed` body and no CORS header.
+- **Submission from a listed origin:** processed, and the response names the
+  origin.
+- **Submission from an origin that is not listed:** processed, with no CORS
+  header, so the browser withholds the response from the page.
 
 ## Related
 

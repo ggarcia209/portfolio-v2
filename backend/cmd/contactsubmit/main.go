@@ -24,7 +24,12 @@ func buildHandler(getenv func(string) string, sender sesmail.Sender, logger *zap
 		return nil, err
 	}
 
-	return contact.NewHandler(contact.NewService(sender, cfg), logger), nil
+	origins, err := httpapi.NewOriginList(cfg.AllowedOrigins)
+	if err != nil {
+		return nil, err
+	}
+
+	return contact.NewHandler(contact.NewService(sender, cfg), logger, origins), nil
 }
 
 // main starts the Lambda handler.

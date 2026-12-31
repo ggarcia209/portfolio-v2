@@ -28,6 +28,8 @@ const (
 	MessageTooManyRequests = "too many requests"
 	// MessageDeliveryFailed is the body message of a 502 response.
 	MessageDeliveryFailed = "email delivery failed"
+	// MessageOriginNotAllowed is the body message of a 403 response.
+	MessageOriginNotAllowed = "origin not allowed"
 	// MessageWrongType is the field error message of a wrongly typed field.
 	MessageWrongType = "Must be a string."
 )
@@ -41,6 +43,8 @@ func messageFor(statusCode int) string {
 		return MessageBodyTooLarge
 	case http.StatusUnsupportedMediaType:
 		return MessageUnsupportedMediaType
+	case http.StatusForbidden:
+		return MessageOriginNotAllowed
 	case http.StatusTooManyRequests:
 		return MessageTooManyRequests
 	case http.StatusBadGateway:
@@ -63,16 +67,19 @@ type fieldErrorBody struct {
 	Errors  []FieldError `json:"errors"`
 }
 
-// Handler serves POST /contact/submit.
+// Handler serves POST /contact/submit and answers the preflight request that
+// precedes it. The handler owns the CORS headers: API Gateway can carry only one
+// origin string and cannot reject an unlisted one.
 type Handler struct {
 	submitter    Submitter
 	logger       *zap.SugaredLogger
+	origins      httpapi.OriginList
 	maxBodyBytes int64
 }
 
-// NewHandler returns a Handler that passes submissions to submitter. A nil
-// logger discards its output.
-func NewHandler(submitter Submitter, logger *zap.SugaredLogger) *Handler {
+// NewHandler returns a Handler that passes submissions to submitter and answers
+// the preflight of a listed origin. A nil logger discards its output.
+func NewHandler(submitter Submitter, logger *zap.SugaredLogger, origins httpapi.OriginList) *Handler {
 	if logger == nil {
 		logger = zap.NewNop().Sugar()
 	}
@@ -80,12 +87,23 @@ func NewHandler(submitter Submitter, logger *zap.SugaredLogger) *Handler {
 	return &Handler{
 		submitter:    submitter,
 		logger:       logger,
+		origins:      origins,
 		maxBodyBytes: httpapi.MaxBodyBytes,
 	}
 }
 
-// ServeHTTP handles POST /contact/submit.
+// ServeHTTP handles POST /contact/submit and its preflight request.
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodOptions {
+		h.writePreflight(w, r.Header.Get("Origin"))
+
+		return
+	}
+
+	// A listed origin gets its CORS header, any other origin gets none, so a
+	// browser withholds the response from the page.
+	h.origins.WriteHeaders(w, r.Header.Get("Origin"))
+
 	if err := httpapi.RequireJSON(r); err != nil {
 		h.writeFailure(w, http.StatusUnsupportedMediaType)
 
@@ -104,6 +122,19 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.write(w, http.StatusOK, messageBody{Success: true, Message: MessageSuccess})
+}
+
+// writePreflight answers an OPTIONS request: 204 without a body for a listed
+// origin, and 403 for any other origin.
+func (h *Handler) writePreflight(w http.ResponseWriter, origin string) {
+	if h.origins.WritePreflightHeaders(w, origin) {
+		w.WriteHeader(http.StatusNoContent)
+
+		return
+	}
+
+	h.logger.Warnw("contact preflight rejected", zap.String("reason", "origin_not_allowed"))
+	h.writeFailure(w, http.StatusForbidden)
 }
 
 // decode reads the submission from the request body, and writes the failure
