@@ -25,6 +25,8 @@ type failingReader struct{ err error }
 func (r failingReader) Read([]byte) (int, error) { return 0, r.err }
 
 func TestRequireJSON(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name        string
 		contentType string
@@ -67,6 +69,8 @@ func TestRequireJSON(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, "/contact/submit", nil)
 			require.NoError(t, err)
 			request.Header.Set("Content-Type", tt.contentType)
@@ -84,6 +88,8 @@ func TestRequireJSON(t *testing.T) {
 }
 
 func TestDecodeJSON(t *testing.T) {
+	t.Parallel()
+
 	valid := `{"email":"visitor@example.com","subject":"Photography session"}`
 
 	tests := []struct {
@@ -165,6 +171,8 @@ func TestDecodeJSON(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			request, err := http.NewRequestWithContext(
 				t.Context(),
 				http.MethodPost,

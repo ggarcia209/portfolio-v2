@@ -24,6 +24,8 @@ func repeat(value string, n int) string {
 }
 
 func TestValidateEmail(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name        string
 		email       string
@@ -96,6 +98,8 @@ func TestValidateEmail(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			submission := validSubmission()
 			submission.Email = tt.email
 
@@ -113,6 +117,8 @@ func TestValidateEmail(t *testing.T) {
 }
 
 func TestValidateSubject(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		subject   string
@@ -149,6 +155,8 @@ func TestValidateSubject(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			submission := validSubmission()
 			submission.Subject = tt.subject
 
@@ -166,6 +174,8 @@ func TestValidateSubject(t *testing.T) {
 }
 
 func TestValidateMessage(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		message   string
@@ -202,6 +212,8 @@ func TestValidateMessage(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			submission := validSubmission()
 			submission.Message = tt.message
 
@@ -219,6 +231,8 @@ func TestValidateMessage(t *testing.T) {
 }
 
 func TestValidateHoneypot(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		honeypot  string
@@ -241,6 +255,8 @@ func TestValidateHoneypot(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			submission := validSubmission()
 			submission.Honeypot = tt.honeypot
 
@@ -258,6 +274,8 @@ func TestValidateHoneypot(t *testing.T) {
 }
 
 func TestValidateReportsEveryInvalidField(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name         string
 		submission   contact.Submission
@@ -308,6 +326,8 @@ func TestValidateReportsEveryInvalidField(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			fieldErrors := contact.Validate(tt.submission)
 
 			assert.Equal(t, tt.expectFields, fieldErrors)

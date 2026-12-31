@@ -14,6 +14,8 @@ import (
 )
 
 func TestBuildHandler(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		env       map[string]string
@@ -44,6 +46,8 @@ func TestBuildHandler(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			ctrl := gomock.NewController(t)
 			defer ctrl.Finish()
 

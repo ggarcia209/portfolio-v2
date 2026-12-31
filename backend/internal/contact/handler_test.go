@@ -52,6 +52,8 @@ func validBody() string {
 }
 
 func TestHandlerServeHTTP(t *testing.T) {
+	t.Parallel()
+
 	const jsonType = "application/json"
 
 	tests := []struct {
@@ -176,6 +178,8 @@ func TestHandlerServeHTTP(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			ctrl := gomock.NewController(t)
 			defer ctrl.Finish()
 
@@ -281,6 +285,8 @@ func TestHandlerWithNilLogger(t *testing.T) {
 }
 
 func TestLoadConfig(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		env       map[string]string
@@ -326,6 +332,8 @@ func TestLoadConfig(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			getenv := func(key string) string { return tt.env[key] }
 
 			cfg, err := contact.LoadConfig(getenv)

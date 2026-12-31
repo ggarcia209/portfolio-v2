@@ -17,6 +17,8 @@ type body struct {
 }
 
 func TestWriteJSON(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name         string
 		statusCode   int
@@ -42,6 +44,8 @@ func TestWriteJSON(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			recorder := httptest.NewRecorder()
 
 			err := httpapi.WriteJSON(recorder, tt.statusCode, tt.payload)

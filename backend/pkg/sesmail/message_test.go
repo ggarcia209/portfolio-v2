@@ -20,6 +20,8 @@ func validMessage() sesmail.Message {
 }
 
 func TestMessageValidate(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		modify    func(msg *sesmail.Message)
@@ -84,6 +86,8 @@ func TestMessageValidate(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			msg := validMessage()
 			tt.modify(&msg)
 

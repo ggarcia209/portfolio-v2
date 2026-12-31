@@ -14,6 +14,8 @@ import (
 )
 
 func TestNewRequest(t *testing.T) {
+	t.Parallel()
+
 	encoded := base64.StdEncoding.EncodeToString([]byte(`{"email":"visitor@example.com"}`))
 
 	tests := []struct {
@@ -112,6 +114,8 @@ func TestNewRequest(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			request, err := httpapi.NewRequest(t.Context(), tt.event)
 
 			if tt.expectErrMatch != "" {
@@ -137,6 +141,8 @@ func TestNewRequest(t *testing.T) {
 }
 
 func TestLambdaHandler(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name           string
 		event          events.APIGatewayProxyRequest
@@ -200,6 +206,8 @@ func TestLambdaHandler(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			response, err := httpapi.LambdaHandler(tt.handler)(t.Context(), tt.event)
 
 			require.NoError(t, err)
