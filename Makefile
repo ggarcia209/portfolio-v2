@@ -8,7 +8,7 @@ BACKEND_DIR := backend
 .DEFAULT_GOAL := help
 
 .PHONY: help install dev build format format-check lint typecheck test coverage design-check \
-	go-build go-test go-vet go-lint package-ssr ci
+	go-build go-fmt go-test go-vet go-lint package-ssr ci
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -54,6 +54,9 @@ ci: format-check lint typecheck test build design-check ## Run the full project 
 
 go-build: ## Build the Go backend module
 	cd $(BACKEND_DIR) && $(GO) build ./...
+
+go-fmt: ## Format the Go backend module with go fmt
+	cd $(BACKEND_DIR) && $(GO) fmt ./...
 
 go-test: ## Run the Go unit tests
 	cd $(BACKEND_DIR) && $(GO) test ./...
