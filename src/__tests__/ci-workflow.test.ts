@@ -66,11 +66,24 @@ const pathFilters = (yaml: string): Map<string, string[]> => {
 const patterns = (filters: Map<string, string[]>, name: string): string[] =>
   filters.get(name) ?? [];
 
-const usesRefs = workflows.flatMap(({ name, yaml }) =>
+// The composite actions carry the same pin rule as the workflows.
+const actionFiles = readdirSync(join(githubDir, 'actions'), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => ({
+    name: `.github/actions/${entry.name}/action.yml`,
+    yaml: readText(join(githubDir, 'actions', entry.name, 'action.yml')),
+  }));
+
+const pinTargets = [...workflows, ...actionFiles];
+
+// A local action reference has no version to pin.
+const usesRefs = pinTargets.flatMap(({ name, yaml }) =>
   yaml
     .split('\n')
     .map((line) => /^\s*(?:-\s*)?uses:\s*(\S+)/.exec(line)?.[1])
-    .filter((ref): ref is string => ref !== undefined)
+    .filter((ref): ref is string => ref !== undefined && !ref.startsWith('./'))
     .map((ref) => ({ workflow: name, ref })),
 );
 
@@ -84,10 +97,11 @@ describe('workflow action pins', () => {
   });
 
   it('names the release version in a trailing comment', () => {
-    const uncommented = workflows.flatMap(({ name, yaml }) =>
+    const uncommented = pinTargets.flatMap(({ name, yaml }) =>
       yaml
         .split('\n')
         .filter((line) => /^\s*(?:-\s*)?uses:/.test(line))
+        .filter((line) => !line.includes('uses: ./'))
         .filter((line) => !/#\s+v\d+\.\d+\.\d+\s*$/.test(line))
         .map((line) => `${name}: ${line.trim()}`),
     );
@@ -286,21 +300,27 @@ describe('ci frontend jobs', () => {
     }
   });
 
-  it('restores the pnpm store keyed on the lockfile and installs frozen', () => {
+  const setupFrontend = readText(
+    join(githubDir, 'actions', 'setup-frontend', 'action.yml'),
+  );
+
+  it('sets the toolchain up through the shared composite action', () => {
     for (const job of frontendJobs) {
-      const block = jobBlock(ci, job);
-      expect(block, job).toMatch(/uses: pnpm\/action-setup@[0-9a-f]{40}/);
-      expect(block, job).toContain('cache: true');
-      expect(block, job).toContain('pnpm install --frozen-lockfile');
+      expect(jobBlock(ci, job), job).toContain(
+        'uses: ./.github/actions/setup-frontend',
+      );
     }
   });
 
+  it('restores the pnpm store keyed on the lockfile and installs frozen', () => {
+    expect(setupFrontend).toMatch(/uses: pnpm\/action-setup@[0-9a-f]{40}/);
+    expect(setupFrontend).toContain('cache: true');
+    expect(setupFrontend).toContain('pnpm install --frozen-lockfile');
+  });
+
   it('reads the pnpm and Node versions from the repository', () => {
-    for (const job of frontendJobs) {
-      const block = jobBlock(ci, job);
-      expect(block, job).toContain('node-version-file: .nvmrc');
-      expect(block, job).not.toMatch(/^\s+version:/m);
-    }
+    expect(setupFrontend).toContain('node-version-file: .nvmrc');
+    expect(setupFrontend).not.toMatch(/^\s+version:/m);
   });
 
   it('runs the developer test script and keeps the report', () => {
