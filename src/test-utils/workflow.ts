@@ -14,6 +14,7 @@ export interface Step {
   shell?: string;
   env?: Record<string, string>;
   with?: Record<string, unknown>;
+  'working-directory'?: string;
   'continue-on-error'?: boolean;
 }
 
@@ -45,11 +46,10 @@ export const readText = (path: string): string => readFileSync(path, 'utf8');
 
 export const documents = readdirSync(workflowDir)
   .filter((name) => /\.ya?ml$/.test(name))
-  .map((name) => ({
-    name,
-    text: readText(join(workflowDir, name)),
-    doc: parse(readText(join(workflowDir, name))) as Workflow,
-  }));
+  .map((name) => {
+    const text = readText(join(workflowDir, name));
+    return { name, text, doc: parse(text) as Workflow };
+  });
 
 // A composite action carries the same pin rule as a workflow.
 export const actions = readdirSync(actionsDir)
@@ -67,6 +67,9 @@ export const ciText = readText(join(workflowDir, 'ci.yml'));
 export const ci = parse(ciText) as Workflow;
 export const setupFrontend = actions.find(
   (action) => action.name === '.github/actions/setup-frontend',
+);
+export const setupBackend = actions.find(
+  (action) => action.name === '.github/actions/setup-backend',
 );
 
 /** The named job, or a clear failure when the workflow has no such job. */

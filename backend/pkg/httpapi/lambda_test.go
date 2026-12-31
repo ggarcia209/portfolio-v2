@@ -160,7 +160,7 @@ func TestLambdaHandler(t *testing.T) {
 				Headers:    map[string]string{"Content-Type": "application/json"},
 				Body:       `{"email":"visitor@example.com"}`,
 			},
-			handler: func(w http.ResponseWriter, r *http.Request) {
+			handler: func(w http.ResponseWriter, _ *http.Request) {
 				require.NoError(t, httpapi.WriteJSON(w, http.StatusOK, body{Success: true, Message: "sent"}))
 			},
 			expectStatus:  http.StatusOK,
