@@ -180,8 +180,8 @@ describe('ci change detection', () => {
     expect(patterns(filters, 'backend')).toEqual(
       expect.arrayContaining([
         'service/**',
-        'go.mod',
         '**/go.mod',
+        '**/go.sum',
         'deployment.yaml',
       ]),
     );
@@ -191,6 +191,7 @@ describe('ci change detection', () => {
     expect(patterns(filters, 'shared')).toEqual(
       expect.arrayContaining([
         '.github/**',
+        '.npmrc',
         'pnpm-workspace.yaml',
         'docs/planning/**',
       ]),
