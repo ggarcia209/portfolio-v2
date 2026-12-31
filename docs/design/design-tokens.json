@@ -1129,7 +1129,7 @@
         "$type": "dimension"
       },
       "title-gap": {
-        "$value": "{primitive.spacing.8}",
+        "$value": "{semantic.spacing.stack-sm}",
         "$type": "dimension"
       }
     },

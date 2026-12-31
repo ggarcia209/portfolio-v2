@@ -46,4 +46,33 @@ describe('ServiceList', () => {
     expect(html.match(/target="_blank"/g)).toHaveLength(1);
     expect(html).toContain('https://abacaxiapp.com');
   });
+
+  it('divides two links with a pipe, hidden from assistive tech', async () => {
+    const html = await renderAstro(ServiceList, {
+      services: [
+        {
+          index: '02',
+          title: 'Web development',
+          deliverables: ['SEO optimization'],
+          links: [
+            {
+              label: 'Abacaxi Resume Builder',
+              href: 'https://abacaxiapp.com',
+            },
+            {
+              label: 'Gilberto Garcia Photography',
+              href: 'https://ggarciaphoto.com',
+            },
+          ],
+        },
+      ],
+    });
+    const first = html.indexOf('Abacaxi Resume Builder');
+    const divider = html.indexOf('|');
+    const second = html.indexOf('Gilberto Garcia Photography');
+
+    expect(divider).toBeGreaterThan(first);
+    expect(second).toBeGreaterThan(divider);
+    expect(html).toContain('aria-hidden="true"');
+  });
 });

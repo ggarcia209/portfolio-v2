@@ -1,6 +1,8 @@
 {
   "order": 1,
   "title": "uBook",
+  "start_year": 2021,
+  "end_year": 2021,
   "subtitle": "IT Appointment Scheduling for Uber Technologies, Inc. employees.",
   "description": "Appointment scheduling application was built to streamline new appointment based process for IT Service Desk following RTO after COVID-19 shutdown. Originally built for and piloted at Uber's SF HQ office."
 }

@@ -113,6 +113,11 @@
   }
   .prose p {
     margin: 0 0 var(--spacing-stack-md);
+    text-indent: var(--spacing-stack-md);
+  }
+  /* A note is a box, not a paragraph of the narrative: no first-line indent. */
+  .prose p.note {
+    text-indent: 0;
   }
   .prose p:last-child {
     margin-bottom: 0;

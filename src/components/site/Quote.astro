@@ -10,8 +10,12 @@ interface Props {
   source?: { label: string; href: string };
   /** Centre the quotation. Used when the quote sits in a page hero or a card. */
   centered?: boolean;
-  /** `hero` reads the light-on-photograph tokens, for a quote over the hero image. */
-  variant?: 'default' | 'hero';
+  /**
+   * `hero` reads the light-on-photograph tokens, for a quote over the hero
+   * image. `pull` reads the card intro pull-quote tokens: larger, on the
+   * heading ink.
+   */
+  variant?: 'default' | 'hero' | 'pull';
   /** One entry per paragraph. */
   paragraphs?: string[];
   /** Class for the figure. */
@@ -28,15 +32,23 @@ const {
 } = Astro.props;
 
 const isHero = variant === 'hero';
+const isPull = variant === 'pull';
 const quoteColor = isHero
   ? 'text-[color:var(--color-hero-foreground)]'
-  : 'text-[color:var(--quote-fg)]';
+  : isPull
+    ? 'text-[color:var(--card-intro-quote-fg)]'
+    : 'text-[color:var(--quote-fg)]';
 const attributionColor = isHero
   ? 'text-[color:var(--color-hero-muted-foreground)]'
   : 'text-[color:var(--quote-attribution)]';
 const quoteSize = isHero
   ? 'text-[length:var(--hero-quote-size)]'
-  : 'text-[length:var(--quote-font-size)]';
+  : isPull
+    ? 'text-[length:var(--card-intro-quote-size)]'
+    : 'text-[length:var(--quote-font-size)]';
+const quoteLeading = isPull
+  ? 'leading-[var(--card-intro-quote-line-height)] italic'
+  : null;
 ---
 
 <Box
@@ -51,7 +63,7 @@ const quoteSize = isHero
     as="blockquote"
     size="none"
     tone="none"
-    class:list={['m-0 max-w-measure', quoteSize, quoteColor]}
+    class:list={['m-0 max-w-measure', quoteSize, quoteLeading, quoteColor]}
   >
     <slot />
     {paragraphs.map((paragraph) => (
@@ -68,7 +80,7 @@ const quoteSize = isHero
   {(attribution ?? source) && (
     <Text
       as="figcaption"
-      size={isHero ? 'none' : 'small'}
+      size={isHero ? 'none' : isPull ? 'body-lg' : 'small'}
       tone="none"
       class:list={[
         'mt-stack-sm',

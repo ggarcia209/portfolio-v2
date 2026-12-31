@@ -272,7 +272,7 @@
   --hero-quote-bg: var(--color-hero-quote-bg);
   --hero-quote-panel-padding: 1.25rem;
   --hero-quote-panel-radius: 0.5rem;
-  --hero-title-gap: 2rem;
+  --hero-title-gap: 0.5rem;
   --profile-image-size: 8rem;
   --profile-image-radius: 9999px;
   --menu-bg: var(--color-popover);

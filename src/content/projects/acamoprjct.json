@@ -1,6 +1,8 @@
 {
   "order": 2,
   "title": "acamoprjct.com",
+  "start_year": 2021,
+  "end_year": 2021,
   "subtitle": "Business website with e-commerce platform.",
   "description": "AWS Serverless application with infrastructure-as-code (CloudFormation). I designed and developed both the front-end and back-end components for this serverless web application, consisting of an e-commerce platform integrating Stripe payment APIs, user accounts, and business analytics.",
   "links": [{ "label": "acamoprjct.com", "href": "https://acamoprjct.com" }]

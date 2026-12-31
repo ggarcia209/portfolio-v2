@@ -1,0 +1,58 @@
+---
+import Link from '../core/Link.astro';
+import Text from '../core/Text.astro';
+
+export interface SeparatedItem {
+  label: string;
+  /** When set, the item renders as an outbound link. */
+  href?: string;
+}
+
+interface Props {
+  items: SeparatedItem[];
+  /** Printed between items, hidden from assistive technology. */
+  separator?: string;
+  /** `small` matches the link rows; `body` the deliverables. */
+  size?: 'small' | 'body';
+  /** Class for the row. */
+  class?: string;
+}
+
+const { items, separator = '|', size = 'body', class: className } = Astro.props;
+---
+
+<Text
+  as="p"
+  size="none"
+  tone="none"
+  class:list={['m-0 flex flex-wrap items-center gap-stack-sm', className]}
+>
+  {items.map((item, index) => (
+    <>
+      {index > 0 && (
+        <Text
+          as="span"
+          size="none"
+          tone="none"
+          aria-hidden="true"
+          class="text-[color:var(--color-muted-foreground)]"
+        >
+          {separator}
+        </Text>
+      )}
+      {item.href ? (
+        <Link
+          href={item.href}
+          external
+          class:list={[size === 'small' ? 'text-small' : null, 'font-semibold']}
+        >
+          {item.label}
+        </Link>
+      ) : (
+        <Text as="span" size="none" tone="none" class="text-foreground">
+          {item.label}
+        </Text>
+      )}
+    </>
+  ))}
+</Text>

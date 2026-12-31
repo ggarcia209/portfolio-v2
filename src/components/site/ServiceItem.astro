@@ -1,10 +1,8 @@
 ---
 import Box from '../core/Box.astro';
-import Link from '../core/Link.astro';
-import List from '../core/List.astro';
-import ListItem from '../core/ListItem.astro';
 import Subheading from '../core/Subheading.astro';
 import Text from '../core/Text.astro';
+import SeparatedList from './SeparatedList.astro';
 
 export interface ServiceLink {
   label: string;
@@ -40,23 +38,12 @@ const { index, title, deliverables, links = [] } = Astro.props;
   </Text>
   <Subheading>{title}</Subheading>
   <Box class="col-span-2 md:col-span-1 md:col-start-2">
-    <List direction="row" wrap gap="md" class="mt-stack-md">
-      {deliverables.map((deliverable) => (
-        <ListItem marker={false} class="text-foreground">
-          {deliverable}
-        </ListItem>
-      ))}
-    </List>
+    <SeparatedList
+      items={deliverables.map((deliverable) => ({ label: deliverable }))}
+      class="mt-stack-md"
+    />
     {links.length > 0 && (
-      <List direction="row" wrap gap="lg" class="mt-stack-lg">
-        {links.map((link) => (
-          <ListItem marker={false}>
-            <Link href={link.href} external class="text-small font-semibold">
-              {link.label}
-            </Link>
-          </ListItem>
-        ))}
-      </List>
+      <SeparatedList items={links} size="small" class="mt-stack-lg" />
     )}
   </Box>
 </Box>

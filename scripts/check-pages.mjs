@@ -60,6 +60,22 @@ expect(
 );
 expect('home: brand hero backdrop', home.includes('sample-img.jpg'));
 expect('home: preserved testimonial', home.includes('David Tian'));
+
+// Hero spacing. On a phone the statement leads the stack, and its bottom
+// margin matches the hero's top padding so it sits evenly spaced: 64px above,
+// 64px below, measured at 390x780. Nothing here may touch the 0.5rem gap
+// between the name and the titles.
+expect(
+  'home: the name-to-titles gap is the untouched 0.5rem token',
+  /--hero-title-gap:\s*0?\.5rem/.test(stylesheet),
+);
+expect(
+  'home: the statement sits evenly spaced on a phone only',
+  home.includes('max-md:mb-[var(--hero-padding-y)]') &&
+    /<p[^>]*mt-\[var\(--hero-title-gap\)\][^>]*>Engineer \| Designer \| Photographer/.test(
+      home,
+    ),
+);
 for (const project of [
   'uBook',
   'acamoprjct.com',
@@ -88,6 +104,27 @@ expect(
   home.includes('href="/photography"'),
 );
 expect('home: link to the about page', home.includes('href="/about"'));
+
+// Other Work's three links are divided by the same pipe the services rows use.
+expect(
+  'home: Other Work reads "GitHub | LeetCode | HackerRank"',
+  /href="https:\/\/github\.com\/ggarcia209"[\s\S]*?\|[\s\S]*?href="https:\/\/leetcode\.com\/ggarcia209\/"[\s\S]*?\|[\s\S]*?href="https:\/\/www\.hackerrank\.com\/ggarciaxcv"/.test(
+    home,
+  ),
+);
+
+// The testimonial is quoted without a credit link, and each project card
+// prints its year beside the title.
+expect(
+  'home: testimonial carries no credit link',
+  !home.includes('angel.co') && !home.includes('AngelList.co'),
+);
+expect(
+  'home: project years beside the titles',
+  (home.match(/>2021</g) ?? []).length === 3 &&
+    (home.match(/>2019</g) ?? []).length === 1,
+  `${(home.match(/>2021</g) ?? []).length} × 2021, ${(home.match(/>2019</g) ?? []).length} × 2019`,
+);
 
 // GC-18 — Photography: three themes, ten collections, a gallery per collection.
 const photography = page('photography');
@@ -120,6 +157,26 @@ expect(
 // Prose and note rules live in the built stylesheet.
 expect('stylesheet: prose paragraph rhythm', stylesheet.includes('.prose p'));
 expect('stylesheet: note block', stylesheet.includes('.note{'));
+expect(
+  'stylesheet: prose paragraphs open with an indent',
+  /\.prose p\{[^}]*text-indent:var\(--spacing-stack-md\)/.test(stylesheet),
+);
+expect(
+  'stylesheet: the note clears the indent',
+  /\.prose p\.note\{[^}]*text-indent:0/.test(stylesheet),
+);
+// The jump-to-section control wraps its button, not the whole container.
+for (const [name, html] of [
+  ['about', page('about')],
+  ['photography', page('photography')],
+]) {
+  expect(
+    `${name}: the jump menu wraps its button only`,
+    /<div class="inline-block">\s*<div class="relative" data-slot="dropdown"/.test(
+      html,
+    ),
+  );
+}
 
 expect(
   'photography: single h1',
@@ -237,6 +294,19 @@ expect(
   ),
 );
 expect('about: quote attribution', about.includes('- Malcom X'));
+// The opening quotation is the card's pull quote: its own size, leading and
+// ink, and an attribution a step larger than the body small.
+const aboutQuote = /<blockquote[^>]*>/.exec(about)?.[0] ?? '';
+expect(
+  'about: the opening quote reads the pull quote tokens',
+  aboutQuote.includes('var(--card-intro-quote-size)') &&
+    aboutQuote.includes('var(--card-intro-quote-line-height)') &&
+    aboutQuote.includes('var(--card-intro-quote-fg)'),
+);
+expect(
+  'about: the quote attribution is a step larger, still muted',
+  /<figcaption[^>]*class="text-body-lg[^"]*--quote-attribution/.test(about),
+);
 inOrder('about', about, [
   'Elevator Pitch',
   'Background',
@@ -262,7 +332,36 @@ expect(
   (about.match(/class="prose/g) ?? []).length >= 10,
   `${(about.match(/class="prose/g) ?? []).length} prose blocks`,
 );
+// "Jump to section" and the ten narrative sections below it run as wide as the
+// Services column — the menu aligns with the paragraphs it jumps to — and the
+// prose wrapper drops the 68ch measure cap so the text reaches that width. The
+// intro card above keeps the narrow prose column.
+expect(
+  'about: the jump menu and ten narrative sections run the Services width',
+  (about.match(/class="mx-auto px-gutter w-full max-w-default"/g) ?? [])
+    .length === 11,
+  `${(about.match(/class="mx-auto px-gutter w-full max-w-default"/g) ?? []).length} default containers`,
+);
+expect(
+  'about: the intro card keeps the prose column',
+  (
+    about.match(
+      /class="mx-auto px-gutter w-full max-w-\[var\(--container-prose\)\]"/g,
+    ) ?? []
+  ).length === 1,
+);
+expect(
+  'about: the prose wrapper drops the measure cap',
+  (about.match(/class="prose mt-stack-md max-w-none"/g) ?? []).length === 10,
+);
 expect('about: sign-off', about.includes('- Gilberto'));
+// The narrative no longer repeats the copyright line: the footer owns it.
+expect(
+  'about: the narrative prints no copyright line of its own',
+  (about.match(/All Rights Reserved/g) ?? []).length === 1 &&
+    !about.includes('Gilberto Garcia 2022'),
+  `${(about.match(/All Rights Reserved/g) ?? []).length} copyright line(s) on the page`,
+);
 
 // GC-20 — Resources: four topics, fourteen entries, safe external links.
 const resources = page('resources');
@@ -339,6 +438,32 @@ expect(
   services.includes('https://abacaxiapp.com') &&
     services.includes('https://ggarciaphoto.com'),
 );
+const PIPE =
+  '<span aria-hidden="true" class="text-[color:var(--color-muted-foreground)]">';
+const firstLink = services.indexOf('Abacaxi Resume Builder');
+const linkDivider = services.indexOf(PIPE, firstLink);
+expect(
+  'services: a pipe divides the two links',
+  linkDivider > firstLink &&
+    linkDivider < services.indexOf('Gilberto Garcia Photography'),
+);
+// Every service list — the deliverables and the link row — is pipe-divided.
+const separators = (
+  services.match(
+    /<span aria-hidden="true" class="text-\[color:var\(--color-muted-foreground\)\]">/g,
+  ) ?? []
+).length;
+expect(
+  'services: every list is divided by pipes',
+  separators === 10,
+  `${separators} dividers: 5 + 4 + 3 deliverables and 2 links`,
+);
+expect(
+  'services: the Photography row reads "Photography | Videography | Drone"',
+  /<h3[^>]*>Photography<\/h3>[\s\S]*?<span class="text-foreground">Photography<\/span>\s*<span[^>]*>\|<\/span>\s*<span class="text-foreground">Videography<\/span>\s*<span[^>]*>\|<\/span>\s*<span class="text-foreground">Drone<\/span>/.test(
+    services,
+  ),
+);
 expect(
   'services: only the Web development row links out',
   (services.match(/target="_blank"/g) ?? []).length === 2,
@@ -362,6 +487,26 @@ expect(
   'services: hero copy is not the placeholder',
   !services.includes('Placeholder copy'),
 );
+
+// The footer on every page: current year, centred at every width.
+for (const [name, html] of [
+  ['home', home],
+  ['photography', photography],
+  ['about', about],
+  ['resources', resources],
+  ['services', services],
+]) {
+  expect(
+    `${name}: footer carries the 2027 copyright`,
+    html.includes('Copyright © Gilberto Garcia 2027 · All Rights Reserved'),
+  );
+  expect(
+    `${name}: footer text is centred`,
+    /<footer[\s\S]*?<div class="[^"]*text-center[^"]*">\s*<p class="text-caption/.test(
+      html,
+    ) && !/<footer[\s\S]*?md:text-left/.test(html),
+  );
+}
 
 const failed = checks.filter((check) => !check.ok);
 for (const check of checks) {

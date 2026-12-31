@@ -395,7 +395,7 @@ interface SiteNavProps {
 
 ```ts
 interface SiteFooterProps {
-  copyright?: string; // default "Copyright © Gilberto Garcia 2022 · All Rights Reserved"
+  copyright?: string; // default "Copyright © Gilberto Garcia 2027 · All Rights Reserved"
   links?: NavItem[];
 }
 ```

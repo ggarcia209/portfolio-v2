@@ -1,8 +1,8 @@
 ---
 import Box from '../core/Box.astro';
-import Link from '../core/Link.astro';
 import Subheading from '../core/Subheading.astro';
 import Text from '../core/Text.astro';
+import SeparatedList from './SeparatedList.astro';
 
 export interface ProjectLink {
   label: string;
@@ -16,32 +16,54 @@ interface Props {
   subtitle: string;
   /** What the project does. */
   description: string;
+  /** Year the work started, printed beside the title. */
+  startYear?: number;
+  /** Year the work finished; equal to the start year for a single-year project. */
+  endYear?: number;
   /** Destinations printed on the card. */
   links?: ProjectLink[];
 }
 
-const { title, subtitle, description, links = [] } = Astro.props;
+const {
+  title,
+  subtitle,
+  description,
+  startYear,
+  endYear,
+  links = [],
+} = Astro.props;
+
+/** "2021" for a single-year project, "2019 – 2021" across years, none when unknown. */
+const years =
+  startYear === undefined
+    ? undefined
+    : endYear === undefined || endYear === startYear
+      ? `${startYear}`
+      : `${startYear} – ${endYear}`;
 ---
 
 <Box
   as="article"
   class="flex h-full flex-col gap-stack-sm rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]"
 >
-  <Subheading>{title}</Subheading>
+  <Box class="flex items-baseline justify-between gap-stack-md">
+    <Subheading>{title}</Subheading>
+    {years && (
+      <Text
+        as="p"
+        size="caption"
+        tone="muted"
+        class="m-0 shrink-0 tabular-nums"
+      >
+        {years}
+      </Text>
+    )}
+  </Box>
   <Text as="p" size="small" tone="muted">
     {subtitle}
   </Text>
   <Text as="p">{description}</Text>
   {links.length > 0 && (
-    <Text as="p" size="small" class="mt-auto">
-      {links.map((link, index) => (
-        <>
-          {index > 0 && ' · '}
-          <Link href={link.href} external>
-            {link.label}
-          </Link>
-        </>
-      ))}
-    </Text>
+    <SeparatedList items={links} size="small" class="mt-auto" />
   )}
 </Box>

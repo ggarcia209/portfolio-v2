@@ -7,6 +7,4 @@ Now that you’ve read my background and how I got this point, you’re probably
 
 I see great power in this field, because you don’t need to go to college to do this job or other jobs in tech. However, it’s really hard to get a job like this without a degree. It is imperative to me to work towards changing that paradigm for others and unlock opportunity for anyone who’s willing to commit the time and effort to learn and refine these skills. Technology is the future, and the future belongs to those who prepare for it today.
 
-Copyright © Gilberto Garcia 2022 · All Rights Reserved
-
 \- Gilberto

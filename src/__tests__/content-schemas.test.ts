@@ -121,7 +121,12 @@ describe('projects ordering in content', () => {
   const files = readdirSync(join(contentDir, 'projects')).filter((file) =>
     file.endsWith('.json'),
   );
-  const projects = entries('projects') as { order: number }[];
+  const projects = entries('projects') as {
+    order: number;
+    title: string;
+    start_year?: number;
+    end_year?: number;
+  }[];
 
   it('leaves the order to the data, not to the filename', () => {
     expect(files.length).toBe(5);
@@ -137,6 +142,41 @@ describe('projects ordering in content', () => {
       .map((project) => project.order)
       .sort((a, b) => a - b);
     expect(orders).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('carries the year of each project, and none for Other Work', () => {
+    const years = Object.fromEntries(
+      projects.map((project) => [
+        project.title,
+        [project.start_year, project.end_year],
+      ]),
+    );
+
+    expect(years).toEqual({
+      uBook: [2021, 2021],
+      'acamoprjct.com': [2021, 2021],
+      'Uber Legal Team Apps': [2019, 2019],
+      'My Portfolio!': [2021, 2021],
+      'Other Work': [undefined, undefined],
+    });
+  });
+
+  it('rejects a year that is neither plausible nor a whole number', () => {
+    const base = {
+      order: 1,
+      title: 'uBook',
+      subtitle: 'A subtitle.',
+      description: 'A description.',
+    };
+    expect(projectSchema.safeParse({ ...base, start_year: 1800 }).success).toBe(
+      false,
+    );
+    expect(projectSchema.safeParse({ ...base, end_year: 2021.5 }).success).toBe(
+      false,
+    );
+    expect(projectSchema.safeParse({ ...base, start_year: 2021 }).success).toBe(
+      true,
+    );
   });
 });
 
@@ -263,7 +303,7 @@ describe('content on disk', () => {
     expect(home?.attribution).toBe(
       '- David Tian, Senior Software Engineer, Uber Technologies, Inc.',
     );
-    expect(home?.source?.href).toBe('https://angel.co/u/gilbertogarcia209');
+    expect(home?.source).toBeUndefined();
   });
 
   it('validates every entry on disk against its schema', () => {

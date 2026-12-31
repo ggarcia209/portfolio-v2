@@ -42,7 +42,7 @@ describe('BaseLayout shell', () => {
     expect(html).toContain('id="main"');
     expect(html).toContain('<footer');
     expect(html).toContain(
-      'Copyright © Gilberto Garcia 2022 · All Rights Reserved',
+      'Copyright © Gilberto Garcia 2027 · All Rights Reserved',
     );
   });
 });

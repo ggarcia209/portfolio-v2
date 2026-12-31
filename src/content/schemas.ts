@@ -94,6 +94,10 @@ export const projectSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().min(1),
   description: z.string().min(1),
+  /** Year the work started, printed beside the title. Omitted when unknown. */
+  start_year: z.number().int().min(1900).max(2100).optional(),
+  /** Year the work finished: equal to `start_year` for a single-year project. */
+  end_year: z.number().int().min(1900).max(2100).optional(),
   /** Destinations printed on the card: a site, or a profile list. */
   links: z
     .array(z.object({ label: z.string().min(1), href: z.url() }))

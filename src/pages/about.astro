@@ -46,6 +46,7 @@ const menuItems = sections.map((section) => ({
       {openingQuote && (
         <Quote
           centered
+          variant="pull"
           paragraphs={openingQuote.data.text}
           attribution={openingQuote.data.attribution}
         />
@@ -67,17 +68,21 @@ const menuItems = sections.map((section) => ({
     </Box>
   </Section>
 
-  <Section labelledBy="about-sections" size="sm" container="prose">
+  <Section labelledBy="about-sections" size="sm" container="default">
     <NavMenu label="Jump to section" items={menuItems} />
   </Section>
 
   {rendered.map((section) => (
     <>
-      <Section size="sm" container="prose" labelledBy={`section-${section.id}`}>
+      <Section
+        size="sm"
+        container="default"
+        labelledBy={`section-${section.id}`}
+      >
         <SectionHeading id={`section-${section.id}`}>
           {section.data.title}
         </SectionHeading>
-        <Box class="prose mt-stack-md max-w-measure">
+        <Box class="prose mt-stack-md max-w-none">
           <section.Content />
         </Box>
       </Section>
