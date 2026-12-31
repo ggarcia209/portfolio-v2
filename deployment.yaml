@@ -142,7 +142,7 @@ Resources:
   contactSubmit:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: exec/contact/contactSubmit.zip
+      CodeUri: build/contact/contact.zip
       Runtime: go1.x
       Handler: contactSubmit
       Timeout: 10
