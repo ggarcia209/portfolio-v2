@@ -347,7 +347,6 @@ Resources:
         Restrictions:
           GeoRestriction:
             RestrictionType: none
-        WebACLId: !GetAtt SiteWebAcl.Arn
         Origins:
           - Id: api
             DomainName: !Sub '${ApiGatewayDeployment}.execute-api.${AWS::Region}.amazonaws.com'
@@ -431,33 +430,6 @@ Resources:
             IncludeSubdomains: true
             Preload: true
             Override: true
-  # The distribution is fronted by a WAF with the AWS managed common rule set.
-  # A CLOUDFRONT scoped WebACL lives in us-east-1, where the certificate is too.
-  SiteWebAcl:
-    Type: AWS::WAFv2::WebACL
-    Properties:
-      Name: !Sub 'portfolio-${ApiStageName}'
-      Scope: CLOUDFRONT
-      Description: Managed rules in front of the portfolio distribution.
-      DefaultAction:
-        Allow: {}
-      Rules:
-        - Name: AWSManagedRulesCommonRuleSet
-          Priority: 0
-          OverrideAction:
-            None: {}
-          Statement:
-            ManagedRuleGroupStatement:
-              VendorName: AWS
-              Name: AWSManagedRulesCommonRuleSet
-          VisibilityConfig:
-            CloudWatchMetricsEnabled: true
-            MetricName: portfolioCommonRules
-            SampledRequestsEnabled: true
-      VisibilityConfig:
-        CloudWatchMetricsEnabled: true
-        MetricName: portfolioSiteAcl
-        SampledRequestsEnabled: true
   SiteOriginAccessIdentity:
     Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
     Properties:

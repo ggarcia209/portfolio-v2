@@ -2,8 +2,8 @@
 
 `deployment.yaml` holds the whole stack: the API Gateway stage, the Lambda
 functions, and the CloudFront distribution. Deploy it with the SAM CLI from the
-repository root, in `us-east-1`, because the certificate and the WAF ACL of the
-distribution live in that region.
+repository root, in `us-east-1`, because the distribution certificate lives in
+that region.
 
 ```sh
 sam validate --template deployment.yaml
