@@ -329,20 +329,21 @@ jobs:
         uses: ./.github/actions/setup-backend
       # setup-go saves the cache on a miss only and this is the job that
       # misses, so the cache the checks restore holds what runs here. It runs
-      # the compiles the three check jobs run, because a warm cache only pays
-      # for a package compiled with the same flags: the module, the race
-      # instrumented test dependencies, the Linux arm64 objects and the
-      # golangci-lint binary. The artifacts are discarded; the cache keeps
-      # them.
+      # the make targets the three check jobs run, because a warm cache only
+      # pays for a package compiled with the same flags, and because the flags
+      # then live in the Makefile alone. What the cache holds: the module, the
+      # race instrumented dependencies, the Linux arm64 objects and the
+      # golangci-lint binary. The coverage instrumented copies that
+      # `make go-test-race` builds are not in it, because the coverage flags
+      # change their build inputs. The artifacts are discarded; the cache
+      # keeps them.
       - name: Warm the module and build caches
         shell: bash
         run: |
-          cd backend
-          go build ./...
-          go test -race -run='^$' ./...
-          cd ..
-          make package-lambda
-          go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(cat .golangci-lint-version)"
+          make go-build
+          make go-test-compile
+          make package-contact
+          make go-install-lint
 
   backend-test:
     name: Backend unit tests
@@ -359,16 +360,17 @@ jobs:
           persist-credentials: false
       - name: Set up the backend toolchain
         uses: ./.github/actions/setup-backend
-      # -race builds the test binaries with the race detector, and
-      # -coverprofile writes one profile for the whole module. A failing test
-      # fails this step, and with it the job.
+      # The target runs go test with the race detector and writes one coverage
+      # profile for the module. A failing test fails this step, and with it the
+      # job.
       - name: Run the unit tests
         shell: bash
-        working-directory: backend
-        run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
+        run: make go-test-race
       # Runs after a failed test run too, so the coverage of the tests that did
       # run still reaches the run page. A package that failed to build leaves
-      # no profile to report.
+      # no profile to report. go tool cover writes its complaint to stderr and
+      # nothing to stdout when it cannot read the profile, so the table says so
+      # instead of rendering an empty cell.
       - name: Report the coverage percentage
         if: always()
         shell: bash
@@ -378,21 +380,23 @@ jobs:
             echo '### Backend coverage'
             echo ''
             if [[ -f coverage.out ]]; then
-              total=$(go tool cover -func=coverage.out | tail -n 1 | awk '{print $NF}')
+              total=$(go tool cover -func=coverage.out 2>/dev/null | tail -n 1 | awk '{print $NF}')
               echo '| Scope | Coverage |'
               echo '| --- | --- |'
-              echo "| Total | ${total} |"
+              echo "| Total | ${total:-not reported} |"
             else
               echo 'No coverage profile was written. See the test step log.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      # A run that failed to compile writes no profile, so a missing file warns
+      # rather than adding a second failure over the real one.
       - name: Upload the coverage profile
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-coverage
           path: backend/coverage.out
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
 
   backend-lint:
@@ -401,6 +405,8 @@ jobs:
     # The extra minutes cover the linter build: the released golangci-lint
     # binaries are built with go 1.26 and cannot type check a module that
     # pins go 1.27.5, so the action installs it with the pinned toolchain.
+    # GC-67 switches the action back to the released binary once a release is
+    # built with go 1.27.
     timeout-minutes: 20
     needs: [changes, backend-install]
     if: needs.changes.outputs.backend == 'true'
@@ -427,8 +433,7 @@ jobs:
           args: --config=../.golangci.yml
       - name: Vet the module
         shell: bash
-        working-directory: backend
-        run: go vet ./...
+        run: make go-vet
 
   backend-build:
     name: Backend build
@@ -447,17 +452,18 @@ jobs:
         uses: ./.github/actions/setup-backend
       - name: Build every package
         shell: bash
-        working-directory: backend
-        run: go build ./...
-      # Cross compiles each function for the Linux arm64 target that GC-34
-      # records and zips it into build/lambda, the path deployment.yaml
-      # packages. The step needs the zip binary, which the runner image has.
-      - name: Package the Lambda functions
-        run: make package-lambda
-      - name: Upload the Lambda artifacts
+        run: make go-build
+      # Packages the contact function for the Lambda platform: Linux arm64,
+      # with the bootstrap binary at the zip root. The artifact is the CodeUri
+      # of the contactSubmit function in deployment.yaml, and the guard test
+      # keeps the two paths equal. The step needs the zip binary, which the
+      # runner image has.
+      - name: Package the contact function
+        run: make package-contact
+      - name: Upload the Lambda artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-lambda
-          path: build/lambda/*.zip
+          path: build/contact/contact.zip
           if-no-files-found: error
           retention-days: 7

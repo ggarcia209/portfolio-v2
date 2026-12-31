@@ -5,17 +5,18 @@ GO ?= go
 GOLANGCI_LINT ?= golangci-lint
 BACKEND_DIR := backend
 
-# The Go Lambda functions run on provided.al2023, which is Linux, on the arm64
-# architecture that deployment.yaml records for the SSR function (GC-34).
-LAMBDA_GOOS ?= linux
-LAMBDA_GOARCH ?= arm64
-LAMBDA_DIR := build/lambda
-LAMBDA_FUNCTIONS := contactsubmit
+# The linter version to install, read from the file the lint job reads too.
+GOLANGCI_LINT_VERSION := $(shell cat .golangci-lint-version)
+
+# The race detector flags the test job and the cache warming step share, so a
+# change to them keeps the Go build cache warm.
+GO_TEST_RACE := -race
 
 .DEFAULT_GOAL := help
 
 .PHONY: help install dev build format format-check lint typecheck test coverage design-check \
-	go-build go-fmt go-test go-vet go-lint package-ssr package-lambda ci
+	go-build go-fmt go-test go-test-race go-test-compile go-vet go-lint go-install-lint \
+	package-ssr package-contact ci
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -68,21 +69,29 @@ go-fmt: ## Format the Go backend module with go fmt
 go-test: ## Run the Go unit tests
 	cd $(BACKEND_DIR) && $(GO) test ./...
 
+go-test-race: ## Run the Go unit tests with the race detector and a coverage profile
+	cd $(BACKEND_DIR) && $(GO) test $(GO_TEST_RACE) -covermode=atomic -coverprofile=coverage.out ./...
+
+# Compiles the race instrumented test binaries and runs no test, so the caches
+# a later `make go-test-race` reads hold the packages this one built.
+go-test-compile: ## Compile the race instrumented Go test binaries without running them
+	cd $(BACKEND_DIR) && $(GO) test $(GO_TEST_RACE) -run='^$$' ./...
+
 go-vet: ## Vet the Go backend module
 	cd $(BACKEND_DIR) && $(GO) vet ./...
 
 go-lint: ## Lint the Go backend module with golangci-lint
-	cd $(BACKEND_DIR) && $(GOLANGCI_LINT) run ./...
+	cd $(BACKEND_DIR) && $(GOLANGCI_LINT) run --config=../.golangci.yml ./...
+
+# The released golangci-lint binaries are built with go 1.26 and cannot type
+# check a module that pins go 1.27.5, so the linter is built with the toolchain
+# backend/go.mod pins. GC-67 drops this target once a release ships a Go 1.27
+# build.
+go-install-lint: ## Install the pinned golangci-lint with the Go toolchain of the module
+	$(GO) install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)"
 
 package-ssr: build ## Package the Astro server build into build/ssr/ssr.zip
 	node scripts/package-ssr.mjs
 
-package-lambda: ## Build and package each Go Lambda function into build/lambda/<name>.zip
-	@set -e; for name in $(LAMBDA_FUNCTIONS); do \
-		mkdir -p $(LAMBDA_DIR)/$$name; \
-		( cd $(BACKEND_DIR) && GOOS=$(LAMBDA_GOOS) GOARCH=$(LAMBDA_GOARCH) CGO_ENABLED=0 \
-			$(GO) build -trimpath -tags lambda.norpc -ldflags '-s -w' \
-			-o ../$(LAMBDA_DIR)/$$name/bootstrap ./cmd/$$name ); \
-		( cd $(LAMBDA_DIR)/$$name && zip -X -q -FS ../$$name.zip bootstrap ); \
-		echo "$(LAMBDA_DIR)/$$name.zip"; \
-	done
+package-contact: ## Package the Go contact function into build/contact/contact.zip
+	node scripts/package-contact.mjs

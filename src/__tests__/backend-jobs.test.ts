@@ -32,6 +32,40 @@ const golangciVersion = readText(
   join(repoRoot, '.golangci-lint-version'),
 ).trim();
 const deployment = readText(join(repoRoot, 'deployment.yaml'));
+const packageContact = readText(
+  join(repoRoot, 'scripts', 'package-contact.mjs'),
+);
+const workflowText = readText(join(repoRoot, '.github', 'workflows', 'ci.yml'));
+
+/** The recipe lines of a make target, so a test can read its commands. */
+const recipe = (target: string): string => {
+  const lines = makefile.split('\n');
+  const start = lines.findIndex((line) => line.startsWith(`${target}:`));
+  if (start === -1) {
+    throw new Error(`The Makefile has no ${target} target.`);
+  }
+  const body: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (!line.startsWith('\t')) {
+      break;
+    }
+    body.push(line);
+  }
+  return body.join('\n');
+};
+
+/** The CodeUri a function declares in deployment.yaml. */
+const codeUri = (resource: string): string => {
+  const block =
+    new RegExp(`\\n  ${resource}:\\n([\\s\\S]*?)(?=\\n  [A-Za-z]|$)`).exec(
+      deployment,
+    )?.[1] ?? '';
+  const found = /CodeUri:\s*(\S+)/.exec(block)?.[1];
+  if (found === undefined) {
+    throw new Error(`deployment.yaml has no CodeUri for ${resource}.`);
+  }
+  return found;
+};
 
 describe('backend jobs', () => {
   it('guards every backend job on the backend flag', () => {
@@ -115,16 +149,34 @@ describe('backend toolchain and cache', () => {
 
   // setup-go saves its cache on a miss only, and the install job is the one
   // that misses, so the cache the checks restore holds what that job compiles.
-  it('warms the caches with the compiles the check jobs run', () => {
-    const warm = runs(stepsOf('backend-install')).join('\n');
-    expect(warm).toContain('go build ./...');
-    // The race instrumented dependencies are what the test job compiles.
-    expect(warm).toContain("go test -race -run='^$' ./...");
-    // package-lambda compiles with -trimpath, which the plain build does not
-    // cache, so the warm step runs the same target.
-    expect(warm).toContain('make package-lambda');
-    expect(warm).toContain('golangci-lint/v2/cmd/golangci-lint@');
-    expect(warm).toContain('$(cat .golangci-lint-version)');
+  it('warms the caches through the targets the check jobs call', () => {
+    const warm = runs(stepsOf('backend-install')).flatMap((run) =>
+      run.trim().split('\n'),
+    );
+    expect(warm).toEqual([
+      'make go-build',
+      'make go-test-compile',
+      'make package-contact',
+      'make go-install-lint',
+    ]);
+    // A warm cache pays only for a package compiled with the same flags, so
+    // the two targets the build job runs are the same targets warmed here.
+    const build = runs(stepsOf('backend-build')).join('\n');
+    expect(build).toContain('make go-build');
+    expect(build).toContain('make package-contact');
+    for (const line of warm) {
+      const target = line.replace('make ', '');
+      expect(recipe(target), target).not.toBe('');
+    }
+  });
+
+  // go install and go test read the flags of the target they run, so the race
+  // detector flags live once and the warm step cannot drift from the check.
+  it('keeps the race detector flags in one place', () => {
+    expect(makefile).toMatch(/^GO_TEST_RACE := -race$/m);
+    expect(recipe('go-test-race')).toContain('$(GO_TEST_RACE)');
+    expect(recipe('go-test-compile')).toContain('$(GO_TEST_RACE)');
+    expect(recipe('go-test-compile')).toContain("-run='^$$'");
   });
 });
 
@@ -132,24 +184,26 @@ describe('backend unit test job', () => {
   const test = stepsOf('backend-test');
 
   it('runs the tests with race detection and a coverage profile', () => {
-    const command = runs(test).join('\n');
-    expect(command).toContain('go test');
-    expect(command).toContain('-race');
-    expect(command).toContain('-coverprofile=coverage.out');
-    expect(command).toContain('./...');
-    expect(
-      test.find((step) => (step.run ?? '').includes('go test'))?.[
-        'working-directory'
-      ],
-    ).toBe('backend');
+    expect(runs(test).join('\n')).toContain('make go-test-race');
+    const target = recipe('go-test-race');
+    expect(target).toContain('$(GO) test');
+    expect(target).toContain('-covermode=atomic');
+    expect(target).toContain('-coverprofile=coverage.out');
+    expect(target).toContain('./...');
+    expect(target).toContain('cd $(BACKEND_DIR)');
   });
 
   it('fails on a failing test', () => {
-    const runner = test.find((step) => (step.run ?? '').includes('go test'));
+    const runner = test.find((step) =>
+      (step.run ?? '').includes('make go-test-race'),
+    );
     expect(runner).toBeDefined();
     expect(runner?.['continue-on-error']).toBeUndefined();
     expect(runner?.if).toBeUndefined();
     expect(runner?.run ?? '').not.toContain('|| true');
+    // The target returns the go test exit status, so a failing test fails the
+    // step.
+    expect(recipe('go-test-race')).not.toContain('|| true');
   });
 
   it('writes the coverage percentage to the job summary', () => {
@@ -163,12 +217,26 @@ describe('backend unit test job', () => {
     expect(summary?.if).toBe('always()');
   });
 
+  // A profile go tool cover cannot read prints to stderr and nothing to stdout,
+  // so the table names the gap instead of rendering an empty cell.
+  it('names a coverage total it could not read', () => {
+    const summary = test.find((step) =>
+      (step.run ?? '').includes('GITHUB_STEP_SUMMARY'),
+    );
+    expect(summary?.run).toContain(
+      'go tool cover -func=coverage.out 2>/dev/null',
+    );
+    expect(summary?.run).toContain('${total:-not reported}');
+  });
+
   it('uploads the coverage profile', () => {
     const upload = usesStep(test, 'actions/upload-artifact');
     expect(upload.if).toBe('always()');
     expect(upload.with?.['name']).toBe('backend-coverage');
     expect(upload.with?.path).toBe('backend/coverage.out');
-    expect(upload.with?.['if-no-files-found']).toBe('error');
+    // A run that failed to compile writes no profile, and a second failure
+    // here would bury the real one.
+    expect(upload.with?.['if-no-files-found']).toBe('warn');
   });
 });
 
@@ -176,13 +244,8 @@ describe('backend lint job', () => {
   const lint = stepsOf('backend-lint');
 
   it('runs the linter and go vet', () => {
-    const vet = runs(lint).join('\n');
-    expect(vet).toContain('go vet ./...');
-    expect(
-      lint.find((step) => (step.run ?? '').includes('go vet'))?.[
-        'working-directory'
-      ],
-    ).toBe('backend');
+    expect(runs(lint).join('\n')).toContain('make go-vet');
+    expect(recipe('go-vet')).toContain('$(GO) vet ./...');
   });
 
   // One file names the linter version, so the build command in the README and
@@ -196,10 +259,16 @@ describe('backend lint job', () => {
 
   // The released golangci-lint binaries are built with go 1.26 and refuse a
   // module that pins a newer Go, so the action builds it with that toolchain.
-  it('builds the linter with the Go version the module pins', () => {
-    expect(
-      usesStep(lint, 'golangci/golangci-lint-action').with?.['install-mode'],
-    ).toBe('goinstall');
+  // GC-67 carries the change back to the released binary.
+  it('builds the linter from source until a Go 1.27 release exists', () => {
+    const linter = usesStep(lint, 'golangci/golangci-lint-action');
+    expect(linter.with?.['install-mode']).toBe('goinstall');
+    // The workaround has a written expiry, in the record and in the config.
+    expect(workflowText).toContain('GC-67');
+    expect(golangciConfig).toContain('GC-67');
+    expect(recipe('go-install-lint')).toContain('$(GOLANGCI_LINT_VERSION)');
+    expect(makefile).toContain('cat .golangci-lint-version');
+    expect(goMod).toMatch(/^go 1\.27/m);
   });
 
   it('points the linter at the committed configuration', () => {
@@ -223,30 +292,36 @@ describe('backend build job', () => {
   const build = stepsOf('backend-build');
 
   it('builds every package', () => {
-    expect(runs(build).join('\n')).toContain('go build ./...');
+    expect(runs(build).join('\n')).toContain('make go-build');
+    expect(recipe('go-build')).toContain('$(GO) build ./...');
   });
 
-  it('packages the Lambda functions and uploads the zip', () => {
-    expect(runs(build).join('\n')).toContain('make package-lambda');
+  // The job uploads the zip deployment.yaml packages, so the pipeline builds
+  // the artifact the stack deploys instead of a path nothing reads.
+  it('uploads the zip deployment.yaml names as the contact CodeUri', () => {
+    expect(runs(build).join('\n')).toContain('make package-contact');
+    expect(recipe('package-contact')).toContain(
+      'node scripts/package-contact.mjs',
+    );
     const upload = usesStep(build, 'actions/upload-artifact');
     expect(upload.with?.['name']).toBe('backend-lambda');
-    expect(upload.with?.path).toBe('build/lambda/*.zip');
+    expect(upload.with?.path).toBe(codeUri('contactSubmit'));
+    expect(upload.with?.path).toBe('build/contact/contact.zip');
     expect(upload.with?.['if-no-files-found']).toBe('error');
   });
 
-  it('builds for the Linux arm64 target GC-34 records', () => {
-    expect(makefile).toContain('LAMBDA_GOOS ?= linux');
-    expect(makefile).toContain('LAMBDA_GOARCH ?= arm64');
-    // deployment.yaml records arm64 for the SSR function, and the Go
-    // functions follow the same architecture.
+  it('packages for the Linux arm64 Lambda target GC-34 records', () => {
+    // The script holds the platform, and the SSR function GC-34 wrote records
+    // the same architecture.
+    expect(packageContact).toContain("goos: 'linux'");
+    expect(packageContact).toContain("goarch: 'arm64'");
+    expect(packageContact).toContain("output: 'build/contact/contact.zip'");
     expect(deployment).toMatch(/Architectures:\n\s+- arm64/);
-    expect(makefile).toContain('GOOS=$(LAMBDA_GOOS) GOARCH=$(LAMBDA_GOARCH)');
   });
 
-  it('ships each function as the bootstrap binary provided.al2023 runs', () => {
-    expect(makefile).toContain('CGO_ENABLED=0');
-    expect(makefile).toContain('-tags lambda.norpc');
-    expect(makefile).toContain('/bootstrap ./cmd/');
-    expect(makefile).toContain('LAMBDA_FUNCTIONS := contactsubmit');
+  it('ships the bootstrap binary provided.al2023 runs', () => {
+    expect(packageContact).toContain("CGO_ENABLED: '0'");
+    expect(packageContact).toContain("const BOOTSTRAP = 'bootstrap'");
+    expect(packageContact).toContain("'-trimpath'");
   });
 });

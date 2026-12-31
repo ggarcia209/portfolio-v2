@@ -21,30 +21,33 @@ The API contract of `POST /contact/submit` lives in
 
 Run them from the repository root.
 
-| Command               | Purpose                                   |
-| --------------------- | ----------------------------------------- |
-| `make go-build`       | Build the module                          |
-| `make go-fmt`         | Format the module with `go fmt`           |
-| `make go-test`        | Run the unit tests                        |
-| `make go-vet`         | Vet the module                            |
-| `make go-lint`        | Lint the module with `golangci-lint`      |
-| `make package-lambda` | Package each function into `build/lambda` |
+| Command                | Purpose                                                       |
+| ---------------------- | ------------------------------------------------------------- |
+| `make go-build`        | Build the module                                              |
+| `make go-fmt`          | Format the module with `go fmt`                               |
+| `make go-test`         | Run the unit tests                                            |
+| `make go-test-race`    | Run the unit tests with the race detector and coverage        |
+| `make go-test-compile` | Compile the race instrumented test binaries, run no test      |
+| `make go-vet`          | Vet the module                                                |
+| `make go-lint`         | Lint the module with `golangci-lint`                          |
+| `make go-install-lint` | Install the pinned `golangci-lint` with the module's Go       |
+| `make package-contact` | Package the contact function into `build/contact/contact.zip` |
 
-`make package-lambda` cross compiles every function in `cmd/` for Linux arm64
-and writes `build/lambda/<name>.zip`, which holds the `bootstrap` binary that
-the `provided.al2023` runtime invokes. The backend CI jobs run the same command
-and upload the zip as an artifact.
+`make package-contact` builds `cmd/contactsubmit` for the Lambda platform,
+Linux arm64, and writes `build/contact/contact.zip` with the `bootstrap` binary
+at the zip root that the `provided.al2023` runtime invokes. That path is the
+`CodeUri` of the `contactSubmit` function in `deployment.yaml`, and the backend
+CI build job runs the same command and uploads the zip as an artifact.
 
 `make go-lint` reads the linter configuration at
 [`../.golangci.yml`](../.golangci.yml). The released `golangci-lint` binaries
-are built with Go 1.26 and refuse a module that pins a newer Go, so build the
-linter with the toolchain `go.mod` pins. The version comes from
-[`../.golangci-lint-version`](../.golangci-lint-version), the file the lint job
-reads:
+are built with Go 1.26 and refuse a module that pins a newer Go, so
+`make go-install-lint` builds the linter with the toolchain `go.mod` pins,
+using the version [`../.golangci-lint-version`](../.golangci-lint-version) names.
 
-```sh
-go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(cat .golangci-lint-version)"
-```
+The CI jobs and the cache warming step of the install job both call these
+targets, so the flags live here alone: a change to a flag reaches the warmed
+build cache and the check that reads it together.
 
 ## Mocks
 
