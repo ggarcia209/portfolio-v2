@@ -59,6 +59,22 @@ aws cloudfront create-invalidation \
 blocks until the invalidation lands, which is the last step of a deploy that
 follows an invalidation.
 
+## What the distribution serves
+
+CloudFront picks the longest matching path pattern, so the two cache behaviours
+win over the default wherever they apply.
+
+| Path              | Origin            | Methods                        | Cached                                     |
+| ----------------- | ----------------- | ------------------------------ | ------------------------------------------ |
+| `/contact/submit` | API Gateway stage | `GET`, `HEAD`, `OPTIONS`, `POST` | Never. The response varies by request `Origin`. |
+| `/web/img/*`      | S3 bucket         | `GET`, `HEAD`, `OPTIONS`       | Up to a year. A key changes when the asset does. |
+| every other path  | API Gateway stage | reads only                     | Up to 300 seconds.                          |
+
+The default behaviour answers reads only. The one write the site makes is the
+contact submission, which has a behaviour of its own, so a `PUT` or `DELETE`
+against any other path is refused at the edge instead of travelling to the
+function.
+
 ## Health of the distribution
 
 | Check                                                | Command                                                                                                       |

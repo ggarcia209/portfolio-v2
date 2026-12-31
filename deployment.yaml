@@ -360,7 +360,9 @@ Resources:
             S3OriginConfig:
               OriginAccessIdentity: !Sub 'origin-access-identity/cloudfront/${SiteOriginAccessIdentity}'
         # Every other path, including the five page routes, is rendered by the
-        # SSR function behind the API Gateway stage origin.
+        # SSR function behind the API Gateway stage origin. The site reads, so
+        # the default answers reads only: the one write it makes is the contact
+        # submission, which has a behaviour of its own.
         DefaultCacheBehavior:
           TargetOriginId: api
           ViewerProtocolPolicy: redirect-to-https
@@ -368,10 +370,6 @@ Resources:
             - GET
             - HEAD
             - OPTIONS
-            - PUT
-            - PATCH
-            - POST
-            - DELETE
           CachedMethods:
             - GET
             - HEAD
@@ -381,6 +379,27 @@ Resources:
           ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
           Compress: true
         CacheBehaviors:
+          # The contact submission is never cached. Its response depends on the
+          # request Origin, which the cache policy of the default behaviour does
+          # not key on, and CachingDisabled is the AWS managed policy that keeps
+          # a response out of the edge cache. The origin request policy forwards
+          # the Origin header the handler answers to.
+          - PathPattern: '/contact/submit'
+            TargetOriginId: api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+              - POST
+            CachedMethods:
+              - GET
+              - HEAD
+            # AWS managed CachingDisabled policy.
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: !Ref SsrOriginRequestPolicy
+            ResponseHeadersPolicyId: !Ref SiteResponseHeadersPolicy
+            Compress: true
           # The v1 key layout under /web/img/ stays on the S3 origin, so the
           # photo keys GC-22 keeps need no move.
           - PathPattern: '/web/img/*'
