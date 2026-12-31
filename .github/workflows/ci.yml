@@ -149,8 +149,8 @@ jobs:
       pull-requests: read
     # Both flags read the shared filter, so a shared path sets both of them.
     outputs:
-      frontend: ${{ steps.filter.outputs.frontend == 'true' || steps.filter.outputs.shared == 'true' }}
-      backend: ${{ steps.filter.outputs.backend == 'true' || steps.filter.outputs.shared == 'true' }}
+      frontend: ${{ steps.flags.outputs.frontend }}
+      backend: ${{ steps.flags.outputs.backend }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,3 +196,35 @@ jobs:
               - 'docs/planning/**'
               - 'PROJECT.md'
               - '.trivyignore.yaml'
+      # A shared path applies to both sides, so each flag is its own filter or
+      # the shared one. The summary makes the decision readable in the run.
+      - name: Set the change flags
+        id: flags
+        shell: bash
+        env:
+          CHANGED_FRONTEND: ${{ steps.filter.outputs.frontend }}
+          CHANGED_BACKEND: ${{ steps.filter.outputs.backend }}
+          CHANGED_SHARED: ${{ steps.filter.outputs.shared }}
+        run: |
+          if [[ $CHANGED_FRONTEND == true || $CHANGED_SHARED == true ]]; then
+            frontend=true
+          else
+            frontend=false
+          fi
+          if [[ $CHANGED_BACKEND == true || $CHANGED_SHARED == true ]]; then
+            backend=true
+          else
+            backend=false
+          fi
+          {
+            echo "frontend=$frontend"
+            echo "backend=$backend"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo '### Change detection'
+            echo ''
+            echo '| Flag | Value |'
+            echo '| --- | --- |'
+            echo "| frontend | $frontend |"
+            echo "| backend | $backend |"
+          } >> "$GITHUB_STEP_SUMMARY"

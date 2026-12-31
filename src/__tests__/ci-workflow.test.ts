@@ -200,13 +200,23 @@ describe('ci change detection', () => {
     expect(overlap).toEqual([]);
   });
 
-  it('exposes a frontend and a backend flag that both read the shared filter', () => {
+  it('exposes a frontend and a backend flag as job outputs', () => {
     const changes = jobBlock(ci, 'changes');
     expect(changes).toMatch(
-      /frontend: .*steps\.filter\.outputs\.frontend.*steps\.filter\.outputs\.shared/,
+      /frontend: \$\{\{ steps\.flags\.outputs\.frontend \}\}/,
     );
     expect(changes).toMatch(
-      /backend: .*steps\.filter\.outputs\.backend.*steps\.filter\.outputs\.shared/,
+      /backend: \$\{\{ steps\.flags\.outputs\.backend \}\}/,
+    );
+  });
+
+  it('sets a flag when its own filter or the shared filter matches', () => {
+    const changes = jobBlock(ci, 'changes');
+    expect(changes).toContain(
+      '$CHANGED_FRONTEND == true || $CHANGED_SHARED == true',
+    );
+    expect(changes).toContain(
+      '$CHANGED_BACKEND == true || $CHANGED_SHARED == true',
     );
   });
 });
