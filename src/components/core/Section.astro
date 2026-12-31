@@ -1,0 +1,43 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'section'> {
+  /** Id of the heading that names this section. Required: a section always has an accessible name. */
+  labelledBy: string;
+  /** Vertical rhythm. */
+  size?: 'sm' | 'md' | 'lg';
+  /** Container width the content sits in. */
+  container?: 'prose' | 'default' | 'wide' | 'none';
+}
+
+const {
+  labelledBy,
+  size = 'md',
+  container = 'default',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const sizeClass = {
+  sm: 'py-section-y-sm',
+  md: 'py-section-y-sm',
+  lg: 'py-section-y',
+} as const;
+
+const containerClass = {
+  prose: 'max-w-prose',
+  default: 'max-w-default',
+  wide: 'max-w-wide',
+  none: '',
+} as const;
+---
+
+<section
+  aria-labelledby={labelledBy}
+  class:list={[sizeClass[size], className]}
+  {...rest}
+>
+  <div class:list={['mx-auto px-gutter w-full', containerClass[container]]}>
+    <slot />
+  </div>
+</section>

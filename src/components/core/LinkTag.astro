@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** Link relationship, e.g. `canonical` or `icon`. */
+  rel: string;
+  /** Destination URL. */
+  href: string;
+  /** MIME type, for icons. */
+  type?: string;
+  /** Icon sizes, e.g. `32x32`. */
+  sizes?: string;
+}
+
+const { rel, href, type, sizes } = Astro.props;
+---
+
+<link rel={rel} href={href} type={type} sizes={sizes} />

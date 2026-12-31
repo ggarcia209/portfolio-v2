@@ -1,0 +1,73 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type BoxElement =
+  'div' | 'section' | 'article' | 'aside' | 'header' | 'footer';
+
+interface Props extends HTMLAttributes<BoxElement> {
+  /** Element rendered. Defaults to `div`. */
+  as?: BoxElement;
+  /** Inner space, from the spacing tokens. */
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  /** Surface behind the content. */
+  background?: 'none' | 'card' | 'subtle';
+  /** Corner radius. */
+  radius?: 'none' | 'control' | 'card';
+  /** Draw the divider rule around the box. */
+  border?: boolean;
+  /** Elevation. */
+  shadow?: 'none' | 'sm' | 'md';
+}
+
+const {
+  as: tag = 'div',
+  padding = 'none',
+  background = 'none',
+  radius = 'none',
+  border = false,
+  shadow = 'none',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = tag;
+
+const paddingClass = {
+  none: '',
+  sm: 'p-stack-md',
+  md: 'p-[var(--card-padding)]',
+  lg: 'py-section-y-sm px-stack-md',
+} as const;
+
+const backgroundClass = {
+  none: '',
+  card: 'bg-card',
+  subtle: 'bg-surface-subtle',
+} as const;
+
+const radiusClass = {
+  none: '',
+  control: 'rounded-control',
+  card: 'rounded-card',
+} as const;
+
+const shadowClass = {
+  none: '',
+  sm: 'shadow-sm',
+  md: 'shadow-md',
+} as const;
+---
+
+<Tag
+  class:list={[
+    paddingClass[padding],
+    backgroundClass[background],
+    radiusClass[radius],
+    border && 'border border-border',
+    shadowClass[shadow],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

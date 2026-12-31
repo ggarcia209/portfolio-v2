@@ -1,0 +1,12 @@
+---
+interface Props {
+  /** Id the skip link targets. */
+  id?: string;
+}
+
+const { id = 'main' } = Astro.props;
+---
+
+<main id={id} class="min-h-[calc(100svh-var(--nav-height))] w-full">
+  <slot />
+</main>

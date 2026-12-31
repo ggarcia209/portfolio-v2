@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'ul' | 'ol'> {
+  /** Element rendered. Defaults to `ul`. */
+  as?: 'ul' | 'ol';
+  /** Marker treatment. `plain` removes it. */
+  variant?: 'plain' | 'bulleted' | 'numbered';
+  /** Space between items. */
+  gap?: 'sm' | 'md';
+  /** Flow direction. Defaults to `column`. */
+  direction?: 'column' | 'row';
+  /** Let items wrap in a row. */
+  wrap?: boolean;
+}
+
+const {
+  as: tag = 'ul',
+  variant = 'plain',
+  gap = 'sm',
+  direction = 'column',
+  wrap = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = tag;
+
+const variantClass = {
+  plain: 'list-none',
+  bulleted: 'list-disc pl-stack-md',
+  numbered: 'list-decimal pl-stack-md',
+} as const;
+
+const gapClass = {
+  sm: 'gap-stack-sm',
+  md: 'gap-stack-md',
+} as const;
+---
+
+<Tag
+  class:list={[
+    'flex',
+    direction === 'row' ? 'flex-row' : 'flex-col',
+    direction === 'row' && wrap && 'flex-wrap',
+    'm-0 p-0',
+    variantClass[variant],
+    gapClass[gap],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>

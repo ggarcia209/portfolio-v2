@@ -38,6 +38,10 @@ coverage: ## Run the unit test suite and report coverage
 
 design-check: ## Verify the design tokens, contrast, token usage and hero image
 	node docs/design/scripts/generate-tokens.mjs --check
+	node docs/design/scripts/generate-tokens.mjs --check \
+		--output src/styles/tokens.css \
+		--theme src/styles/tailwind-theme.css \
+		--swatches docs/design/mockups/swatch-utilities.css
 	node docs/design/scripts/check-contrast.mjs
 	node docs/design/scripts/check-token-usage.mjs
 	$(PYTHON) docs/design/scripts/check-hero-image.py

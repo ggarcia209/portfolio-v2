@@ -1,0 +1,46 @@
+---
+import Box from '../core/Box.astro';
+import List from '../core/List.astro';
+import ListItem from '../core/ListItem.astro';
+import Link from '../core/Link.astro';
+import Text from '../core/Text.astro';
+
+interface NavItem {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  /** Copyright line. Defaults to the v1 wording, verbatim. */
+  copyright?: string;
+  /** Optional footer links. */
+  links?: NavItem[];
+}
+
+const {
+  copyright = 'Copyright © Gilberto Garcia 2022 · All Rights Reserved',
+  links = [],
+} = Astro.props;
+---
+
+<Box
+  as="footer"
+  class="border-t border-[color:var(--footer-border)] bg-[color:var(--footer-bg)] py-[length:var(--footer-padding-y)] text-[color:var(--footer-fg)]"
+>
+  <Box class="mx-auto flex w-full max-w-default flex-col items-center gap-stack-sm px-gutter text-center md:flex-row md:justify-between md:text-left">
+    <Text as="p" size="caption">
+      {copyright}
+    </Text>
+    {links.length > 0 && (
+      <List class="flex items-center gap-stack-md">
+        {links.map((link) => (
+          <ListItem marker={false}>
+            <Link href={link.href} class="text-small">
+              {link.label}
+            </Link>
+          </ListItem>
+        ))}
+      </List>
+    )}
+  </Box>
+</Box>

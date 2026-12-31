@@ -1,0 +1,44 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type GridElement = 'div' | 'ul' | 'section';
+
+interface Props extends HTMLAttributes<GridElement> {
+  /** Element rendered. Defaults to `div`. */
+  as?: GridElement;
+  /** Track count. Two is the widest a card grid goes. */
+  columns?: 1 | 2;
+  /** Space between tracks. */
+  gap?: 'sm' | 'md' | 'lg';
+  /** Equal tracks (`minmax(0, 1fr)`), so every card renders at the same width. */
+  equal?: boolean;
+}
+
+const {
+  as: tag = 'div',
+  columns = 2,
+  gap = 'md',
+  equal = true,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = tag;
+
+const gapClass = {
+  sm: 'gap-stack-sm',
+  md: 'gap-stack-md',
+  lg: 'gap-stack-lg',
+} as const;
+
+// Tailwind's md:grid-cols-2 is repeat(2, minmax(0, 1fr)). The loose variant
+// sizes tracks to their content, which a card grid never wants.
+const twoTracks = equal
+  ? 'md:grid-cols-2'
+  : 'md:grid-cols-[repeat(2,minmax(0,auto))]';
+const columnsClass = columns === 1 ? 'grid-cols-1' : `grid-cols-1 ${twoTracks}`;
+---
+
+<Tag class:list={['grid', columnsClass, gapClass[gap], className]} {...rest}>
+  <slot />
+</Tag>

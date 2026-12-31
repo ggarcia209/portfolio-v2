@@ -1,0 +1,15 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Heading from './Heading.astro';
+
+interface Props extends HTMLAttributes<'h3'> {
+  /** Overrides the canned subheading size. */
+  size?: 'h3' | 'h4';
+}
+
+const { size = 'h3', ...rest } = Astro.props;
+---
+
+<Heading as="h3" size={size} {...rest}>
+  <slot />
+</Heading>

@@ -9,3 +9,8 @@ pnpm-lock.yaml
 docs/design/design-tokens.css
 docs/design/tailwind-theme.css
 docs/design/mockups/swatch-utilities.css
+
+# Generated from docs/design/design-tokens.json by
+# docs/design/scripts/generate-tokens.mjs; regenerating replaces the files.
+src/styles/tokens.css
+src/styles/tailwind-theme.css

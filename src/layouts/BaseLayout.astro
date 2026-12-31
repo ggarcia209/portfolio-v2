@@ -1,0 +1,65 @@
+---
+import { ThemeInitScript } from '@starwind-ui/astro/theme';
+import Document from '../components/core/Document.astro';
+import Main from '../components/core/Main.astro';
+import ThemeScript from '../components/core/ThemeScript.astro';
+import SEOHead from '../components/site/SEOHead.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import SiteNav, { type NavItem } from '../components/site/SiteNav.astro';
+import SkipLink from '../components/site/SkipLink.astro';
+import '../styles/starwind.css';
+
+interface Props {
+  /** Document title. */
+  title: string;
+  /** Meta description. */
+  description?: string;
+  /** Absolute canonical URL. */
+  canonical?: string;
+  /** Absolute social preview image URL. */
+  image?: string;
+  /** Ask crawlers not to index the page. */
+  noindex?: boolean;
+  /** Path of the page being rendered, so the nav can mark it current. */
+  currentPath?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  image,
+  noindex = false,
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const navItems: NavItem[] = [
+  { href: '/', label: 'Home' },
+  { href: '/photography', label: 'Photography' },
+  { href: '/services', label: 'Services' },
+  { href: '/about', label: 'About Me' },
+  { href: '/resources', label: 'Resources' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+
+<Document lang="en">
+  <Fragment slot="head">
+    <ThemeInitScript defaultTheme="system" />
+    <SEOHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      image={image}
+      noindex={noindex}
+    />
+    <slot name="head" />
+  </Fragment>
+  <SkipLink />
+  <SiteNav items={navItems} currentPath={currentPath} />
+  <Main>
+    <slot />
+  </Main>
+  <SiteFooter />
+  <ThemeScript />
+</Document>

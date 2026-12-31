@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type HeadingLevel = 'h1' | 'h2' | 'h3' | 'h4';
+export type HeadingSize = 'display' | 'h1' | 'h2' | 'h3' | 'h4';
+
+interface Props extends HTMLAttributes<HeadingLevel> {
+  /** Element rendered. Defaults to `h2`. */
+  as?: HeadingLevel;
+  /** Visual size. Defaults to the element's own level, so semantic order and visual scale stay separable. */
+  size?: HeadingSize;
+}
+
+const { as: tag = 'h2', size = tag, class: className, ...rest } = Astro.props;
+
+// Astro renders a dynamic element from a capitalised binding.
+const Tag = tag;
+
+const sizeClass: Record<HeadingSize, string> = {
+  display: 'text-display leading-display tracking-display',
+  h1: 'text-h1 leading-heading tracking-display',
+  h2: 'text-h2 leading-heading tracking-display',
+  h3: 'text-h3 leading-heading',
+  h4: 'text-h4 leading-heading',
+};
+---
+
+<Tag
+  class:list={['font-heading text-heading', sizeClass[size], className]}
+  {...rest}
+>
+  <slot />
+</Tag>

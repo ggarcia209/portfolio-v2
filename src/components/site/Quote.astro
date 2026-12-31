@@ -1,0 +1,59 @@
+---
+import Box from '../core/Box.astro';
+import Link from '../core/Link.astro';
+import Text from '../core/Text.astro';
+
+interface Props {
+  /** Name and role line under the quotation. */
+  attribution?: string;
+  /** Optional credit link, e.g. AngelList.co. */
+  source?: { label: string; href: string };
+  /** Centre the quotation. Used when the quote sits in a page hero or a card. */
+  centered?: boolean;
+  /** One entry per paragraph. */
+  paragraphs?: string[];
+  /** Class for the figure. */
+  class?: string;
+}
+
+const {
+  attribution,
+  source,
+  centered = false,
+  paragraphs = [],
+  class: className,
+} = Astro.props;
+---
+
+<Box as="figure" class:list={[centered && 'text-center', className]}>
+  <Text
+    as="blockquote"
+    class="m-0 max-w-measure [font-size:var(--quote-font-size)] text-[color:var(--quote-fg)]"
+  >
+    <slot />
+    {paragraphs.map((paragraph) => (
+      <Text as="p" class="m-0 [&:not(:first-child)]:mt-stack-md">
+        {paragraph}
+      </Text>
+    ))}
+  </Text>
+  {(attribution ?? source) && (
+    <Text
+      as="figcaption"
+      size="small"
+      class:list={[
+        'mt-stack-sm text-[color:var(--quote-attribution)]',
+        centered ? 'text-center' : 'pl-stack-md',
+      ]}
+    >
+      {attribution}
+      {source && (
+        <>
+          {' ('}
+          <Link href={source.href}>{source.label}</Link>
+          {')'}
+        </>
+      )}
+    </Text>
+  )}
+</Box>

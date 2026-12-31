@@ -1,0 +1,61 @@
+---
+import Box from '../core/Box.astro';
+import Link from '../core/Link.astro';
+import List from '../core/List.astro';
+import ListItem from '../core/ListItem.astro';
+
+export interface NavItem {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  /** The primary routes, in order. */
+  items: NavItem[];
+  /** Path of the page being rendered. Marked with `aria-current="page"`. */
+  currentPath: string;
+  /** Brand text, linking home. */
+  brand?: string;
+}
+
+const { items, currentPath, brand = 'gcodes.io' } = Astro.props;
+
+const isCurrent = (item: NavItem): boolean =>
+  item.href === currentPath || `${item.href}/` === currentPath;
+---
+
+<Box
+  as="header"
+  class="sticky top-0 z-[5] border-b-[length:var(--divider-width)] border-[color:var(--nav-border)] bg-[color:var(--nav-bg)]"
+>
+  <Box class="mx-auto flex min-h-[length:var(--nav-height)] w-full max-w-ultra flex-wrap items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)] max-sm:justify-start">
+    <Link
+      href="/"
+      underline={false}
+      class="font-heading text-h3 font-bold tracking-display text-[color:var(--nav-fg)]"
+    >
+      {brand}
+    </Link>
+    <Box as="nav" aria-label="Primary">
+      <List direction="row" wrap gap="sm" class="max-sm:gap-0">
+        {items.map((item) => (
+          <ListItem marker={false}>
+            <Link
+              href={item.href}
+              underline={false}
+              aria-current={isCurrent(item) ? 'page' : undefined}
+              class:list={[
+                'inline-flex min-h-[length:var(--nav-min-height)] items-center rounded-control px-[length:var(--nav-link-padding-x)] text-small',
+                isCurrent(item)
+                  ? 'font-semibold text-[color:var(--nav-link-active)]'
+                  : 'text-[color:var(--nav-link)] hover:text-[color:var(--nav-link-hover)]',
+              ]}
+            >
+              {item.label}
+            </Link>
+          </ListItem>
+        ))}
+      </List>
+    </Box>
+  </Box>
+</Box>

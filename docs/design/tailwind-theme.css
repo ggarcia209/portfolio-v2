@@ -57,6 +57,11 @@
   --text-small: 0.875rem;
   --text-caption: 0.75rem;
 
+  --leading-display: var(--line-height-display);
+  --leading-heading: var(--line-height-heading);
+  --leading-body: var(--line-height-body);
+  --leading-loose: var(--line-height-loose);
+
   --tracking-display: var(--tracking-display);
   --tracking-body: var(--tracking-body);
 

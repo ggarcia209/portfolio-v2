@@ -1,0 +1,39 @@
+---
+import Box from '../core/Box.astro';
+import { Button } from '../starwind/button';
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownLinkItem,
+  DropdownTrigger,
+} from '../starwind/dropdown';
+
+export interface NavMenuItem {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  /** Trigger text, e.g. "Jump to section". Also names the menu. */
+  label: string;
+  /** Destinations, one link item each. */
+  items: NavMenuItem[];
+  /** Panel alignment against the trigger. */
+  align?: 'start' | 'center' | 'end';
+}
+
+const { label, items, align = 'start' } = Astro.props;
+---
+
+<Box class="rounded-[length:var(--menu-radius)] bg-[color:var(--menu-bg)] p-[length:var(--menu-padding)] text-[color:var(--menu-fg)] shadow-[var(--menu-shadow)]">
+  <Dropdown>
+    <DropdownTrigger asChild>
+      <Button variant="outline">{label}</Button>
+    </DropdownTrigger>
+    <DropdownContent align={align}>
+      {items.map((item) => (
+        <DropdownLinkItem href={item.href}>{item.label}</DropdownLinkItem>
+      ))}
+    </DropdownContent>
+  </Dropdown>
+</Box>

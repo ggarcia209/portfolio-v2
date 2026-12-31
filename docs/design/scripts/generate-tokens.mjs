@@ -43,6 +43,7 @@ const THEME_NAMESPACES = [
   { namespace: '--color', group: 'color' },
   { namespace: '--spacing', group: 'spacing' },
   { namespace: '--text', group: 'font-size', lineHeightGroup: 'line-height' },
+  { namespace: '--leading', group: 'line-height' },
   { namespace: '--tracking', group: 'tracking' },
   { namespace: '--font', group: 'font-family' },
   { namespace: '--radius', group: 'radius' },
