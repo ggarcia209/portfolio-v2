@@ -11,14 +11,14 @@ import (
 func WriteJSON(w http.ResponseWriter, statusCode int, body any) error {
 	payload, err := json.Marshal(body)
 	if err != nil {
-		return fmt.Errorf("httpapi.WriteJSON: marshal body: %w", err)
+		return fmt.Errorf("json.Marshal: %w", err)
 	}
 
 	w.Header().Set("Content-Type", MediaTypeJSON)
 	w.WriteHeader(statusCode)
 
 	if _, err := w.Write(payload); err != nil {
-		return fmt.Errorf("httpapi.WriteJSON: write body: %w", err)
+		return fmt.Errorf("http.ResponseWriter.Write: %w", err)
 	}
 
 	return nil

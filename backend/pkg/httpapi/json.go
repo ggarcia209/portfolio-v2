@@ -53,7 +53,7 @@ func DecodeJSON(r *http.Request, dst any, maxBytes int64) error {
 
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxBytes+1))
 	if err != nil {
-		return fmt.Errorf("httpapi.DecodeJSON: read body: %w", err)
+		return fmt.Errorf("io.ReadAll: %w", err)
 	}
 
 	if int64(len(body)) > maxBytes {
@@ -79,17 +79,21 @@ func DecodeJSON(r *http.Request, dst any, maxBytes int64) error {
 	return nil
 }
 
+// decodeCaller names the call that produced a decode error.
+const decodeCaller = "json.Decoder.Decode"
+
 // decodeError classifies a failed decode so callers can map it to a status code.
-// The decoder error stays in the chain for the *json.UnmarshalTypeError field.
+// The sentinel stays in the chain, and the decoder error stays with it for the
+// *json.UnmarshalTypeError field.
 func decodeError(err error) error {
 	typeErr := &json.UnmarshalTypeError{}
 	if errors.As(err, &typeErr) {
-		return fmt.Errorf("%w: %w", ErrInvalidJSON, err)
+		return fmt.Errorf("%w: "+decodeCaller+": %w", ErrInvalidJSON, err)
 	}
 
 	if strings.HasPrefix(err.Error(), "json: unknown field ") {
-		return fmt.Errorf("%w: %w", ErrUnknownField, err)
+		return fmt.Errorf("%w: "+decodeCaller+": %w", ErrUnknownField, err)
 	}
 
-	return fmt.Errorf("%w: %w", ErrInvalidJSON, err)
+	return fmt.Errorf("%w: "+decodeCaller+": %w", ErrInvalidJSON, err)
 }

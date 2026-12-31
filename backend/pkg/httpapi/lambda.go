@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -13,17 +12,13 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 )
 
-// ErrInvalidBase64Body reports a proxy event that marks its body as base64 and
-// holds no valid base64.
-var ErrInvalidBase64Body = errors.New("event body is not valid base64")
-
 // LambdaHandler adapts next to an API Gateway REST proxy handler. The response
 // carries single-value headers only, which is enough for JSON responses.
 func LambdaHandler(next http.Handler) func(context.Context, events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
 	return func(ctx context.Context, event events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
 		request, err := NewRequest(ctx, event)
 		if err != nil {
-			return events.APIGatewayProxyResponse{}, fmt.Errorf("httpapi.LambdaHandler: build request: %w", err)
+			return events.APIGatewayProxyResponse{}, fmt.Errorf("httpapi.NewRequest: %w", err)
 		}
 
 		recorder := newRecorder()
@@ -37,13 +32,13 @@ func LambdaHandler(next http.Handler) func(context.Context, events.APIGatewayPro
 func NewRequest(ctx context.Context, event events.APIGatewayProxyRequest) (*http.Request, error) {
 	body, err := eventBody(event)
 	if err != nil {
-		return nil, fmt.Errorf("httpapi.NewRequest: %w", err)
+		return nil, err
 	}
 
 	target := targetURL(event)
 	request, err := http.NewRequestWithContext(ctx, event.HTTPMethod, target, bytes.NewReader(body))
 	if err != nil {
-		return nil, fmt.Errorf("httpapi.NewRequest: %w", err)
+		return nil, fmt.Errorf("http.NewRequestWithContext: %w", err)
 	}
 
 	for key, value := range event.Headers {
@@ -65,7 +60,7 @@ func eventBody(event events.APIGatewayProxyRequest) ([]byte, error) {
 
 	body, err := base64.StdEncoding.DecodeString(event.Body)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrInvalidBase64Body, err)
+		return nil, fmt.Errorf("base64.StdEncoding.DecodeString: %w", err)
 	}
 
 	return body, nil

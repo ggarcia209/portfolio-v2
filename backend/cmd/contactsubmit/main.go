@@ -20,7 +20,8 @@ import (
 func buildHandler(getenv func(string) string, sender sesmail.Sender, logger *zap.SugaredLogger) (http.Handler, error) {
 	cfg, err := contact.LoadConfig(getenv)
 	if err != nil {
-		return nil, fmt.Errorf("contactsubmit.buildHandler: %w", err)
+		// contact.LoadConfig names itself in the error it returns.
+		return nil, err
 	}
 
 	return contact.NewHandler(contact.NewService(sender, cfg), logger), nil

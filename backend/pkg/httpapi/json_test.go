@@ -213,5 +213,5 @@ func TestDecodeJSONReadError(t *testing.T) {
 	err = httpapi.DecodeJSON(request, &submission{}, httpapi.MaxBodyBytes)
 
 	assert.ErrorIs(t, err, readErr)
-	assert.Contains(t, err.Error(), "httpapi.DecodeJSON")
+	assert.Contains(t, err.Error(), "io.ReadAll")
 }

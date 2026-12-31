@@ -35,7 +35,7 @@ func NewClient(api API) *Client {
 func New(ctx context.Context) (*Client, error) {
 	cfg, err := config.LoadDefaultConfig(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("sesmail.New: load aws config: %w", err)
+		return nil, fmt.Errorf("config.LoadDefaultConfig: %w", err)
 	}
 
 	return NewClient(sesv2.NewFromConfig(cfg)), nil

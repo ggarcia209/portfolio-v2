@@ -2,7 +2,6 @@ package httpapi_test
 
 import (
 	"encoding/base64"
-	"errors"
 	"io"
 	"net/http"
 	"testing"
@@ -23,7 +22,6 @@ func TestNewRequest(t *testing.T) {
 		expectURL      string
 		expectBody     string
 		expectHeader   map[string]string
-		expectErr      error
 		expectErrMatch string
 	}{
 		{
@@ -63,7 +61,7 @@ func TestNewRequest(t *testing.T) {
 				IsBase64Encoded: true,
 				Body:            "not base64!",
 			},
-			expectErr: httpapi.ErrInvalidBase64Body,
+			expectErrMatch: "base64.StdEncoding.DecodeString",
 		},
 		{
 			name: "empty path becomes root",
@@ -116,8 +114,10 @@ func TestNewRequest(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			request, err := httpapi.NewRequest(t.Context(), tt.event)
 
-			if tt.expectErr != nil {
-				assert.ErrorIs(t, err, tt.expectErr)
+			if tt.expectErrMatch != "" {
+				require.Error(t, err)
+				assert.Contains(t, err.Error(), tt.expectErrMatch)
+
 				return
 			}
 
@@ -224,8 +224,8 @@ func TestLambdaHandlerBadEvent(t *testing.T) {
 	})
 
 	require.Error(t, err)
-	assert.True(t, errors.Is(err, httpapi.ErrInvalidBase64Body))
-	assert.Contains(t, err.Error(), "httpapi.LambdaHandler")
+	assert.Contains(t, err.Error(), "httpapi.NewRequest")
+	assert.Contains(t, err.Error(), "base64.StdEncoding.DecodeString")
 }
 
 func TestRecorderDefaultStatus(t *testing.T) {

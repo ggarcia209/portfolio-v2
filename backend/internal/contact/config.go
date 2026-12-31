@@ -30,12 +30,12 @@ type Config struct {
 func LoadConfig(getenv func(string) string) (Config, error) {
 	fromAddress := strings.TrimSpace(getenv(EnvarServiceEmailAddress))
 	if fromAddress == "" {
-		return Config{}, fmt.Errorf("contact.LoadConfig: %s: %w", EnvarServiceEmailAddress, ErrMissingFromAddress)
+		return Config{}, fmt.Errorf("contact.LoadConfig: %w", ErrMissingFromAddress)
 	}
 
 	toAddress := strings.TrimSpace(getenv(EnvarAdminEmailAddress))
 	if toAddress == "" {
-		return Config{}, fmt.Errorf("contact.LoadConfig: %s: %w", EnvarAdminEmailAddress, ErrMissingToAddress)
+		return Config{}, fmt.Errorf("contact.LoadConfig: %w", ErrMissingToAddress)
 	}
 
 	return Config{FromAddress: fromAddress, ToAddress: toAddress}, nil

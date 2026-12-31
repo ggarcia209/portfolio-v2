@@ -60,7 +60,7 @@ func TestWriteJSONMarshalError(t *testing.T) {
 	err := httpapi.WriteJSON(recorder, http.StatusOK, make(chan int))
 
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "httpapi.WriteJSON")
+	assert.Contains(t, err.Error(), "json.Marshal")
 	assert.False(t, recorder.Flushed)
 	assert.Empty(t, recorder.Header().Get("Content-Type"))
 	assert.Empty(t, recorder.Body.String())

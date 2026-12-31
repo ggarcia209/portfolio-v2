@@ -54,7 +54,7 @@ func TestBuildHandler(t *testing.T) {
 
 			if tt.expectErr != nil {
 				assert.ErrorIs(t, err, tt.expectErr)
-				assert.Contains(t, err.Error(), "contactsubmit.buildHandler")
+				assert.Contains(t, err.Error(), "contact.LoadConfig")
 				assert.Nil(t, handler)
 
 				return
