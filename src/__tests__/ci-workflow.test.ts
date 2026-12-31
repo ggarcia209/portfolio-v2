@@ -101,6 +101,21 @@ describe('workflow action pins', () => {
 });
 
 describe('ci workflow order', () => {
+  // Only the jobs section: the trigger block also holds keys at this indent.
+  const jobsText = ci.slice(ci.indexOf('\njobs:'));
+  const jobNames = [...jobsText.matchAll(/^ {2}([a-z][a-z-]+):$/gm)].map(
+    (match) => match[1],
+  );
+
+  it('caps every job with a timeout', () => {
+    expect(jobNames.length).toBeGreaterThan(0);
+    for (const name of jobNames) {
+      const minutes = /timeout-minutes: (\d+)/.exec(jobBlock(ci, name))?.[1];
+      expect(minutes, name).toBeDefined();
+      expect(Number(minutes), name).toBeLessThanOrEqual(30);
+    }
+  });
+
   it('runs on pull requests and on pushes to main', () => {
     const triggers = ci.slice(ci.indexOf('\non:'), ci.indexOf('\njobs:'));
     expect(triggers).toContain('pull_request:');

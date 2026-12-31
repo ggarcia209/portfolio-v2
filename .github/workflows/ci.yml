@@ -23,6 +23,7 @@ jobs:
   semgrep:
     name: Semgrep scan
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -64,6 +65,7 @@ jobs:
   trivy:
     name: Trivy scan
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -175,6 +177,7 @@ jobs:
   changes:
     name: Change detection
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: [semgrep, trivy]
     permissions:
       contents: read
@@ -270,6 +273,7 @@ jobs:
   frontend-install:
     name: Frontend install
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     permissions:
@@ -295,6 +299,7 @@ jobs:
   frontend-test:
     name: Frontend unit tests
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: [changes, frontend-install]
     if: needs.changes.outputs.frontend == 'true'
     permissions:
@@ -330,6 +335,7 @@ jobs:
   frontend-lint:
     name: Frontend lint
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: [changes, frontend-install]
     if: needs.changes.outputs.frontend == 'true'
     permissions:
@@ -357,6 +363,7 @@ jobs:
   frontend-build:
     name: Frontend build
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: [changes, frontend-install]
     if: needs.changes.outputs.frontend == 'true'
     permissions:
