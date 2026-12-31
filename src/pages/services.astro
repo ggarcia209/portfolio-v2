@@ -1,11 +1,44 @@
 ---
-import PageHeading from '../components/core/PageHeading.astro';
+import { getCollection } from 'astro:content';
+
 import Section from '../components/core/Section.astro';
+import SectionHeading from '../components/core/SectionHeading.astro';
+import InquiryForm from '../components/site/InquiryForm.astro';
+import PageHero from '../components/site/PageHero.astro';
+import ServiceList from '../components/site/ServiceList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const services = (await getCollection('services')).sort((a, b) =>
+  a.data.index.localeCompare(b.data.index),
+);
+const serviceNames = services.map((service) => service.data.title);
 ---
 
-<BaseLayout title="Professional Services" currentPath="/services">
-  <Section labelledBy="services-heading" size="lg" container="default">
-    <PageHeading id="services-heading">Services</PageHeading>
+<BaseLayout
+  title="Professional Services"
+  description="Software engineering, web development and photography services from Gilberto Garcia."
+  currentPath="/services"
+>
+  <PageHero
+    heading="Professional Services"
+    headingId="services-page-heading"
+    subtitle="Three services, one working relationship: I design and build the software, ship it, and photograph the finished work. Pick the one you need below, or send an inquiry and tell me what you are trying to do."
+  />
+
+  <Section labelledBy="services-heading" size="md" container="default">
+    <SectionHeading id="services-heading">Services</SectionHeading>
+    <ServiceList
+      services={services.map((service) => ({
+        index: service.data.index,
+        title: service.data.title,
+        deliverables: service.data.deliverables,
+        links: service.data.links,
+      }))}
+    />
+  </Section>
+
+  <Section labelledBy="inquiry-heading" size="md" container="default">
+    <SectionHeading id="inquiry-heading">Send an inquiry</SectionHeading>
+    <InquiryForm services={serviceNames} />
   </Section>
 </BaseLayout>

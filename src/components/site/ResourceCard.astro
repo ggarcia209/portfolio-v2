@@ -1,0 +1,43 @@
+---
+import Card from '../core/Card.astro';
+import Link from '../core/Link.astro';
+import SeparatedList from './SeparatedList.astro';
+import Subheading from '../core/Subheading.astro';
+import Text from '../core/Text.astro';
+
+export interface ResourceLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** Resource title. */
+  title: string;
+  /** Author or source line. */
+  credit: string;
+  /** One-line description. */
+  description: string;
+  /** Primary destination. */
+  url: string;
+  /** Extra destinations printed beside the primary link. */
+  alsoSee?: ResourceLink[];
+}
+
+const { title, credit, description, url, alsoSee = [] } = Astro.props;
+---
+
+<Card>
+  <Subheading>{title}</Subheading>
+  <Text as="p" size="small" tone="muted">
+    {credit}
+  </Text>
+  <Text as="p">{description}</Text>
+  <Text as="p" size="small" class="mt-auto">
+    <Link href={url} external>
+      {title}
+    </Link>
+  </Text>
+  {alsoSee.length > 0 && (
+    <SeparatedList items={alsoSee} size="small" separator="," />
+  )}
+</Card>

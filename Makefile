@@ -58,7 +58,10 @@ design-check: ## Verify the design tokens, contrast, token usage and hero image
 	node docs/design/scripts/check-token-usage.mjs
 	$(PYTHON) docs/design/scripts/check-hero-image.py
 
-ci: format-check lint typecheck test build design-check ## Run the full project gate
+ci: format-check lint typecheck test build pages-check design-check ## Run the full project gate
+
+pages-check: build ## Verify the built content pages against their acceptance criteria
+	node scripts/check-pages.mjs
 
 go-build: ## Build the Go backend module
 	cd $(BACKEND_DIR) && $(GO) build ./...

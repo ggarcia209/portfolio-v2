@@ -1,0 +1,13 @@
+{
+  "title": "Faces of Mission",
+  "slug": "faces-of-mission",
+  "description": "Capturing the humanity of the Mission District's homeless residents",
+  "theme": "current-events",
+  "order": 2,
+  "cover": {
+    "src": "https://d2bus5irtau496.cloudfront.net/web/img/photo/fom/1.jpg",
+    "alt": "Faces of Mission, photograph 1",
+    "width": 1000,
+    "height": 1500
+  }
+}

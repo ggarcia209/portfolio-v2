@@ -1,0 +1,49 @@
+---
+import Box from '../core/Box.astro';
+import Subheading from '../core/Subheading.astro';
+import Text from '../core/Text.astro';
+import SeparatedList from './SeparatedList.astro';
+
+export interface ServiceLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** Row number as printed, e.g. "01". */
+  index: string;
+  /** Service name. */
+  title: string;
+  /** What the service delivers. */
+  deliverables: string[];
+  /** Outbound links to the products this service ships. */
+  links?: ServiceLink[];
+}
+
+const { index, title, deliverables, links = [] } = Astro.props;
+---
+
+{/* The number and the title share a line at every width: on a phone the row
+    reads "01 Software engineering", and from md the number takes its own
+    column. The deliverables and links follow under them. */}
+<Box
+  as="article"
+  class="grid grid-cols-[auto_1fr] items-baseline gap-x-stack-md gap-y-0 border-t border-[color:var(--service-rule)] py-[length:var(--service-padding-y)] md:grid-cols-[length:var(--service-index-width)_1fr] md:gap-x-[length:var(--service-gap)]"
+>
+  <Text
+    as="p"
+    class="m-0 font-heading tabular-nums text-[length:var(--service-index-size)] text-[color:var(--service-index-fg)]"
+  >
+    {index}
+  </Text>
+  <Subheading>{title}</Subheading>
+  <Box class="col-span-2 md:col-span-1 md:col-start-2">
+    <SeparatedList
+      items={deliverables.map((deliverable) => ({ label: deliverable }))}
+      class="mt-stack-md"
+    />
+    {links.length > 0 && (
+      <SeparatedList items={links} size="small" class="mt-stack-lg" />
+    )}
+  </Box>
+</Box>

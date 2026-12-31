@@ -1,0 +1,114 @@
+---
+import Box from '../core/Box.astro';
+import Heading from '../core/Heading.astro';
+import Text from '../core/Text.astro';
+import Quote from './Quote.astro';
+
+interface HeroQuote {
+  /** One entry per paragraph. */
+  text: string[];
+  attribution: string;
+  source?: { label: string; href: string };
+}
+
+interface Props {
+  /** The brand line, right column, the loudest text on the page. */
+  statement: string;
+  /** The person's name, left column, rendered as the page h1. */
+  identity: string;
+  /** The frozen tagline under the name. */
+  tagline?: string;
+  /** The Home testimonial, left column under the name and titles. */
+  quote?: HeroQuote;
+  /** Masked background photograph. Defaults to the hero sample the contrast check measures. */
+  image?: string;
+}
+
+const DEFAULT_IMAGE = '/sample-img.jpg';
+
+const {
+  statement,
+  identity,
+  tagline,
+  quote,
+  image = DEFAULT_IMAGE,
+} = Astro.props;
+
+/**
+ * Only a same-origin path or an https URL is a legitimate backdrop. Anything
+ * else — a quote, a `)` that would close the `url()` — falls back to the
+ * default rather than rendering an invisible hero in silence.
+ */
+const SAFE_IMAGE = /^(\/[\w./-]+|https:\/\/[\w./-]+)$/;
+const backdrop = SAFE_IMAGE.test(image) ? image : DEFAULT_IMAGE;
+
+// The default backdrop is a literal class so Tailwind generates its rule; a
+// caller-supplied image falls back to a style, which Tailwind cannot see.
+const isDefaultImage = backdrop === DEFAULT_IMAGE;
+---
+
+<Box
+  as="section"
+  aria-labelledby="hero-title"
+  class="relative isolate flex min-h-[var(--hero-full-height)] items-center overflow-hidden border-b-[length:var(--divider-width)] border-border bg-[color:var(--color-surface-subtle)] text-left text-[color:var(--color-hero-foreground)]"
+>
+  <Box
+    class:list={[
+      'absolute inset-0 -z-10 bg-cover bg-[position:center_70%]',
+      isDefaultImage && "bg-[url('/sample-img.jpg')]",
+    ]}
+    style={isDefaultImage ? undefined : `background-image: url('${backdrop}')`}
+    aria-hidden="true"
+  />
+  <Box
+    class="absolute inset-0 -z-10 bg-[color:var(--hero-scrim)]"
+    aria-hidden="true"
+  />
+
+  <Box class="mx-auto grid w-full max-w-[var(--hero-max-width)] grid-cols-1 content-center items-center px-gutter py-[var(--hero-padding-y)] md:grid-cols-2 md:gap-[var(--hero-column-gap)]">
+    <Box class="flex flex-col">
+      <Heading
+        as="h1"
+        size="none"
+        tone="none"
+        id="hero-title"
+        class="m-0 text-[length:var(--hero-identity-size)] leading-[var(--line-height-heading)] text-[color:var(--color-hero-foreground)]"
+      >
+        {identity}
+      </Heading>
+      {tagline && (
+        <Text
+          as="p"
+          size="none"
+          tone="none"
+          class="m-0 mt-[var(--hero-title-gap)] text-[length:var(--hero-tagline-size)] leading-[var(--line-height-heading)] text-[color:var(--color-hero-muted-foreground)]"
+        >
+          {tagline}
+        </Text>
+      )}
+      {quote && (
+        <Quote
+          variant="hero"
+          class="mt-[var(--hero-quote-gap)] max-w-measure rounded-[length:var(--hero-quote-panel-radius)] bg-[color:var(--hero-quote-bg)] p-[length:var(--hero-quote-panel-padding)]"
+          paragraphs={quote.text}
+          attribution={quote.attribution}
+          source={quote.source}
+        />
+      )}
+    </Box>
+
+    {/* Stacked on a phone the statement leads the hero, so its own bottom
+        margin sets the space to the name: the same 4rem the hero's top
+        padding leaves above it, which is what evens the two out. */}
+    <Box class="order-first self-center max-md:mb-[var(--hero-padding-y)] md:order-none">
+      <Text
+        as="p"
+        size="none"
+        tone="none"
+        class="m-0 font-heading text-[length:var(--hero-statement-size)] leading-[var(--hero-statement-line-height)] tracking-display text-[color:var(--color-hero-foreground)]"
+      >
+        {statement}
+      </Text>
+    </Box>
+  </Box>
+</Box>

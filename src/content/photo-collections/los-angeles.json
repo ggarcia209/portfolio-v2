@@ -1,0 +1,13 @@
+{
+  "title": "Los Angeles",
+  "slug": "los-angeles",
+  "description": "From the West Side with Love",
+  "theme": "places",
+  "order": 10,
+  "cover": {
+    "src": "https://d2bus5irtau496.cloudfront.net/web/img/photo/la/1.jpg",
+    "alt": "Los Angeles, photograph 1",
+    "width": 4000,
+    "height": 6000
+  }
+}

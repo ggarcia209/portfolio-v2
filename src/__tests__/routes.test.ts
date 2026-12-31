@@ -24,8 +24,14 @@ describe('routes', () => {
       const html = await renderAstro(page);
       expect(html).toContain(heading);
       expect(html).toContain('id="main"');
-      expect(html).toContain('aria-label="Primary"');
-      expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+      // The primary navigation renders twice so a phone gets a disclosure and a
+      // wider screen gets the row; each copy marks this route once.
+      const navBlocks =
+        html.match(/<nav aria-label="Primary"[\s\S]*?<\/nav>/g) ?? [];
+      expect(navBlocks.length).toBeGreaterThan(0);
+      for (const block of navBlocks) {
+        expect(block.match(/aria-current="page"/g)).toHaveLength(1);
+      }
       expect(html).toContain(`href="${path}"`);
     },
   );

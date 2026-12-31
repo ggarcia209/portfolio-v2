@@ -25,6 +25,9 @@ importers:
       astro:
         specifier: 7.5.3
         version: 7.5.3(@types/node@24.19.5)(@typescript-eslint/types@8.77.0)(jiti@2.7.0)(yaml@2.9.1)
+      tailwind-merge:
+        specifier: 3.7.3
+        version: 3.7.3
       tailwind-variants:
         specifier: 3.3.1
         version: 3.3.1(tailwind-merge@3.7.3)(tailwindcss@4.3.5)
@@ -4574,8 +4577,7 @@ snapshots:
       '@dual-bundle/import-meta-resolve': 4.2.1
       '@pkgr/core': 0.3.6
 
-  tailwind-merge@3.7.3:
-    optional: true
+  tailwind-merge@3.7.3: {}
 
   tailwind-variants@3.3.1(tailwind-merge@3.7.3)(tailwindcss@4.3.5):
     optionalDependencies:

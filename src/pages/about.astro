@@ -1,11 +1,97 @@
 ---
-import PageHeading from '../components/core/PageHeading.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+
+import Box from '../components/core/Box.astro';
+import Image from '../components/core/Image.astro';
 import Section from '../components/core/Section.astro';
+import SectionHeading from '../components/core/SectionHeading.astro';
+import Text from '../components/core/Text.astro';
+import NavMenu from '../components/site/NavMenu.astro';
+import PageHero from '../components/site/PageHero.astro';
+import Quote from '../components/site/Quote.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { Separator } from '../components/starwind/separator';
+
+const sections = (await getCollection('about')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const quotes = await getCollection('quotes');
+const openingQuote = quotes.find((quote) =>
+  quote.data.attribution.includes('Malcom X'),
+);
+const rendered = await Promise.all(
+  sections.map(async (section) => ({
+    ...section,
+    Content: (await render(section)).Content,
+  })),
+);
+/** The welcome copy and the profile photograph beside it, from the collection. */
+const intro = await getEntry('pageCopy', 'about-intro');
+
+/**
+ * `01-elevator-pitch` → `elevator-pitch`. One id form for the section, its
+ * heading and the menu link to it, so the three can never drift apart.
+ */
+const anchor = (id: string) => id.split('-').slice(1).join('-');
+
+const menuItems = sections.map((section) => ({
+  href: `#${anchor(section.id)}`,
+  label: section.data.title,
+}));
 ---
 
-<BaseLayout title="About Me" currentPath="/about">
-  <Section labelledBy="about-heading" size="lg" container="default">
-    <PageHeading id="about-heading">About Me</PageHeading>
+<BaseLayout
+  title="About Me"
+  description="Gilberto Garcia's background, from the Central Valley to software engineering."
+  currentPath="/about"
+>
+  <PageHero heading="About Me" headingId="about-heading" />
+
+  <Section labelledBy="about-heading" size="sm" container="prose">
+    <Box class="rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]">
+      {openingQuote && (
+        <Quote
+          centered
+          variant="pull"
+          paragraphs={openingQuote.data.text}
+          attribution={openingQuote.data.attribution}
+        />
+      )}
+      <Box class="mt-stack-lg flex flex-col items-center gap-stack-lg md:flex-row md:items-start">
+        {intro?.data.image && (
+          <Image
+            src={intro.data.image.src}
+            width={intro.data.image.width}
+            height={intro.data.image.height}
+            alt={intro.data.image.alt}
+            class="h-[length:var(--profile-image-size)] w-[length:var(--profile-image-size)] rounded-[length:var(--profile-image-radius)] bg-[color:var(--gallery-tile-bg)] object-cover"
+          />
+        )}
+        <Box class="flex flex-col gap-stack-md">
+          {intro?.data.paragraphs.map((paragraph) => (
+            <Text as="p">{paragraph}</Text>
+          ))}
+        </Box>
+      </Box>
+    </Box>
   </Section>
+
+  {/* The menu's own <nav> carries the name, so the wrapping section has none. */}
+  <Section size="sm" container="default">
+    <NavMenu label="Jump to section" items={menuItems} />
+  </Section>
+
+  {rendered.map((section) => (
+    <>
+      <Section size="sm" container="default" labelledBy={anchor(section.id)}>
+        <SectionHeading id={anchor(section.id)}>
+          {section.data.title}
+        </SectionHeading>
+        <Box class="prose mt-stack-md max-w-none">
+          <section.Content />
+        </Box>
+      </Section>
+      <Separator />
+    </>
+  ))}
 </BaseLayout>

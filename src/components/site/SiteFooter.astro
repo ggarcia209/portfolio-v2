@@ -11,14 +11,20 @@ interface NavItem {
 }
 
 interface Props {
-  /** Copyright line. Defaults to the v1 wording, verbatim. */
+  /**
+   * Copyright line. Defaults to the wording the owner chose, verbatim.
+   *
+   * The year is fixed on purpose rather than taken from the build date: it is
+   * a decision, not a side effect. Bump it here, in `shell.test.ts`, in
+   * `check-pages.mjs` and in the mockups together.
+   */
   copyright?: string;
   /** Optional footer links. */
   links?: NavItem[];
 }
 
 const {
-  copyright = 'Copyright © Gilberto Garcia 2022 · All Rights Reserved',
+  copyright = 'Copyright © Gilberto Garcia 2027 · All Rights Reserved',
   links = [],
 } = Astro.props;
 ---
@@ -27,7 +33,7 @@ const {
   as="footer"
   class="border-t border-[color:var(--footer-border)] bg-[color:var(--footer-bg)] py-[length:var(--footer-padding-y)] text-[color:var(--footer-fg)]"
 >
-  <Box class="mx-auto flex w-full max-w-default flex-col items-center gap-stack-sm px-gutter text-center md:flex-row md:justify-between md:text-left">
+  <Box class="mx-auto flex w-full max-w-default flex-col items-center gap-stack-sm px-gutter text-center">
     <Text as="p" size="caption">
       {copyright}
     </Text>

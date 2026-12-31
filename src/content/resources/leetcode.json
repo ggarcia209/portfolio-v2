@@ -1,0 +1,14 @@
+{
+  "title": "LeetCode",
+  "url": "https://leetcode.com/",
+  "credit": "Coding practice and mock interview problems",
+  "type": "website",
+  "topic": "software-engineering",
+  "description": "LeetCode is great resource to practice writing code and solving problems at different difficulty levels.",
+  "alsoSee": [
+    {
+      "label": "Blind's Top 75 LeetCode Problems",
+      "href": "https://www.teamblind.com/post/New-Year-Gift---Curated-List-of-Top-100-LeetCode-Questions-to-Save-Your-Time-OaM1orEU"
+    }
+  ]
+}

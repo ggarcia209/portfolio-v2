@@ -1,0 +1,13 @@
+{
+  "title": "You Are My Other Me",
+  "slug": "you-are-my-other-me",
+  "description": "A message against the gun violence plaguing our communities",
+  "theme": "current-events",
+  "order": 1,
+  "cover": {
+    "src": "https://d2bus5irtau496.cloudfront.net/web/img/photo/om/other_me.jpg",
+    "alt": "You Are My Other Me",
+    "width": 6000,
+    "height": 3376
+  }
+}

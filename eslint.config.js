@@ -91,14 +91,28 @@ export default tseslint.config(
     ignores: markupOwners,
     rules: {
       // A lowercase element name is an HTML tag; a capitalised one is a
-      // component. Nothing outside the core package may write a tag.
+      // component. Nothing outside the core package may write a tag, apart
+      // from Astro's own <slot> and a *bundled* <script>/<style> — Astro
+      // hoists those and never renders them where they are written. The
+      // `is:inline` forms ARE rendered as written, so both are banned below.
+      //
+      // The `is:inline` attribute parses as a JSXNamespacedName, not a
+      // JSXIdentifier: `name.name` is undefined and the string "is:inline"
+      // appears nowhere on the node. Match the namespace and the name
+      // separately, or the selector silently never fires.
       'no-restricted-syntax': [
         'error',
         {
           selector:
-            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name=/^(?!slot$)[a-z]/]',
+            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name=/^(?!(slot|script|style)$)[a-z]/]',
           message:
             'Raw HTML is only allowed in src/components/core/. Compose a core component instead.',
+        },
+        {
+          selector:
+            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name=/^(script|style)$/]:has(JSXAttribute[name.type="JSXNamespacedName"][name.namespace.name="is"][name.name.name="inline"])',
+          message:
+            'An is:inline <script> or <style> emits raw markup into the page. Only src/components/core/ may do that; use a bundled one or a core component.',
         },
       ],
     },

@@ -137,7 +137,7 @@ directly, which is why those tokens carry no theme variants.
   page scale, hero text is light in both themes (`--color-hero-foreground`,
   `--color-hero-muted-foreground`), the quotation is flush with the attribution indented, and there
   are no buttons in the hero.
-- **The hero image is a mockup asset.** `docs/sample-img.jpg` is a 1920x1280, 0.6 MB derivative of
+- **The hero image is a mockup asset.** `docs/sample-img.jpg` is a 1920x1280, 0.9 MB derivative of
   the 3840x2560 original. GC-22 owns the production derivatives (formats, `srcset`, the LCP budget);
   `--color-surface-subtle` shows behind the photograph while it loads, and the hero contrast check
   measures this file, so a replacement has to be re-measured.

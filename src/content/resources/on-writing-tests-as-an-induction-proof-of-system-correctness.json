@@ -1,0 +1,8 @@
+{
+  "title": "On Writing Tests as an Induction Proof of System Correctness",
+  "url": "https://medium.com/@wilsonsinquest/on-writing-tests-as-an-induction-proof-of-system-correctness-5ddae19207ca",
+  "credit": "Medium article by Patrick Wilson",
+  "type": "website",
+  "topic": "software-engineering",
+  "description": "Testing isn't my favorite part of building applications, but it's a critical aspect and it's importance has been repeatedly emphasized to me by my mentors. This article covers an inductive approach to testing software, which has greatly helped in my work."
+}

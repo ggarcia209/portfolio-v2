@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+import Box from './Box.astro';
+
+interface Props extends HTMLAttributes<'article'> {
+  /** Element rendered. A card is a self-contained entry, so `article` by default. */
+  as?: 'article' | 'div' | 'li';
+  /** Class for the surface. */
+  class?: string;
+}
+
+const { as: tag = 'article', class: className, ...rest } = Astro.props;
+---
+
+{/* The card surface, once: the tokens the design system's Card table names.
+    ProjectCard and ResourceCard compose this instead of repeating the class
+    list, and the vendored Starwind Card is gone because its defaults (a
+    `rounded-xl` div with `--spacing(5)` padding and no horizontal inset) are
+    not this surface. */}
+<Box
+  as={tag}
+  class:list={[
+    'flex h-full flex-col gap-stack-sm rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]',
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Box>

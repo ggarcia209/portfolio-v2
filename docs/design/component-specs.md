@@ -228,7 +228,7 @@ primitive.
 ```ts
 interface QuoteProps extends astroHTML.JSX.HTMLAttributes {
   attribution?: string; // name and role line
-  source?: { label: string; href: string }; // optional credit link, e.g. "AngelList.co"
+  source?: { label: string; href: string }; // optional credit link; unused today (see brand-guidelines)
   centered?: boolean; // hero placement
   paragraphs?: string[]; // multi-paragraph quotations
 }
@@ -395,13 +395,17 @@ interface SiteNavProps {
 
 ```ts
 interface SiteFooterProps {
-  copyright?: string; // default "Copyright © Gilberto Garcia 2022 · All Rights Reserved"
+  copyright?: string; // default "Copyright © Gilberto Garcia 2027 · All Rights Reserved"
   links?: NavItem[];
 }
 ```
 
 - Tokens: `--footer-bg`, `--footer-fg`, `--footer-border`, `--footer-padding-y`, `--footer-font-size`.
 - Test: renders the copyright text verbatim, renders optional links.
+- **The copyright year is fixed and bumped deliberately.** It reads 2027 in the component, in
+  `src/__tests__/shell.test.ts`, in `scripts/check-pages.mjs` and in the mockups. It is not
+  `new Date().getFullYear()`: the owner chose the year explicitly (v1 said 2022), and a build-time
+  year would disagree with that choice. Bump all four together when it changes.
 
 ### SEOHead
 
@@ -458,6 +462,12 @@ Used by: Home "More About Me" and "View More", Contact submit, error retry.
 - Used by: Contact (Email Address, Subject, Message).
 
 ### Card
+
+> **Implemented in `src/components/core/Card.astro`, not from the Starwind CLI.** The vendored
+> Starwind `Card` renders a `div` with `rounded-xl`, `--spacing(5)` vertical padding and no
+> horizontal inset, which is not the surface the table below describes, and a card is an
+> `<article>` — so the surface lives in the core package where the other hand-written markup does.
+> The vendored copy was removed rather than left in the tree unused.
 
 | Property   | Default                               | Hover                 |
 | ---------- | ------------------------------------- | --------------------- |

@@ -258,11 +258,14 @@ main {
 
 .site-footer__inner {
   display: flex;
+  /* The footer reads centred at every width. */
+  flex-direction: column;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-stack-md);
+  justify-content: center;
+  gap: var(--spacing-stack-sm);
   font-size: var(--footer-font-size);
+  text-align: center;
 }
 
 /* ----------------------------------------------------------- typography --- */
@@ -314,12 +317,23 @@ h4 {
   max-width: var(--container-measure);
 }
 
+/* The About narrative runs the full content column: no measure cap. */
+.prose--full {
+  max-width: none;
+}
+
 .prose p {
   margin: 0 0 var(--spacing-stack-md);
+  /* Paragraphs of the narrative open with an indent; a note block does not. */
+  text-indent: var(--spacing-stack-md);
 }
 
 .prose p:last-child {
   margin-bottom: 0;
+}
+
+.prose p.note {
+  text-indent: 0;
 }
 
 .muted {
@@ -934,13 +948,16 @@ h4 {
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
     /* the wide desktop gap would otherwise open a hole between the stacked rows */
-    gap: var(--spacing-stack-lg);
+    gap: 0;
   }
 
   /* Single column: lift the statement above the name block with order only, so
-     the desktop two-column placement is untouched. */
+     the desktop two-column placement is untouched. Its bottom margin matches
+     the hero's own top padding, so the statement sits evenly spaced between the
+     top of the hero and the name. */
   .hero--brand .hero__statement {
     order: -1;
+    margin-bottom: var(--hero-padding-y);
   }
 }
 

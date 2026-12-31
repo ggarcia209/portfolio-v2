@@ -31,4 +31,22 @@ describe('NavMenu', () => {
       await renderAstro(NavMenu, { label: 'Jump to section', items }),
     ).not.toContain('<ul');
   });
+
+  it('wraps the trigger only, and keeps the panel styles on the panel', async () => {
+    const html = await renderAstro(NavMenu, {
+      label: 'Jump to section',
+      items,
+    });
+    const aroundTrigger = html.slice(0, html.indexOf('<button'));
+
+    // The wrapper is as wide as the button, not as wide as its container.
+    expect(aroundTrigger).toContain('inline-block');
+    expect(aroundTrigger).not.toContain('--menu-bg');
+
+    // The menu panel itself still reads the menu tokens.
+    const panel =
+      /<div[^>]*data-slot="dropdown-content"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(panel).toContain('--menu-bg');
+    expect(panel).toContain('--menu-radius');
+  });
 });

@@ -1,0 +1,60 @@
+---
+import List from '../core/List.astro';
+import ListItem from '../core/ListItem.astro';
+import Link from '../core/Link.astro';
+import Text from '../core/Text.astro';
+
+export interface SeparatedItem {
+  label: string;
+  /** When set, the item renders as an outbound link. */
+  href?: string;
+}
+
+interface Props {
+  items: SeparatedItem[];
+  /** Printed between items, hidden from assistive technology. */
+  separator?: string;
+  /** `small` matches the link rows; `body` the deliverables. */
+  size?: 'small' | 'body';
+  /** Class for the row. */
+  class?: string;
+}
+
+const { items, separator = '|', size = 'body', class: className } = Astro.props;
+---
+
+{/* A real list, not a run of spans: the deliverables are the answer to "what
+    does this service include", and the pipe between them is decoration —
+    `aria-hidden`, so a screen reader hears the items and their count rather
+    than one unbroken sentence. Links keep the same shape; the link role
+    separates them either way. */}
+<List direction="row" wrap gap="sm" class:list={['items-center', className]}>
+  {items.map((item, index) => (
+    <ListItem marker={false} class="flex items-center gap-stack-sm">
+      {index > 0 && (
+        <Text
+          as="span"
+          size="none"
+          tone="none"
+          aria-hidden="true"
+          class="text-[color:var(--color-muted-foreground)]"
+        >
+          {separator}
+        </Text>
+      )}
+      {item.href ? (
+        <Link
+          href={item.href}
+          external
+          class:list={[size === 'small' ? 'text-small' : null, 'font-semibold']}
+        >
+          {item.label}
+        </Link>
+      ) : (
+        <Text as="span" size="none" tone="none" class="text-foreground">
+          {item.label}
+        </Text>
+      )}
+    </ListItem>
+  ))}
+</List>

@@ -6,33 +6,121 @@ import Text from '../core/Text.astro';
 interface Props {
   /** Name and role line under the quotation. */
   attribution?: string;
-  /** Optional credit link, e.g. AngelList.co. */
+  /** Optional credit link, printed after the attribution. */
   source?: { label: string; href: string };
   /** Centre the quotation. Used when the quote sits in a page hero or a card. */
   centered?: boolean;
+  /**
+   * Which set of quote tokens to read. `hero` is the light-on-photograph set
+   * for a quote over the hero image; `pull` is the card intro's pull quote —
+   * larger, italic, on the heading ink.
+   */
+  variant?: QuoteVariant;
   /** One entry per paragraph. */
   paragraphs?: string[];
   /** Class for the figure. */
   class?: string;
 }
 
+type QuoteVariant = 'default' | 'hero' | 'pull';
+
+/**
+ * The token set each variant reads, in one table.
+ *
+ * The three variants are mutually exclusive — two booleans and three ternaries
+ * said otherwise and had to be kept aligned by hand. A missing key in this
+ * object is a type error, so a new variant cannot half-exist.
+ */
+const VARIANTS: Record<
+  QuoteVariant,
+  {
+    /** Colour of the quotation itself. */
+    color: string;
+    /** Type size of the quotation. */
+    size: string;
+    /** Leading and style of the quotation, when the variant sets its own. */
+    leading: string | null;
+    /** Text scale of the attribution line. */
+    attributionSize: 'small' | 'body-lg' | 'none';
+    /** Colour of the attribution line. */
+    attributionColor: string;
+    /** Colour of the credit link, when the variant overrides it. */
+    linkColor: string | undefined;
+    /** Whether the attribution takes the quotation's own size. */
+    attributionSharesSize: boolean;
+  }
+> = {
+  default: {
+    color: 'text-[color:var(--quote-fg)]',
+    size: 'text-[length:var(--quote-font-size)]',
+    leading: null,
+    attributionSize: 'small',
+    attributionColor: 'text-[color:var(--quote-attribution)]',
+    linkColor: undefined,
+    attributionSharesSize: false,
+  },
+  hero: {
+    color: 'text-[color:var(--color-hero-foreground)]',
+    size: 'text-[length:var(--hero-quote-size)]',
+    leading: null,
+    attributionSize: 'none',
+    attributionColor: 'text-[color:var(--color-hero-muted-foreground)]',
+    linkColor: 'text-[color:var(--color-hero-foreground)]',
+    attributionSharesSize: true,
+  },
+  pull: {
+    color: 'text-[color:var(--card-intro-quote-fg)]',
+    size: 'text-[length:var(--card-intro-quote-size)]',
+    leading: 'leading-[var(--card-intro-quote-line-height)] italic',
+    attributionSize: 'body-lg',
+    attributionColor: 'text-[color:var(--quote-attribution)]',
+    linkColor: undefined,
+    attributionSharesSize: false,
+  },
+};
+
 const {
   attribution,
   source,
   centered = false,
+  variant = 'default',
   paragraphs = [],
   class: className,
 } = Astro.props;
+
+const {
+  color: quoteColor,
+  size: quoteSize,
+  leading: quoteLeading,
+  attributionSize,
+  attributionColor,
+  linkColor,
+  attributionSharesSize,
+} = VARIANTS[variant];
 ---
 
-<Box as="figure" class:list={[centered && 'text-center', className]}>
+<Box
+  as="figure"
+  class:list={[
+    'm-0 max-w-measure',
+    centered && 'mx-auto text-center',
+    className,
+  ]}
+>
   <Text
     as="blockquote"
-    class="m-0 max-w-measure [font-size:var(--quote-font-size)] text-[color:var(--quote-fg)]"
+    size="none"
+    tone="none"
+    class:list={['m-0 max-w-measure', quoteSize, quoteLeading, quoteColor]}
   >
     <slot />
     {paragraphs.map((paragraph) => (
-      <Text as="p" class="m-0 [&:not(:first-child)]:mt-stack-md">
+      <Text
+        as="p"
+        size="none"
+        tone="none"
+        class="m-0 [&:not(:first-child)]:mt-stack-md"
+      >
         {paragraph}
       </Text>
     ))}
@@ -40,9 +128,12 @@ const {
   {(attribution ?? source) && (
     <Text
       as="figcaption"
-      size="small"
+      size={attributionSize}
+      tone="none"
       class:list={[
-        'mt-stack-sm text-[color:var(--quote-attribution)]',
+        'mt-stack-sm',
+        attributionSharesSize ? quoteSize : null,
+        attributionColor,
         centered ? 'text-center' : 'pl-stack-md',
       ]}
     >
@@ -50,7 +141,9 @@ const {
       {source && (
         <>
           {' ('}
-          <Link href={source.href}>{source.label}</Link>
+          <Link href={source.href} class={linkColor}>
+            {source.label}
+          </Link>
           {')'}
         </>
       )}

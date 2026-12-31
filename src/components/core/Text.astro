@@ -10,10 +10,10 @@ export type TextTone =
 interface Props extends HTMLAttributes<TextElement> {
   /** Element rendered. Defaults to `p`. */
   as?: TextElement;
-  /** Type scale step. Defaults to `body`. */
-  size?: TextSize;
-  /** Colour role. Defaults to `default`. */
-  tone?: TextTone;
+  /** Type scale step. Defaults to `body`; `none` leaves the scale to the caller. */
+  size?: TextSize | 'none';
+  /** Colour role. Defaults to `default`; `none` leaves the colour to the caller. */
+  tone?: TextTone | 'none';
   /** Cap the measure at `--container-measure` for long prose. */
   prose?: boolean;
 }
@@ -47,8 +47,8 @@ const toneClass: Record<TextTone, string> = {
 
 <Tag
   class:list={[
-    sizeClass[size],
-    toneClass[tone],
+    size === 'none' ? null : sizeClass[size],
+    tone === 'none' ? null : toneClass[tone],
     prose && 'max-w-measure',
     className,
   ]}

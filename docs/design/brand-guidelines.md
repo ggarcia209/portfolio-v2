@@ -41,7 +41,12 @@ system setting with no toggle anywhere.
   - Home tagline: `Engineer | Designer | Photographer`
   - About Me quote: `"The future belongs to those who prepare for it today" - Malcom X`
   - Home testimonial: the David Tian recommendation, all three paragraphs, signed
-    `- David Tian, Senior Software Engineer, Uber Technologies, Inc.` and credited `(via AngelList.co)`
+    `- David Tian, Senior Software Engineer, Uber Technologies, Inc.`
+    — **no credit link**: the v1 `(via AngelList.co)` was dropped in review
+    (GC-17, commit `66e933d`), so the source URL is gone from
+    `src/content/quotes/home-testimonial.json` and both
+    `check-pages.mjs` and `content-schemas.test.ts` assert its absence.
+    `quoteSchema.source` stays for another quote that wants one.
   - About Me sign-off: `- Gilberto` at the end of the narrative
   - Home brand hero statement: `Let's build something they'll remember`
 - v1 copy carries a couple of typos ("inlcuding", "Addtional"). They are carried over verbatim in
@@ -319,7 +324,7 @@ the text sits on top in light type.
   `--spacing-gutter`, so `gcodes.io` sits exactly on the hero's left text edge at every viewport
   width.
 - `--color-surface-subtle` stays on the section as the tone shown while the photograph loads.
-- **Production note for GC-17 / GC-22:** the committed sample is a 1920x1280, 0.6 MB derivative of
+- **Production note for GC-17 / GC-22:** the committed sample is a 1920x1280, 0.9 MB derivative of
   the 3840x2560 original, sized so the mockup stays self-contained without carrying a multi-megabyte
   blob. GC-22 owns the production derivatives (formats, `srcset`, LCP budget); the hero contrast
   check measures this file, so a replacement has to be re-measured.
@@ -335,12 +340,12 @@ clear AA (4.5:1) in both columns at every viewport.
 
 | Viewport         | Scrim     | Column | muted p50 | muted p99 | muted max | fg max | panel  | Result |
 | ---------------- | --------- | ------ | --------- | --------- | --------- | ------ | ------ | ------ |
-| desktop 1440x820 | 62% black | left   | 12.48:1   | 6.98:1    | 4.76:1    | 6.26:1 | 9.08:1 | pass   |
-| desktop 1440x820 | 62% black | right  | 11.68:1   | 6.83:1    | 4.75:1    | 6.24:1 | 9.06:1 | pass   |
-| tablet 820x600   | 62% black | left   | 12.35:1   | 7.00:1    | 4.75:1    | 6.24:1 | 9.06:1 | pass   |
-| tablet 820x600   | 62% black | right  | 11.68:1   | 6.78:1    | 4.75:1    | 6.24:1 | 9.07:1 | pass   |
-| mobile 390x780   | 62% black | left   | 11.76:1   | 6.33:1    | 4.76:1    | 6.26:1 | 9.08:1 | pass   |
-| mobile 390x780   | 62% black | right  | 11.89:1   | 6.43:1    | 4.75:1    | 6.24:1 | 9.07:1 | pass   |
+| desktop 1440x820 | 62% black | left   | 12.49:1   | 6.57:1    | 4.73:1    | 6.22:1 | 9.05:1 | pass   |
+| desktop 1440x820 | 62% black | right  | 11.67:1   | 6.34:1    | 4.73:1    | 6.21:1 | 9.04:1 | pass   |
+| tablet 820x600   | 62% black | left   | 12.37:1   | 6.63:1    | 4.75:1    | 6.25:1 | 9.07:1 | pass   |
+| tablet 820x600   | 62% black | right  | 11.68:1   | 6.35:1    | 4.71:1    | 6.19:1 | 9.03:1 | pass   |
+| mobile 390x780   | 62% black | left   | 11.76:1   | 5.97:1    | 4.73:1    | 6.22:1 | 9.05:1 | pass   |
+| mobile 390x780   | 62% black | right  | 11.92:1   | 5.89:1    | 4.75:1    | 6.24:1 | 9.07:1 | pass   |
 
 The muted token is the tighter of the two: `#DCE1E8` is darker than `--color-hero-foreground`
 (`#FFFFFF`), so it is the pair that decides each row.

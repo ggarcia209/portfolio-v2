@@ -1,0 +1,31 @@
+---
+import Box from '../core/Box.astro';
+import PageHeading from '../core/PageHeading.astro';
+import Text from '../core/Text.astro';
+
+interface Props {
+  /** Page heading, rendered as the single h1. */
+  heading: string;
+  /** Line under the heading, on the page surface. */
+  subtitle?: string;
+  /**
+   * Id for the heading, so a section can point its `aria-labelledby` at it.
+   * Required: the h1 is always the page's heading, and a defaulted id silently
+   * makes every reference to it dangle.
+   */
+  headingId: string;
+}
+
+const { heading, subtitle, headingId } = Astro.props;
+---
+
+<Box as="section" class="py-section-y-sm">
+  <Box class="mx-auto w-full max-w-wide px-gutter">
+    <PageHeading id={headingId}>{heading}</PageHeading>
+    {subtitle && (
+      <Text size="body-lg" tone="subheader" class="mt-stack-md max-w-measure">
+        {subtitle}
+      </Text>
+    )}
+  </Box>
+</Box>

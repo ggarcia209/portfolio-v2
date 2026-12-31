@@ -1,0 +1,67 @@
+---
+import Box from '../core/Box.astro';
+import Card from '../core/Card.astro';
+import Subheading from '../core/Subheading.astro';
+import Text from '../core/Text.astro';
+import SeparatedList from './SeparatedList.astro';
+
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** Project name. */
+  title: string;
+  /** One-line role or scope. */
+  subtitle: string;
+  /** What the project does. */
+  description: string;
+  /** Year the work started, printed beside the title. */
+  startYear?: number;
+  /** Year the work finished; equal to the start year for a single-year project. */
+  endYear?: number;
+  /** Destinations printed on the card. */
+  links?: ProjectLink[];
+}
+
+const {
+  title,
+  subtitle,
+  description,
+  startYear,
+  endYear,
+  links = [],
+} = Astro.props;
+
+/** "2021" for a single-year project, "2019 – 2021" across years, none when unknown. */
+const years =
+  startYear === undefined
+    ? undefined
+    : endYear === undefined || endYear === startYear
+      ? `${startYear}`
+      : `${startYear} – ${endYear}`;
+---
+
+<Card>
+  <Box class="flex items-baseline justify-between gap-stack-md">
+    <Subheading>{title}</Subheading>
+    {years && (
+      <Text
+        as="p"
+        size="caption"
+        tone="muted"
+        class="m-0 shrink-0 tabular-nums"
+      >
+        {years}
+      </Text>
+    )}
+  </Box>
+  <Text as="p" size="small" tone="muted">
+    {subtitle}
+  </Text>
+  <Text as="p">{description}</Text>
+  {links.length > 0 && (
+    <SeparatedList items={links} size="small" class="mt-auto" />
+  )}
+</Card>

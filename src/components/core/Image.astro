@@ -1,0 +1,40 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'width' | 'height'> {
+  /** Image URL. */
+  src: string;
+  /** Alt text. Required: a content image is never left unexplained. */
+  alt: string;
+  /** Intrinsic width in pixels, so the tile reserves its space. */
+  width: number;
+  /** Intrinsic height in pixels. */
+  height: number;
+  /** Loading strategy. Defaults to `lazy`. */
+  loading?: 'lazy' | 'eager';
+  /** Decoding hint. Defaults to `async`. */
+  decoding?: 'async' | 'sync' | 'auto';
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  loading = 'lazy',
+  decoding = 'async',
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<img
+  src={src}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={loading}
+  decoding={decoding}
+  class:list={['block h-auto max-w-full', className]}
+  {...rest}
+/>

@@ -1,19 +1,138 @@
 ---
-import PageHeading from '../components/core/PageHeading.astro';
+import { getCollection, getEntry } from 'astro:content';
+
+import Box from '../components/core/Box.astro';
+import Grid from '../components/core/Grid.astro';
+import Image from '../components/core/Image.astro';
+import Link from '../components/core/Link.astro';
 import Section from '../components/core/Section.astro';
+import SectionHeading from '../components/core/SectionHeading.astro';
 import Text from '../components/core/Text.astro';
+import BrandHero from '../components/site/BrandHero.astro';
+import ProjectCard from '../components/site/ProjectCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const quotes = await getCollection('quotes');
+const testimonial = quotes.find((quote) =>
+  quote.data.attribution.includes('David Tian'),
+);
+
+/** The hero backdrop: preloaded in the head and handed to the hero, so the
+ *  preload and the CSS background can never point at different files. */
+const heroImage = '/sample-img.jpg';
+
+/** The intros the page prints above its cards, from the page-copy collection. */
+const [engineeringCopy, photographyCopy] = await Promise.all([
+  getEntry('pageCopy', 'home-engineering'),
+  getEntry('pageCopy', 'home-photography'),
+]);
+
+const photoCollections = await getCollection('photoCollections');
+const previews = [
+  'you-are-my-other-me',
+  'faces-of-mission',
+  'no-justice-no-peace',
+  'lockdown',
+  'portraits',
+  'yosemite',
+].flatMap((slug) =>
+  photoCollections.filter((collection) => collection.data.slug === slug),
+);
 ---
 
 <BaseLayout
   title="gcodes.io"
   description="Gilberto Garcia — engineer, designer and photographer."
   currentPath="/"
+  preloadImage={heroImage}
 >
-  <Section labelledBy="home-heading" size="lg" container="default">
-    <PageHeading id="home-heading">gcodes.io</PageHeading>
-    <Text size="body-lg" tone="subheader">
-      Engineer | Designer | Photographer
-    </Text>
+  <BrandHero
+    identity="Gilberto Garcia"
+    tagline="Engineer | Designer | Photographer"
+    statement="Let's build something they'll remember"
+    image={heroImage}
+    quote={
+      testimonial && {
+        text: testimonial.data.text,
+        attribution: testimonial.data.attribution,
+        source: testimonial.data.source,
+      }
+    }
+  />
+
+  <Section labelledBy="engineering" size="lg" container="wide">
+    <SectionHeading id="engineering">Engineering</SectionHeading>
+    {engineeringCopy?.data.paragraphs.map((paragraph, index) => (
+      <Text
+        as="p"
+        class:list={[
+          index === 0 ? 'mt-stack-lg' : 'mt-stack-md',
+          'max-w-measure',
+        ]}
+      >
+        {paragraph}
+      </Text>
+    ))}
+
+    <Grid class="mt-stack-lg">
+      {projects.map((project) => (
+        <ProjectCard
+          title={project.data.title}
+          subtitle={project.data.subtitle}
+          description={project.data.description}
+          startYear={project.data.start_year}
+          endYear={project.data.end_year}
+          links={project.data.links}
+        />
+      ))}
+    </Grid>
+
+    <Box class="mt-stack-lg">
+      <Link href="/about" variant="button">
+        More About Me
+      </Link>
+    </Box>
+  </Section>
+
+  <Section labelledBy="photography" size="md" container="wide">
+    <SectionHeading id="photography">Photography</SectionHeading>
+    {photographyCopy?.data.paragraphs.map((paragraph, index) => (
+      <Text
+        as="p"
+        class:list={[
+          index === 0 ? 'mt-stack-lg' : 'mt-stack-md',
+          'max-w-measure',
+        ]}
+      >
+        {paragraph}
+      </Text>
+    ))}
+
+    <Box class="mt-stack-lg grid grid-cols-2 gap-stack-sm md:grid-cols-3">
+      {previews.map((collection) => (
+        <Link
+          href={`/photography#${collection.data.slug}`}
+          underline={false}
+          class="block overflow-hidden rounded-image"
+        >
+          <Image
+            src={collection.data.cover.src}
+            alt={collection.data.cover.alt}
+            width={collection.data.cover.width}
+            height={collection.data.cover.height}
+            class="w-full rounded-image object-cover"
+          />
+        </Link>
+      ))}
+    </Box>
+
+    <Box class="mt-stack-lg">
+      <Link href="/photography" variant="button">
+        View More
+      </Link>
+    </Box>
   </Section>
 </BaseLayout>

@@ -1,0 +1,13 @@
+{
+  "title": "Lockdown",
+  "slug": "lockdown",
+  "description": "Images of the first days of the March 2020 COVID-19 shutdown in San Francisco, CA",
+  "theme": "current-events",
+  "order": 4,
+  "cover": {
+    "src": "https://d2bus5irtau496.cloudfront.net/web/img/photo/ld/1.jpg",
+    "alt": "Lockdown, photograph 1",
+    "width": 1500,
+    "height": 1000
+  }
+}

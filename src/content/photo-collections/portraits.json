@@ -1,0 +1,13 @@
+{
+  "title": "Portraits",
+  "slug": "portraits",
+  "description": "Highlights of my portrait work",
+  "theme": "people",
+  "order": 5,
+  "cover": {
+    "src": "https://d2bus5irtau496.cloudfront.net/web/img/photo/portraits/0.jpg",
+    "alt": "Portraits, photograph 1",
+    "width": 1200,
+    "height": 1500
+  }
+}

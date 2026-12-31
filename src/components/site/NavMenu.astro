@@ -25,12 +25,15 @@ interface Props {
 const { label, items, align = 'start' } = Astro.props;
 ---
 
-<Box class="rounded-[length:var(--menu-radius)] bg-[color:var(--menu-bg)] p-[length:var(--menu-padding)] text-[color:var(--menu-fg)] shadow-[var(--menu-shadow)]">
+<Box class="inline-block">
   <Dropdown>
     <DropdownTrigger asChild>
       <Button variant="outline">{label}</Button>
     </DropdownTrigger>
-    <DropdownContent align={align}>
+    <DropdownContent
+      align={align}
+      class="max-h-[70vh] min-w-[length:var(--menu-min-width)] rounded-[length:var(--menu-radius)] border-[color:var(--menu-border)] bg-[color:var(--menu-bg)] p-[length:var(--menu-padding)] text-[color:var(--menu-fg)] shadow-[var(--menu-shadow)]"
+    >
       {items.map((item) => (
         <DropdownLinkItem href={item.href}>{item.label}</DropdownLinkItem>
       ))}

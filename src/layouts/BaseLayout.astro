@@ -1,6 +1,7 @@
 ---
 import { ThemeInitScript } from '@starwind-ui/astro/theme';
 import Document from '../components/core/Document.astro';
+import LinkTag from '../components/core/LinkTag.astro';
 import Main from '../components/core/Main.astro';
 import ThemeScript from '../components/core/ThemeScript.astro';
 import SEOHead from '../components/site/SEOHead.astro';
@@ -22,6 +23,12 @@ interface Props {
   noindex?: boolean;
   /** Path of the page being rendered, so the nav can mark it current. */
   currentPath?: string;
+  /**
+   * Same-origin path of the page's largest contentful image. Preloaded with
+   * high priority: a CSS background is not found by the preload scanner, so
+   * without this the browser learns about it only after the stylesheet.
+   */
+  preloadImage?: string;
 }
 
 const {
@@ -31,6 +38,7 @@ const {
   image,
   noindex = false,
   currentPath = Astro.url.pathname,
+  preloadImage,
 } = Astro.props;
 
 const navItems: NavItem[] = [
@@ -46,6 +54,14 @@ const navItems: NavItem[] = [
 <Document lang="en">
   <Fragment slot="head">
     <ThemeInitScript defaultTheme="system" />
+    {preloadImage && (
+      <LinkTag
+        rel="preload"
+        as="image"
+        href={preloadImage}
+        fetchpriority="high"
+      />
+    )}
     <SEOHead
       title={title}
       description={description}

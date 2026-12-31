@@ -29,7 +29,12 @@ describe('BaseLayout shell', () => {
 
   it('marks the current route in the navigation', async () => {
     const html = await renderAstro(AboutPage);
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    const navBlocks =
+      html.match(/<nav aria-label="Primary"[\s\S]*?<\/nav>/g) ?? [];
+    expect(navBlocks.length).toBeGreaterThan(0);
+    for (const block of navBlocks) {
+      expect(block.match(/aria-current="page"/g)).toHaveLength(1);
+    }
   });
 
   it('renders the main landmark and the footer', async () => {
@@ -37,7 +42,7 @@ describe('BaseLayout shell', () => {
     expect(html).toContain('id="main"');
     expect(html).toContain('<footer');
     expect(html).toContain(
-      'Copyright © Gilberto Garcia 2022 · All Rights Reserved',
+      'Copyright © Gilberto Garcia 2027 · All Rights Reserved',
     );
   });
 });
