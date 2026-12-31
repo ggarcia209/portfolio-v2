@@ -169,3 +169,6 @@ vite.config.ts.timestamp-*
 # Python bytecode and virtual environments for the design checks.
 __pycache__/
 .venv/
+
+# Test report written by the frontend test job.
+reports/

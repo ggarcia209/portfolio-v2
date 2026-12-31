@@ -1,0 +1,40 @@
+version: 2
+
+# Dependabot cannot know a JIRA ticket number, so its pull requests are the one
+# class of commit exempt from the ticket rule in .agent/rules/dev_tools.md.
+# `include: scope` keeps them recognisable as dependency work.
+
+updates:
+  # Keeps the full commit SHA pins in the workflows and the composite actions
+  # on the latest release.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+
+  # The other half of the Trivy gate: the gate fails the moment an advisory
+  # lands, and this opens the pull request that clears it. The cooldown matches
+  # minimumReleaseAge in pnpm-workspace.yaml, so a bump waits the same seven
+  # days the install demands. Security updates ignore the cooldown, by design.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm:
+        patterns:
+          - '*'
