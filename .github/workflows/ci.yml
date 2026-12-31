@@ -162,7 +162,11 @@ jobs:
         id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
-          base: ${{ github.ref }}
+          # On a push the ref names the branch pushed to, so paths-filter diffs
+          # the pushed range against the previous commit instead of walking back
+          # to the merge base. A pull request takes its base from the event and
+          # ignores this input, so it stays empty there.
+          base: ${{ github.event_name == 'push' && github.ref || '' }}
           filters: |
             frontend:
               - 'src/**'
