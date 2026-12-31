@@ -41,6 +41,16 @@ func TestNewOriginList(t *testing.T) {
 			expect: []string{"https://gcodes.io"},
 		},
 		{
+			name:   "a mixed case origin is stored lower case",
+			list:   "https://GCodes.io",
+			expect: []string{"https://gcodes.io"},
+		},
+		{
+			name:   "a port is kept",
+			list:   "http://localhost:4321",
+			expect: []string{"http://localhost:4321"},
+		},
+		{
 			name:      "an empty list",
 			list:      "",
 			expectErr: httpapi.ErrNoOrigins,
@@ -59,6 +69,46 @@ func TestNewOriginList(t *testing.T) {
 			name:      "the wildcard beside a listed origin",
 			list:      "https://gcodes.io,*",
 			expectErr: httpapi.ErrWildcardOrigin,
+		},
+		{
+			name:      "an origin with a trailing slash",
+			list:      "https://gcodes.io/",
+			expectErr: httpapi.ErrInvalidOrigin,
+		},
+		{
+			name:      "an origin without a scheme",
+			list:      "gcodes.io",
+			expectErr: httpapi.ErrInvalidOrigin,
+		},
+		{
+			name:      "an origin without a host",
+			list:      "https://",
+			expectErr: httpapi.ErrInvalidOrigin,
+		},
+		{
+			name:      "an origin with a path",
+			list:      "https://gcodes.io/contact",
+			expectErr: httpapi.ErrInvalidOrigin,
+		},
+		{
+			name:      "an origin with a query",
+			list:      "https://gcodes.io?from=portfolio",
+			expectErr: httpapi.ErrInvalidOrigin,
+		},
+		{
+			name:      "an origin with a fragment",
+			list:      "https://gcodes.io#contact",
+			expectErr: httpapi.ErrInvalidOrigin,
+		},
+		{
+			name:      "an origin that carries credentials",
+			list:      "https://gcodes.io@evil.example.com",
+			expectErr: httpapi.ErrInvalidOrigin,
+		},
+		{
+			name:      "a malformed origin beside a listed one",
+			list:      "https://gcodes.io,https://www.gcodes.io/",
+			expectErr: httpapi.ErrInvalidOrigin,
 		},
 	}
 
@@ -101,6 +151,7 @@ func TestOriginListAllows(t *testing.T) {
 		{name: "listed apex", origin: "https://gcodes.io", expect: true},
 		{name: "listed www", origin: "https://www.gcodes.io", expect: true},
 		{name: "listed origin with surrounding spaces", origin: " https://gcodes.io ", expect: true},
+		{name: "listed origin in mixed case", origin: "https://GCodes.io", expect: true},
 		{name: "unlisted origin", origin: "https://evil.example.com", expect: false},
 		{name: "listed origin over http", origin: "http://gcodes.io", expect: false},
 		{name: "listed origin with a path", origin: "https://gcodes.io/contact", expect: false},
@@ -127,6 +178,13 @@ func TestOriginListWriteHeaders(t *testing.T) {
 		expectListed bool
 	}{
 		{name: "listed origin", origin: "https://gcodes.io", expectAllow: "https://gcodes.io", expectListed: true},
+		{
+			name:         "listed origin in mixed case is echoed lower case",
+			origin:       "https://GCodes.io",
+			expectAllow:  "https://gcodes.io",
+			expectListed: true,
+		},
+		{name: "listed origin with surrounding spaces", origin: " https://gcodes.io ", expectAllow: "https://gcodes.io", expectListed: true},
 		{name: "unlisted origin", origin: "https://evil.example.com", expectAllow: "", expectListed: false},
 		{name: "no origin", origin: "", expectAllow: "", expectListed: false},
 	}

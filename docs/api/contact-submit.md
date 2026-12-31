@@ -251,7 +251,11 @@ and a wildcard origin could not pair with it in any case.
 The allow list comes from the `AllowedOrigins` parameter of `deployment.yaml`,
 through the `ALLOWED_ORIGINS` environment variable of the `contactSubmit`
 function. The parameter is the single source of truth: the handler refuses to
-start when the list is empty or holds the wildcard.
+start when the list is empty, when it holds the wildcard, and when an entry is
+not a scheme and a host. Each entry is compared lower case and trimmed, because
+that is the form a browser serializes an origin in. An entry that carries a
+trailing slash, a path, a query or a fragment would match no request, so the
+function fails at startup rather than refusing every submission.
 
 Outcomes:
 
