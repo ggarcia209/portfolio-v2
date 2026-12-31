@@ -64,16 +64,43 @@ follows an invalidation.
 CloudFront picks the longest matching path pattern, so the two cache behaviours
 win over the default wherever they apply.
 
-| Path              | Origin            | Methods                        | Cached                                     |
-| ----------------- | ----------------- | ------------------------------ | ------------------------------------------ |
-| `/contact/submit` | API Gateway stage | `GET`, `HEAD`, `OPTIONS`, `POST` | Never. The response varies by request `Origin`. |
-| `/web/img/*`      | S3 bucket         | `GET`, `HEAD`, `OPTIONS`       | Up to a year. A key changes when the asset does. |
-| every other path  | API Gateway stage | reads only                     | Up to 300 seconds.                          |
+| Path              | Origin            | Methods                          | Cached                                           |
+| ----------------- | ----------------- | -------------------------------- | ------------------------------------------------ |
+| `/contact/submit` | API Gateway stage | `GET`, `HEAD`, `OPTIONS`, `POST` | Never. The response varies by request `Origin`.  |
+| `/web/img/*`      | S3 bucket         | `GET`, `HEAD`, `OPTIONS`         | Up to a year. A key changes when the asset does. |
+| every other path  | API Gateway stage | reads only                       | Up to 300 seconds.                               |
 
 The default behaviour answers reads only. The one write the site makes is the
 contact submission, which has a behaviour of its own, so a `PUT` or `DELETE`
 against any other path is refused at the edge instead of travelling to the
 function.
+
+## Security headers and the security policy
+
+`SiteResponseHeadersPolicy` overrides the value of every header it sets, on
+rendered pages and on static assets alike. The policy it publishes is
+`default-src 'self'` with every directive the site needs spelled out: the site
+reads and posts to itself, imports no script, style, font or frame from another
+host, and the photo assets are served from the site domain under `/web/img/`.
+
+Two consequences are worth knowing before a change lands:
+
+- **A photo on another host is blocked.** `img-src` lists `'self'` and `data:`
+  only, so GC-22 has to point the asset host variable at the site domain. A
+  browser refuses an image from the CloudFront host name itself without an
+  error the page can see, so the failure is a silently missing photo.
+- **No inline style is allowed.** The six built pages carry one external
+  stylesheet and no style block and no style attribute, which is what
+  `style-src 'self'` rests on. A component that inlines its own style would
+  need its hash in the policy rather than `'unsafe-inline'`.
+
+`script-src` still carries `'unsafe-inline'` for the one inline script the build
+emits, the Starwind theme bootstrap. GC-66 hashes that script so the directive
+can drop the allowance.
+
+The form posts to `https://gcodes.io/contact/submit`, so a submission is
+same-origin and the allow list of the contact function serves direct callers
+alone. See `docs/api/contact-submit.md` for that contract.
 
 ## Health of the distribution
 
