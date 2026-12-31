@@ -53,7 +53,7 @@ expect(
   'home: brand hero statement',
   home.includes('build something they&#39;ll remember'),
 );
-expect('home: brand hero backdrop', home.includes('hero.jpg'));
+expect('home: brand hero backdrop', home.includes('sample-img.jpg'));
 expect('home: preserved testimonial', home.includes('David Tian'));
 for (const project of [
   'uBook',

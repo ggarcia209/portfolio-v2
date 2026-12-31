@@ -10,6 +10,8 @@ interface Props {
   source?: { label: string; href: string };
   /** Centre the quotation. Used when the quote sits in a page hero or a card. */
   centered?: boolean;
+  /** `hero` reads the light-on-photograph tokens, for a quote over the hero image. */
+  variant?: 'default' | 'hero';
   /** One entry per paragraph. */
   paragraphs?: string[];
   /** Class for the figure. */
@@ -20,19 +22,45 @@ const {
   attribution,
   source,
   centered = false,
+  variant = 'default',
   paragraphs = [],
   class: className,
 } = Astro.props;
+
+const isHero = variant === 'hero';
+const quoteColor = isHero
+  ? 'text-[color:var(--color-hero-foreground)]'
+  : 'text-[color:var(--quote-fg)]';
+const attributionColor = isHero
+  ? 'text-[color:var(--color-hero-muted-foreground)]'
+  : 'text-[color:var(--quote-attribution)]';
+const quoteSize = isHero
+  ? 'text-[length:var(--hero-quote-size)]'
+  : 'text-[length:var(--quote-font-size)]';
 ---
 
-<Box as="figure" class:list={[centered && 'text-center', className]}>
+<Box
+  as="figure"
+  class:list={[
+    'm-0 max-w-measure',
+    centered && 'mx-auto text-center',
+    className,
+  ]}
+>
   <Text
     as="blockquote"
-    class="m-0 max-w-measure [font-size:var(--quote-font-size)] text-[color:var(--quote-fg)]"
+    size="none"
+    tone="none"
+    class:list={['m-0 max-w-measure', quoteSize, quoteColor]}
   >
     <slot />
     {paragraphs.map((paragraph) => (
-      <Text as="p" class="m-0 [&:not(:first-child)]:mt-stack-md">
+      <Text
+        as="p"
+        size="none"
+        tone="none"
+        class="m-0 [&:not(:first-child)]:mt-stack-md"
+      >
         {paragraph}
       </Text>
     ))}
@@ -40,9 +68,12 @@ const {
   {(attribution ?? source) && (
     <Text
       as="figcaption"
-      size="small"
+      size={isHero ? 'none' : 'small'}
+      tone="none"
       class:list={[
-        'mt-stack-sm text-[color:var(--quote-attribution)]',
+        'mt-stack-sm',
+        isHero ? quoteSize : null,
+        attributionColor,
         centered ? 'text-center' : 'pl-stack-md',
       ]}
     >
@@ -50,7 +81,14 @@ const {
       {source && (
         <>
           {' ('}
-          <Link href={source.href}>{source.label}</Link>
+          <Link
+            href={source.href}
+            class={
+              isHero ? 'text-[color:var(--color-hero-foreground)]' : undefined
+            }
+          >
+            {source.label}
+          </Link>
           {')'}
         </>
       )}

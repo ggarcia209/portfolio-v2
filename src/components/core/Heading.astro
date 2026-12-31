@@ -7,11 +7,19 @@ export type HeadingSize = 'display' | 'h1' | 'h2' | 'h3' | 'h4';
 interface Props extends HTMLAttributes<HeadingLevel> {
   /** Element rendered. Defaults to `h2`. */
   as?: HeadingLevel;
-  /** Visual size. Defaults to the element's own level, so semantic order and visual scale stay separable. */
-  size?: HeadingSize;
+  /** Visual size. Defaults to the element's own level, so semantic order and visual scale stay separable. `none` leaves the scale to the caller, for the hero typography. */
+  size?: HeadingSize | 'none';
+  /** `default` uses the heading colour; `none` leaves the colour to the caller. */
+  tone?: 'default' | 'none';
 }
 
-const { as: tag = 'h2', size = tag, class: className, ...rest } = Astro.props;
+const {
+  as: tag = 'h2',
+  size = tag,
+  tone = 'default',
+  class: className,
+  ...rest
+} = Astro.props;
 
 // Astro renders a dynamic element from a capitalised binding.
 const Tag = tag;
@@ -26,7 +34,12 @@ const sizeClass: Record<HeadingSize, string> = {
 ---
 
 <Tag
-  class:list={['font-heading text-heading', sizeClass[size], className]}
+  class:list={[
+    'font-heading',
+    tone === 'none' ? null : 'text-heading',
+    size === 'none' ? null : sizeClass[size],
+    className,
+  ]}
   {...rest}
 >
   <slot />
