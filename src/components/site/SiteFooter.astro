@@ -11,7 +11,13 @@ interface NavItem {
 }
 
 interface Props {
-  /** Copyright line. Defaults to the current wording, verbatim. */
+  /**
+   * Copyright line. Defaults to the wording the owner chose, verbatim.
+   *
+   * The year is fixed on purpose rather than taken from the build date: it is
+   * a decision, not a side effect. Bump it here, in `shell.test.ts`, in
+   * `check-pages.mjs` and in the mockups together.
+   */
   copyright?: string;
   /** Optional footer links. */
   links?: NavItem[];

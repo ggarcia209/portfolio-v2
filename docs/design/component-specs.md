@@ -402,6 +402,10 @@ interface SiteFooterProps {
 
 - Tokens: `--footer-bg`, `--footer-fg`, `--footer-border`, `--footer-padding-y`, `--footer-font-size`.
 - Test: renders the copyright text verbatim, renders optional links.
+- **The copyright year is fixed and bumped deliberately.** It reads 2027 in the component, in
+  `src/__tests__/shell.test.ts`, in `scripts/check-pages.mjs` and in the mockups. It is not
+  `new Date().getFullYear()`: the owner chose the year explicitly (v1 said 2022), and a build-time
+  year would disagree with that choice. Bump all four together when it changes.
 
 ### SEOHead
 
