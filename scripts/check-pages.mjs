@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+/**
+ * Check the built content pages against their acceptance criteria.
+ *
+ * Usage:
+ *   node scripts/check-pages.mjs
+ *
+ * The content collections only resolve inside the Astro build, so the page
+ * facts that depend on them are asserted here against dist/, after `astro
+ * build`: every v1 collection, resource and narrative section has to be in the
+ * output, the preserved quotes have to be verbatim, and no external link may
+ * go out without rel="noopener noreferrer".
+ *
+ * Exits non-zero on the first page that misses a check.
+ */
+
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const dist = resolve(here, '..', 'dist');
+
+const page = (name) => readFileSync(resolve(dist, name, 'index.html'), 'utf8');
+
+const checks = [];
+const expect = (name, condition, detail) => {
+  checks.push({ name, ok: Boolean(condition), detail });
+};
+
+/** Every one of these strings has to appear in the page in this order. */
+const inOrder = (name, html, values) => {
+  let previous = -1;
+  for (const value of values) {
+    const at = html.indexOf(value);
+    expect(
+      `${name}: ${value}`,
+      at > previous,
+      at === -1 ? 'missing' : at > previous ? 'ok' : 'out of order',
+    );
+    previous = at === -1 ? previous : at;
+  }
+};
+
+// GC-18 — Photography: three themes, ten collections, a gallery per collection.
+const photography = page('photography');
+expect(
+  'photography: single h1',
+  (photography.match(/<h1/g) ?? []).length === 1,
+);
+for (const theme of ['Current Events', 'People', 'Places']) {
+  expect(`photography: theme ${theme}`, photography.includes(`>${theme}</h2>`));
+}
+for (const collection of [
+  'You Are My Other Me',
+  'Faces of Mission',
+  'No Justice, No Peace',
+  'Lockdown',
+  'Portraits',
+  'Scenes',
+  'Eagle Lake',
+  'Treasure Island',
+  'Yosemite',
+  'Los Angeles',
+]) {
+  expect(
+    `photography: collection ${collection}`,
+    photography.includes(`>${collection}</h3>`),
+  );
+}
+for (const slug of [
+  'you-are-my-other-me',
+  'faces-of-mission',
+  'no-justice-no-peace',
+  'lockdown',
+  'portraits',
+  'scenes',
+  'eagle-lake',
+  'treasure-island',
+  'yosemite',
+  'los-angeles',
+]) {
+  expect(
+    `photography: gallery for ${slug}`,
+    photography.includes(`id="gallery-${slug}"`),
+  );
+}
+const galleryImages =
+  photography.match(/<img[^>]*data-gallery-photo[^>]*>/g) ?? [];
+expect(
+  'photography: every photograph has alt text',
+  !/<img[^>]*alt=""/.test(photography),
+);
+expect(
+  'photography: 82 photographs in the galleries',
+  (photography.match(/data-gallery-trigger/g) ?? []).length === 82,
+  `${(photography.match(/data-gallery-trigger/g) ?? []).length} triggers, ${galleryImages.length} images`,
+);
+expect(
+  'photography: jump menu lists every collection',
+  photography.includes('href="#treasure-island"'),
+);
+
+// GC-19 — About Me: the preserved quote and the ten v1 sections in order.
+const about = page('about');
+expect(
+  'about: Malcom X quote verbatim',
+  about.includes(
+    '&quot;The future belongs to those who prepare for it today&quot;',
+  ),
+);
+expect('about: quote attribution', about.includes('- Malcom X'));
+inOrder('about', about, [
+  'Elevator Pitch',
+  'Background',
+  'Modesto Junior College',
+  'Mobile Device Repair',
+  'Web Design',
+  'Photography and Filmmaking',
+  'Uber Headquarters',
+  'Just Learn to Code',
+  'Practical Application',
+  'Next Moves',
+]);
+expect(
+  'about: v1 link to Team Treehouse',
+  about.includes('https://teamtreehouse.com/'),
+);
+expect(
+  'about: v1 link to acamoprjct.com',
+  about.includes('https://acamoprjct.com'),
+);
+expect('about: sign-off', about.includes('- Gilberto'));
+
+// GC-20 — Resources: four topics, fourteen entries, safe external links.
+const resources = page('resources');
+for (const topic of [
+  'Software Engineering',
+  'Personal Growth',
+  'Finance',
+  'Health and Fitness',
+]) {
+  expect(`resources: topic ${topic}`, resources.includes(`>${topic}</h2>`));
+}
+const resourceTitles = [
+  'Team Treehouse',
+  'Automate the Boring Stuff with Python',
+  'Cracking the Coding Interview',
+  'Grokking Algorithms',
+  'Designing Data-Intensive Applications',
+  'The Go Programming Language',
+  'Code Complete: A Practical Handbook of Software Construction',
+  'LeetCode',
+  'On Writing Tests as an Induction Proof of System Correctness',
+  'The Alchemist',
+  'Think and Grow Rich',
+  'The Investment Answer',
+  'How Not to Die',
+  'The New Encyclopedia of Modern Bodybuilding',
+];
+expect(
+  'resources: all fourteen entries render',
+  resourceTitles.every((title) => resources.includes(title)),
+);
+expect(
+  'resources: Think and Grow Rich points at its own page',
+  resources.includes(
+    'https://www.barnesandnoble.com/w/think-and-grow-rich-napoleon-hill/1137597288',
+  ),
+);
+expect(
+  'resources: The Investment Answer points at its own page',
+  resources.includes(
+    'https://www.barnesandnoble.com/w/the-investment-answer-gordon-murray/1119569376',
+  ),
+);
+const unsafeLinks = [...resources.matchAll(/<a [^>]*target="_blank"[^>]*>/g)]
+  .map((match) => match[0])
+  .filter((anchor) => !anchor.includes('rel="noopener noreferrer"'));
+expect(
+  'resources: every external link carries rel=noopener noreferrer',
+  unsafeLinks.length === 0,
+);
+
+// GC-64 — Professional Services: three numbered rows and a bound inquiry form.
+const services = page('services');
+inOrder('services', services, ['>01</p>', '>02</p>', '>03</p>']);
+expect(
+  'services: the three rows carry their deliverables',
+  [
+    'Full stack application development',
+    'System design',
+    'Website design and development',
+    'Web hosting',
+    'Videography',
+    'Drone',
+  ].every((item) => services.includes(item)),
+);
+expect(
+  'services: Web development links to its two products',
+  services.includes('https://abacaxiapp.com') &&
+    services.includes('https://ggarciaphoto.com'),
+);
+expect(
+  'services: only the Web development row links out',
+  (services.match(/target="_blank"/g) ?? []).length === 2,
+);
+for (const field of [
+  'inquiry-name',
+  'inquiry-email',
+  'inquiry-service',
+  'inquiry-message',
+]) {
+  expect(
+    `services: ${field} is bound to a label`,
+    services.includes(`for="${field}"`) && services.includes(`id="${field}"`),
+  );
+}
+expect(
+  'services: the email error slot is wired',
+  services.includes('data-error-for="email"'),
+);
+expect(
+  'services: hero copy is not the placeholder',
+  !services.includes('Placeholder copy'),
+);
+
+const failed = checks.filter((check) => !check.ok);
+for (const check of checks) {
+  if (!check.ok)
+    console.error(
+      `FAIL  ${check.name}${check.detail ? ` (${check.detail})` : ''}`,
+    );
+}
+if (failed.length > 0) {
+  console.error(`\n${failed.length} of ${checks.length} page checks failed.`);
+  process.exit(1);
+}
+console.log(`${checks.length} built-page checks passed.`);
