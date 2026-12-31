@@ -42,6 +42,48 @@ const inOrder = (name, html, values) => {
   }
 };
 
+// GC-17 — Home: brand hero, engineering first, photography as a preview.
+const home = page('.');
+expect('home: single h1', (home.match(/<h1/g) ?? []).length === 1);
+expect(
+  'home: tagline verbatim',
+  home.includes('Engineer | Designer | Photographer'),
+);
+expect(
+  'home: brand hero statement',
+  home.includes('build something they&#39;ll remember'),
+);
+expect('home: brand hero backdrop', home.includes('hero.jpg'));
+expect('home: preserved testimonial', home.includes('David Tian'));
+for (const project of [
+  'uBook',
+  'acamoprjct.com',
+  'Uber Legal Team Apps',
+  'My Portfolio!',
+  'Other Work',
+]) {
+  expect(`home: project card ${project}`, home.includes(`>${project}</h3>`));
+}
+expect(
+  'home: five project cards',
+  (home.match(/<article/g) ?? []).length === 5,
+  `${(home.match(/<article/g) ?? []).length} cards`,
+);
+expect(
+  'home: photography preview sits below the engineering section',
+  home.indexOf('id="engineering"') < home.indexOf('id="photography"'),
+);
+expect(
+  'home: preview links to the photography route',
+  (home.match(/href="\/photography#/g) ?? []).length === 6,
+  `${(home.match(/href="\/photography#/g) ?? []).length} tiles`,
+);
+expect(
+  'home: link to the photography page',
+  home.includes('href="/photography"'),
+);
+expect('home: link to the about page', home.includes('href="/about"'));
+
 // GC-18 — Photography: three themes, ten collections, a gallery per collection.
 const photography = page('photography');
 expect(

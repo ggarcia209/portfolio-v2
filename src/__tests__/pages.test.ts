@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { renderAstro } from '../test-utils/render-astro';
 import AboutPage from '../pages/about.astro';
+import IndexPage from '../pages/index.astro';
 import PhotographyPage from '../pages/photography.astro';
 import ResourcesPage from '../pages/resources.astro';
 import ServicesPage from '../pages/services.astro';
 
 const pages = [
+  { path: '/', page: IndexPage, heading: 'Gilberto Garcia' },
   { path: '/photography', page: PhotographyPage, heading: 'Photography' },
   { path: '/about', page: AboutPage, heading: 'About Me' },
   { path: '/resources', page: ResourcesPage, heading: 'Resources' },
@@ -26,10 +28,13 @@ describe('content pages', () => {
     },
   );
 
-  it('keeps the page subtitles off the hero-only tokens', async () => {
-    for (const { page } of pages) {
+  it('keeps the page surface heroes off the hero-photograph tokens', async () => {
+    // The Home page carries the brand hero, which is the one place the
+    // hero-photograph tokens belong; the other pages keep their subtitles on
+    // the page surface.
+    for (const { path, page } of pages.filter((entry) => entry.path !== '/')) {
       const html = await renderAstro(page);
-      expect(html).not.toContain('hero-foreground');
+      expect(html, path).not.toContain('color-hero-foreground');
     }
   });
 });
