@@ -133,6 +133,25 @@ jobs:
           path: trivy-*.txt
           if-no-files-found: warn
           retention-days: 30
+      # The scans send their output to files, so without this the run page shows
+      # nothing about what was scanned or what came back.
+      - name: Publish the Trivy reports
+        if: always()
+        shell: bash
+        run: |
+          shopt -s nullglob
+          reports=(trivy-*.txt)
+          {
+            echo '### Trivy reports'
+            echo ''
+            echo '```'
+            if (( ${#reports[@]} )); then
+              cat "${reports[@]}"
+            else
+              echo 'No report was written. See the scan step logs.'
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       # A non-zero exit covers both a finding and a failed scan, such as a
       # blocked vulnerability database download, so name the scope instead of
       # reporting findings that may never have been looked for.

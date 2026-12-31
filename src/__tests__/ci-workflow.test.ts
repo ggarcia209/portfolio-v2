@@ -152,6 +152,10 @@ describe('ci workflow order', () => {
     expect(trivy).toContain('or the scan itself errored');
   });
 
+  it('publishes the trivy reports to the job summary', () => {
+    expect(jobBlock(ci, 'trivy')).toContain('GITHUB_STEP_SUMMARY');
+  });
+
   it('reads the misconfiguration ignores from the documented file', () => {
     expect(jobBlock(ci, 'trivy')).toContain('--ignorefile .trivyignore.yaml');
   });
