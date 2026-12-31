@@ -8,15 +8,25 @@
  * The content collections only resolve inside the Astro build, so the page
  * facts that depend on them are asserted here against dist/, after `astro
  * build`: every v1 collection, resource and narrative section has to be in the
- * output, the preserved quotes have to be verbatim, and no external link may
- * go out without rel="noopener noreferrer".
+ * output, the preserved quotes have to be verbatim, every in-page reference has
+ * to resolve, and no external link may go out without rel="noopener
+ * noreferrer".
  *
- * Exits non-zero on the first page that misses a check.
+ * The checks are collected as they run and every failure is reported at the
+ * end; the script exits non-zero if any of them failed.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import {
+  check,
+  checks,
+  headingLevels,
+  inOrder,
+  referencesResolve,
+} from './page-audit.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', 'dist');
@@ -28,48 +38,29 @@ const stylesheet = readdirSync(resolve(dist, '_astro'))
   .map((file) => readFileSync(resolve(dist, '_astro', file), 'utf8'))
   .join('\n');
 
-const checks = [];
-const expect = (name, condition, detail) => {
-  checks.push({ name, ok: Boolean(condition), detail });
-};
-
-/** Every one of these strings has to appear in the page in this order. */
-const inOrder = (name, html, values) => {
-  let previous = -1;
-  for (const value of values) {
-    const at = html.indexOf(value);
-    expect(
-      `${name}: ${value}`,
-      at > previous,
-      at === -1 ? 'missing' : at > previous ? 'ok' : 'out of order',
-    );
-    previous = at === -1 ? previous : at;
-  }
-};
-
 // GC-17 — Home: brand hero, engineering first, photography as a preview.
 const home = page('.');
-expect('home: single h1', (home.match(/<h1/g) ?? []).length === 1);
-expect(
+check('home: single h1', (home.match(/<h1/g) ?? []).length === 1);
+check(
   'home: tagline verbatim',
   home.includes('Engineer | Designer | Photographer'),
 );
-expect(
+check(
   'home: brand hero statement',
   home.includes('build something they&#39;ll remember'),
 );
-expect('home: brand hero backdrop', home.includes('sample-img.jpg'));
-expect('home: preserved testimonial', home.includes('David Tian'));
+check('home: brand hero backdrop', home.includes('sample-img.jpg'));
+check('home: preserved testimonial', home.includes('David Tian'));
 
 // Hero spacing. On a phone the statement leads the stack, and its bottom
 // margin matches the hero's top padding so it sits evenly spaced: 64px above,
 // 64px below, measured at 390x780. Nothing here may touch the 0.5rem gap
 // between the name and the titles.
-expect(
+check(
   'home: the name-to-titles gap is the untouched 0.5rem token',
   /--hero-title-gap:\s*0?\.5rem/.test(stylesheet),
 );
-expect(
+check(
   'home: the statement sits evenly spaced on a phone only',
   home.includes('max-md:mb-[var(--hero-padding-y)]') &&
     /<p[^>]*mt-\[var\(--hero-title-gap\)\][^>]*>Engineer \| Designer \| Photographer/.test(
@@ -83,30 +74,30 @@ for (const project of [
   'My Portfolio!',
   'Other Work',
 ]) {
-  expect(`home: project card ${project}`, home.includes(`>${project}</h3>`));
+  check(`home: project card ${project}`, home.includes(`>${project}</h3>`));
 }
-expect(
+check(
   'home: five project cards',
   (home.match(/<article/g) ?? []).length === 5,
   `${(home.match(/<article/g) ?? []).length} cards`,
 );
-expect(
+check(
   'home: photography preview sits below the engineering section',
   home.indexOf('id="engineering"') < home.indexOf('id="photography"'),
 );
-expect(
+check(
   'home: preview links to the photography route',
   (home.match(/href="\/photography#/g) ?? []).length === 6,
   `${(home.match(/href="\/photography#/g) ?? []).length} tiles`,
 );
-expect(
+check(
   'home: link to the photography page',
   home.includes('href="/photography"'),
 );
-expect('home: link to the about page', home.includes('href="/about"'));
+check('home: link to the about page', home.includes('href="/about"'));
 
 // Other Work's three links are divided by the same pipe the services rows use.
-expect(
+check(
   'home: Other Work reads "GitHub | LeetCode | HackerRank"',
   /href="https:\/\/github\.com\/ggarcia209"[\s\S]*?\|[\s\S]*?href="https:\/\/leetcode\.com\/ggarcia209\/"[\s\S]*?\|[\s\S]*?href="https:\/\/www\.hackerrank\.com\/ggarciaxcv"/.test(
     home,
@@ -115,11 +106,11 @@ expect(
 
 // The testimonial is quoted without a credit link, and each project card
 // prints its year beside the title.
-expect(
+check(
   'home: testimonial carries no credit link',
   !home.includes('angel.co') && !home.includes('AngelList.co'),
 );
-expect(
+check(
   'home: project years beside the titles',
   (home.match(/>2021</g) ?? []).length === 3 &&
     (home.match(/>2019</g) ?? []).length === 1,
@@ -134,34 +125,34 @@ const photography = page('photography');
 const dialogs = [
   ...photography.matchAll(/<dialog[^>]*data-slot="dialog-content"[^>]*>/g),
 ].map((match) => match[0]);
-expect(
+check(
   'photography: ten gallery dialogs',
   dialogs.length === 10,
   `${dialogs.length} dialogs`,
 );
-expect(
+check(
   'photography: the dialog clips instead of scrolling',
   dialogs.every((dialog) => dialog.includes('overflow-hidden')),
 );
-expect(
+check(
   'photography: the carousel loops',
   (photography.match(/data-opts="[^"]*loop[^"]*"/g) ?? []).length === 10,
   `${(photography.match(/data-opts="[^"]*loop[^"]*"/g) ?? []).length} looping carousels`,
 );
-expect(
+check(
   'photography: the carousel controls sit inside the carousel',
   (photography.match(/--sw-carousel-outside:0\.75rem/g) ?? []).length === 20,
   `${(photography.match(/--sw-carousel-outside:0\.75rem/g) ?? []).length} controls`,
 );
 
 // Prose and note rules live in the built stylesheet.
-expect('stylesheet: prose paragraph rhythm', stylesheet.includes('.prose p'));
-expect('stylesheet: note block', stylesheet.includes('.note{'));
-expect(
+check('stylesheet: prose paragraph rhythm', stylesheet.includes('.prose p'));
+check('stylesheet: note block', stylesheet.includes('.note{'));
+check(
   'stylesheet: prose paragraphs open with an indent',
   /\.prose p\{[^}]*text-indent:var\(--spacing-stack-md\)/.test(stylesheet),
 );
-expect(
+check(
   'stylesheet: the note clears the indent',
   /\.prose p\.note\{[^}]*text-indent:0/.test(stylesheet),
 );
@@ -170,7 +161,7 @@ for (const [name, html] of [
   ['about', page('about')],
   ['photography', page('photography')],
 ]) {
-  expect(
+  check(
     `${name}: the jump menu wraps its button only`,
     /<div class="inline-block">\s*<div class="relative" data-slot="dropdown"/.test(
       html,
@@ -178,12 +169,9 @@ for (const [name, html] of [
   );
 }
 
-expect(
-  'photography: single h1',
-  (photography.match(/<h1/g) ?? []).length === 1,
-);
+check('photography: single h1', (photography.match(/<h1/g) ?? []).length === 1);
 for (const theme of ['Current Events', 'People', 'Places']) {
-  expect(`photography: theme ${theme}`, photography.includes(`>${theme}</h2>`));
+  check(`photography: theme ${theme}`, photography.includes(`>${theme}</h2>`));
 }
 for (const collection of [
   'You Are My Other Me',
@@ -197,7 +185,7 @@ for (const collection of [
   'Yosemite',
   'Los Angeles',
 ]) {
-  expect(
+  check(
     `photography: collection ${collection}`,
     photography.includes(`>${collection}</h3>`),
   );
@@ -214,7 +202,7 @@ for (const slug of [
   'yosemite',
   'los-angeles',
 ]) {
-  expect(
+  check(
     `photography: gallery for ${slug}`,
     photography.includes(`id="gallery-${slug}"`),
   );
@@ -224,7 +212,7 @@ for (const slug of [
 const dialogRoots = [
   ...photography.matchAll(/<div[^>]*data-sw-dialog(?![\w-])[^>]*>/g),
 ].map((match) => match[0]);
-expect(
+check(
   'photography: every dialog root carries its collection id',
   dialogRoots.length === 10 &&
     dialogRoots.every((root) => /id="gallery-[a-z-]+"/.test(root)),
@@ -238,28 +226,37 @@ const targetIds = new Set(
     (match) => match[1],
   ),
 );
-expect(
+check(
   'photography: every trigger targets an existing dialog root',
   targetIds.size > 0 && [...targetIds].every((id) => rootIds.has(id)),
   `${targetIds.size} targets for ${rootIds.size} dialogs`,
 );
-expect(
+check(
   'photography: one carousel per dialog',
   (photography.match(/data-sw-carousel(?![\w-])/g) ?? []).length === 10,
 );
 
 const galleryImages =
   photography.match(/<img[^>]*data-gallery-photo[^>]*>/g) ?? [];
-expect(
-  'photography: every photograph has alt text',
-  !/<img[^>]*alt=""/.test(photography),
+// The attribute must be present and non-empty: `/alt=""/` would pass an image
+// with no alt attribute at all, which is the likelier regression.
+const photographyImages = [...photography.matchAll(/<img\b[^>]*>/g)].map(
+  (match) => match[0],
 );
-expect(
+const withoutAlt = photographyImages.filter(
+  (img) => !/\balt="[^"]+"/.test(img),
+);
+check(
+  'photography: every image has non-empty alt text',
+  photographyImages.length > 0 && withoutAlt.length === 0,
+  `${withoutAlt.length} of ${photographyImages.length} images without alt`,
+);
+check(
   'photography: 82 photographs in the galleries',
   (photography.match(/data-gallery-trigger/g) ?? []).length === 82,
   `${(photography.match(/data-gallery-trigger/g) ?? []).length} triggers, ${galleryImages.length} images`,
 );
-expect(
+check(
   'photography: jump menu lists every collection',
   photography.includes('href="#treasure-island"'),
 );
@@ -276,7 +273,7 @@ for (const { title, number } of numbered) {
   numbers.push(number);
   numbersByTitle.set(title, numbers);
 }
-expect(
+check(
   'photography: thumbnails render in each photograph’s order',
   numbersByTitle.size > 0 &&
     [...numbersByTitle].every(([, numbers]) =>
@@ -287,23 +284,23 @@ expect(
 
 // GC-19 — About Me: the preserved quote and the ten v1 sections in order.
 const about = page('about');
-expect(
+check(
   'about: Malcom X quote verbatim',
   about.includes(
     '&quot;The future belongs to those who prepare for it today&quot;',
   ),
 );
-expect('about: quote attribution', about.includes('- Malcom X'));
+check('about: quote attribution', about.includes('- Malcom X'));
 // The opening quotation is the card's pull quote: its own size, leading and
 // ink, and an attribution a step larger than the body small.
 const aboutQuote = /<blockquote[^>]*>/.exec(about)?.[0] ?? '';
-expect(
+check(
   'about: the opening quote reads the pull quote tokens',
   aboutQuote.includes('var(--card-intro-quote-size)') &&
     aboutQuote.includes('var(--card-intro-quote-line-height)') &&
     aboutQuote.includes('var(--card-intro-quote-fg)'),
 );
-expect(
+check(
   'about: the quote attribution is a step larger, still muted',
   /<figcaption[^>]*class="text-body-lg[^"]*--quote-attribution/.test(about),
 );
@@ -319,15 +316,15 @@ inOrder('about', about, [
   'Practical Application',
   'Next Moves',
 ]);
-expect(
+check(
   'about: v1 link to Team Treehouse',
   about.includes('https://teamtreehouse.com/'),
 );
-expect(
+check(
   'about: v1 link to acamoprjct.com',
   about.includes('https://acamoprjct.com'),
 );
-expect(
+check(
   'about: narrative paragraphs sit in a prose wrapper',
   (about.match(/class="prose/g) ?? []).length >= 10,
   `${(about.match(/class="prose/g) ?? []).length} prose blocks`,
@@ -336,13 +333,13 @@ expect(
 // Services column — the menu aligns with the paragraphs it jumps to — and the
 // prose wrapper drops the 68ch measure cap so the text reaches that width. The
 // intro card above keeps the narrow prose column.
-expect(
+check(
   'about: the jump menu and ten narrative sections run the Services width',
   (about.match(/class="mx-auto px-gutter w-full max-w-default"/g) ?? [])
     .length === 11,
   `${(about.match(/class="mx-auto px-gutter w-full max-w-default"/g) ?? []).length} default containers`,
 );
-expect(
+check(
   'about: the intro card keeps the prose column',
   (
     about.match(
@@ -350,13 +347,13 @@ expect(
     ) ?? []
   ).length === 1,
 );
-expect(
+check(
   'about: the prose wrapper drops the measure cap',
   (about.match(/class="prose mt-stack-md max-w-none"/g) ?? []).length === 10,
 );
-expect('about: sign-off', about.includes('- Gilberto'));
+check('about: sign-off', about.includes('- Gilberto'));
 // The narrative no longer repeats the copyright line: the footer owns it.
-expect(
+check(
   'about: the narrative prints no copyright line of its own',
   (about.match(/All Rights Reserved/g) ?? []).length === 1 &&
     !about.includes('Gilberto Garcia 2022'),
@@ -371,9 +368,9 @@ for (const topic of [
   'Finance',
   'Health and Fitness',
 ]) {
-  expect(`resources: topic ${topic}`, resources.includes(`>${topic}</h2>`));
+  check(`resources: topic ${topic}`, resources.includes(`>${topic}</h2>`));
 }
-expect(
+check(
   'resources: the disclaimer is a note inside a prose container',
   /class="prose"><p id="resources-intro" class="note">/.test(
     resources.replace(/\s+/g, ' '),
@@ -395,17 +392,17 @@ const resourceTitles = [
   'How Not to Die',
   'The New Encyclopedia of Modern Bodybuilding',
 ];
-expect(
+check(
   'resources: all fourteen entries render',
   resourceTitles.every((title) => resources.includes(title)),
 );
-expect(
+check(
   'resources: Think and Grow Rich points at its own page',
   resources.includes(
     'https://www.barnesandnoble.com/w/think-and-grow-rich-napoleon-hill/1137597288',
   ),
 );
-expect(
+check(
   'resources: The Investment Answer points at its own page',
   resources.includes(
     'https://www.barnesandnoble.com/w/the-investment-answer-gordon-murray/1119569376',
@@ -414,7 +411,7 @@ expect(
 const unsafeLinks = [...resources.matchAll(/<a [^>]*target="_blank"[^>]*>/g)]
   .map((match) => match[0])
   .filter((anchor) => !anchor.includes('rel="noopener noreferrer"'));
-expect(
+check(
   'resources: every external link carries rel=noopener noreferrer',
   unsafeLinks.length === 0,
 );
@@ -422,7 +419,7 @@ expect(
 // GC-64 — Professional Services: three numbered rows and a bound inquiry form.
 const services = page('services');
 inOrder('services', services, ['>01</p>', '>02</p>', '>03</p>']);
-expect(
+check(
   'services: the three rows carry their deliverables',
   [
     'Full stack application development',
@@ -433,7 +430,7 @@ expect(
     'Drone',
   ].every((item) => services.includes(item)),
 );
-expect(
+check(
   'services: Web development links to its two products',
   services.includes('https://abacaxiapp.com') &&
     services.includes('https://ggarciaphoto.com'),
@@ -442,7 +439,7 @@ const PIPE =
   '<span aria-hidden="true" class="text-[color:var(--color-muted-foreground)]">';
 const firstLink = services.indexOf('Abacaxi Resume Builder');
 const linkDivider = services.indexOf(PIPE, firstLink);
-expect(
+check(
   'services: a pipe divides the two links',
   linkDivider > firstLink &&
     linkDivider < services.indexOf('Gilberto Garcia Photography'),
@@ -453,18 +450,18 @@ const separators = (
     /<span aria-hidden="true" class="text-\[color:var\(--color-muted-foreground\)\]">/g,
   ) ?? []
 ).length;
-expect(
+check(
   'services: every list is divided by pipes',
   separators === 10,
   `${separators} dividers: 5 + 4 + 3 deliverables and 2 links`,
 );
-expect(
+check(
   'services: the Photography row reads "Photography | Videography | Drone"',
   /<h3[^>]*>Photography<\/h3>[\s\S]*?<span class="text-foreground">Photography<\/span>\s*<span[^>]*>\|<\/span>\s*<span class="text-foreground">Videography<\/span>\s*<span[^>]*>\|<\/span>\s*<span class="text-foreground">Drone<\/span>/.test(
     services,
   ),
 );
-expect(
+check(
   'services: only the Web development row links out',
   (services.match(/target="_blank"/g) ?? []).length === 2,
 );
@@ -474,16 +471,16 @@ for (const field of [
   'inquiry-service',
   'inquiry-message',
 ]) {
-  expect(
+  check(
     `services: ${field} is bound to a label`,
     services.includes(`for="${field}"`) && services.includes(`id="${field}"`),
   );
 }
-expect(
+check(
   'services: the email error slot is wired',
   services.includes('data-error-for="email"'),
 );
-expect(
+check(
   'services: hero copy is not the placeholder',
   !services.includes('Placeholder copy'),
 );
@@ -496,11 +493,11 @@ for (const [name, html] of [
   ['resources', resources],
   ['services', services],
 ]) {
-  expect(
+  check(
     `${name}: footer carries the 2027 copyright`,
     html.includes('Copyright © Gilberto Garcia 2027 · All Rights Reserved'),
   );
-  expect(
+  check(
     `${name}: footer text is centred`,
     /<footer[\s\S]*?<div class="[^"]*text-center[^"]*">\s*<p class="text-caption/.test(
       html,
@@ -508,11 +505,23 @@ for (const [name, html] of [
   );
 }
 
-const failed = checks.filter((check) => !check.ok);
-for (const check of checks) {
-  if (!check.ok)
+// Every page: no dangling reference, no duplicated id, no skipped heading level.
+for (const [name, html] of [
+  ['home', home],
+  ['photography', photography],
+  ['about', about],
+  ['resources', resources],
+  ['services', services],
+]) {
+  referencesResolve(name, html);
+  headingLevels(name, html);
+}
+
+const failed = checks.filter((entry) => !entry.ok);
+for (const entry of checks) {
+  if (!entry.ok)
     console.error(
-      `FAIL  ${check.name}${check.detail ? ` (${check.detail})` : ''}`,
+      `FAIL  ${entry.name}${entry.detail ? ` (${entry.detail})` : ''}`,
     );
 }
 if (failed.length > 0) {
