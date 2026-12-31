@@ -26,24 +26,26 @@ const isCurrent = (item: NavItem): boolean =>
 
 <Box
   as="header"
-  class="sticky top-0 z-40 min-h-[length:var(--nav-height)] border-b border-[color:var(--nav-border)] bg-[color:var(--nav-bg)]"
+  class="sticky top-0 z-[5] border-b-[length:var(--divider-width)] border-[color:var(--nav-border)] bg-[color:var(--nav-bg)]"
 >
-  <Box class="mx-auto flex w-full max-w-ultra items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)]">
+  <Box class="mx-auto flex min-h-[length:var(--nav-height)] w-full max-w-ultra flex-wrap items-center justify-between gap-stack-md px-[length:var(--nav-padding-x)] max-sm:justify-start">
     <Link
       href="/"
-      class="flex min-h-[length:var(--nav-min-height)] items-center font-heading text-body-lg font-semibold text-[color:var(--nav-fg)] no-underline"
+      underline={false}
+      class="font-heading text-h3 font-bold tracking-display text-[color:var(--nav-fg)]"
     >
       {brand}
     </Link>
     <Box as="nav" aria-label="Primary">
-      <List class="flex items-center gap-stack-sm">
+      <List direction="row" wrap gap="sm" class="max-sm:gap-0">
         {items.map((item) => (
           <ListItem marker={false}>
             <Link
               href={item.href}
+              underline={false}
               aria-current={isCurrent(item) ? 'page' : undefined}
               class:list={[
-                'flex min-h-[length:var(--nav-min-height)] items-center px-[length:var(--nav-link-padding-x)] text-small no-underline transition-colors',
+                'inline-flex min-h-[length:var(--nav-min-height)] items-center rounded-control px-[length:var(--nav-link-padding-x)] text-small',
                 isCurrent(item)
                   ? 'font-semibold text-[color:var(--nav-link-active)]'
                   : 'text-[color:var(--nav-link)] hover:text-[color:var(--nav-link-hover)]',
