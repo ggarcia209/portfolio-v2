@@ -144,6 +144,14 @@ describe('ci workflow order', () => {
     );
   });
 
+  it('names the failing Trivy scope in the gate step', () => {
+    const trivy = jobBlock(ci, 'trivy');
+    expect(trivy).toContain('FRONTEND: ${{ steps.frontend.outcome }}');
+    expect(trivy).toContain('BACKEND: ${{ steps.backend.outcome }}');
+    expect(trivy).toContain('MISCONFIG: ${{ steps.misconfig.outcome }}');
+    expect(trivy).toContain('or the scan itself errored');
+  });
+
   it('reads the misconfiguration ignores from the documented file', () => {
     expect(jobBlock(ci, 'trivy')).toContain('--ignorefile .trivyignore.yaml');
   });

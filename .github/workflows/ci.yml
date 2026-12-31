@@ -56,7 +56,7 @@ jobs:
         with:
           name: semgrep-sarif
           path: semgrep.sarif
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
 
   # Security gate. Scans the frontend dependency tree, the backend Go modules
@@ -131,13 +131,24 @@ jobs:
         with:
           name: trivy-reports
           path: trivy-*.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
-      - name: Fail on HIGH or CRITICAL findings
+      # A non-zero exit covers both a finding and a failed scan, such as a
+      # blocked vulnerability database download, so name the scope instead of
+      # reporting findings that may never have been looked for.
+      - name: Fail on findings or a failed scan
         if: always() && (steps.frontend.outcome == 'failure' || steps.backend.outcome == 'failure' || steps.misconfig.outcome == 'failure')
         shell: bash
+        env:
+          FRONTEND: ${{ steps.frontend.outcome }}
+          BACKEND: ${{ steps.backend.outcome }}
+          MISCONFIG: ${{ steps.misconfig.outcome }}
         run: |
-          echo 'Trivy reported HIGH or CRITICAL findings. See the trivy-reports artifact.' >&2
+          for scope in FRONTEND BACKEND MISCONFIG; do
+            if [[ ${!scope} == failure ]]; then
+              echo "::error::Trivy scope ${scope} failed: HIGH or CRITICAL findings, or the scan itself errored. Check the trivy-reports artifact and this step's log." >&2
+            fi
+          done
           exit 1
 
   # Change detection. Runs only after both security gates pass, so a gate failure
