@@ -8,7 +8,7 @@ BACKEND_DIR := backend
 .DEFAULT_GOAL := help
 
 .PHONY: help install dev build format format-check lint typecheck test coverage design-check \
-	go-build go-fmt go-test go-vet go-lint package-ssr ci
+	go-build go-fmt go-test go-vet go-lint package-ssr package-contact ci
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -69,3 +69,6 @@ go-lint: ## Lint the Go backend module with golangci-lint
 
 package-ssr: build ## Package the Astro server build into build/ssr/ssr.zip
 	node scripts/package-ssr.mjs
+
+package-contact: ## Package the Go contact function into build/contact/contact.zip
+	node scripts/package-contact.mjs

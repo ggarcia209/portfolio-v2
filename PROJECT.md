@@ -43,10 +43,18 @@ See `deployment.yaml` for current infrastructure configuration.
 
 ### Lambda packaging
 
-Each Lambda function ships as a `.zip` file. `make package-ssr` builds the site
-and writes `build/ssr/ssr.zip`, which the `ssr` function in `deployment.yaml`
-reads as its `CodeUri`. The packaging script calls the `zip` binary, so CI needs
-`zip` on the PATH.
+Each Lambda function ships as a `.zip` file, and the packaging scripts call the
+`zip` binary, so CI needs `zip` on the PATH.
+
+| Function        | Command                | Artifact                    | `CodeUri` of    |
+| --------------- | ---------------------- | --------------------------- | --------------- |
+| `ssr`           | `make package-ssr`     | `build/ssr/ssr.zip`         | `ssr`           |
+| `contactSubmit` | `make package-contact` | `build/contact/contact.zip` | `contactSubmit` |
+
+`make package-ssr` builds the site and zips the adapter output. `make
+package-contact` builds `backend/cmd/contactsubmit` for the Lambda platform and
+zips the binary as `bootstrap`, the entry point of the `provided.al2023`
+runtime.
 
 ### Server Side Rendering
 
