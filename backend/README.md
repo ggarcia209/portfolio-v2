@@ -38,10 +38,12 @@ and upload the zip as an artifact.
 `make go-lint` reads the linter configuration at
 [`../.golangci.yml`](../.golangci.yml). The released `golangci-lint` binaries
 are built with Go 1.26 and refuse a module that pins a newer Go, so build the
-linter with the toolchain `go.mod` pins:
+linter with the toolchain `go.mod` pins. The version comes from
+[`../.golangci-lint-version`](../.golangci-lint-version), the file the lint job
+reads:
 
 ```sh
-go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(cat .golangci-lint-version)"
 ```
 
 ## Mocks

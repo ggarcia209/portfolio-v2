@@ -28,6 +28,9 @@ const checkJobs = ['backend-test', 'backend-lint', 'backend-build'];
 const goMod = readText(join(repoRoot, 'backend', 'go.mod'));
 const makefile = readText(join(repoRoot, 'Makefile'));
 const golangciConfig = readText(join(repoRoot, '.golangci.yml'));
+const golangciVersion = readText(
+  join(repoRoot, '.golangci-lint-version'),
+).trim();
 const deployment = readText(join(repoRoot, 'deployment.yaml'));
 
 describe('backend jobs', () => {
@@ -109,6 +112,20 @@ describe('backend toolchain and cache', () => {
     );
     expect(steps[download]?.['working-directory']).toBe('backend');
   });
+
+  // setup-go saves its cache on a miss only, and the install job is the one
+  // that misses, so the cache the checks restore holds what that job compiles.
+  it('warms the caches with the compiles the check jobs run', () => {
+    const warm = runs(stepsOf('backend-install')).join('\n');
+    expect(warm).toContain('go build ./...');
+    // The race instrumented dependencies are what the test job compiles.
+    expect(warm).toContain("go test -race -run='^$' ./...");
+    // package-lambda compiles with -trimpath, which the plain build does not
+    // cache, so the warm step runs the same target.
+    expect(warm).toContain('make package-lambda');
+    expect(warm).toContain('golangci-lint/v2/cmd/golangci-lint@');
+    expect(warm).toContain('$(cat .golangci-lint-version)');
+  });
 });
 
 describe('backend unit test job', () => {
@@ -159,9 +176,6 @@ describe('backend lint job', () => {
   const lint = stepsOf('backend-lint');
 
   it('runs the linter and go vet', () => {
-    expect(usesStep(lint, 'golangci/golangci-lint-action').with?.version).toBe(
-      'v2.16.0',
-    );
     const vet = runs(lint).join('\n');
     expect(vet).toContain('go vet ./...');
     expect(
@@ -169,6 +183,15 @@ describe('backend lint job', () => {
         'working-directory'
       ],
     ).toBe('backend');
+  });
+
+  // One file names the linter version, so the build command in the README and
+  // the install job cannot drift from the action.
+  it('reads the linter version from the committed version file', () => {
+    const linter = usesStep(lint, 'golangci/golangci-lint-action');
+    expect(linter.with?.['version-file']).toBe('../.golangci-lint-version');
+    expect(linter.with).not.toHaveProperty('version');
+    expect(golangciVersion).toMatch(/^v\d+\.\d+\.\d+$/);
   });
 
   // The released golangci-lint binaries are built with go 1.26 and refuse a

@@ -313,7 +313,9 @@ jobs:
   backend-install:
     name: Backend install
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # A cold run compiles here what the three check jobs would otherwise
+    # compile in parallel, so this job is the slow one on a cache miss.
+    timeout-minutes: 20
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     permissions:
@@ -325,6 +327,22 @@ jobs:
           persist-credentials: false
       - name: Set up the backend toolchain
         uses: ./.github/actions/setup-backend
+      # setup-go saves the cache on a miss only and this is the job that
+      # misses, so the cache the checks restore holds what runs here. It runs
+      # the compiles the three check jobs run, because a warm cache only pays
+      # for a package compiled with the same flags: the module, the race
+      # instrumented test dependencies, the Linux arm64 objects and the
+      # golangci-lint binary. The artifacts are discarded; the cache keeps
+      # them.
+      - name: Warm the module and build caches
+        shell: bash
+        run: |
+          cd backend
+          go build ./...
+          go test -race -run='^$' ./...
+          cd ..
+          make package-lambda
+          go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(cat .golangci-lint-version)"
 
   backend-test:
     name: Backend unit tests
@@ -396,12 +414,14 @@ jobs:
       - name: Set up the backend toolchain
         uses: ./.github/actions/setup-backend
       # The configuration lives at the repository root; --config names it
-      # because this step runs in the module directory. The action fails the
+      # because this step runs in the module directory. version-file reads the
+      # linter version from the same file the install job installs from, and
+      # the path is relative to the working directory. The action fails the
       # job on any finding.
       - name: Lint the module
         uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
-          version: v2.16.0
+          version-file: ../.golangci-lint-version
           install-mode: goinstall
           working-directory: backend
           args: --config=../.golangci.yml
