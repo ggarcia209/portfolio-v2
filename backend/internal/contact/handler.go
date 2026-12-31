@@ -94,8 +94,13 @@ func (h *Handler) decode(w http.ResponseWriter, r *http.Request) (Submission, bo
 
 // writeDecodeError maps a body failure onto its response. The log line carries
 // a reason for the failure and none of the body content.
+//
+// A type error names a field only when the mismatch sits under a struct field.
+// A body that is a scalar or an array instead of an object leaves the field
+// empty, so it is reported as a malformed body with no field error to place.
 func (h *Handler) writeDecodeError(w http.ResponseWriter, err error) {
 	typeErr := &json.UnmarshalTypeError{}
+	isTypeErr := errors.As(err, &typeErr)
 
 	switch {
 	case errors.Is(err, httpapi.ErrBodyTooLarge):
@@ -107,9 +112,12 @@ func (h *Handler) writeDecodeError(w http.ResponseWriter, err error) {
 	case errors.Is(err, httpapi.ErrUnknownField):
 		h.logBodyRejection("unknown_field")
 		h.writeFailure(w, http.StatusBadRequest)
-	case errors.As(err, &typeErr):
+	case isTypeErr && typeErr.Field != "":
 		h.logBodyRejection("wrong_type")
 		h.writeFieldErrors(w, []FieldError{{Field: typeErr.Field, Message: MessageWrongType}})
+	case isTypeErr:
+		h.logBodyRejection("wrong_body_type")
+		h.writeFailure(w, http.StatusBadRequest)
 	default:
 		h.logBodyRejection("invalid_json")
 		h.writeFailure(w, http.StatusBadRequest)

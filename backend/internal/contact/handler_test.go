@@ -132,6 +132,30 @@ func TestHandlerServeHTTP(t *testing.T) {
 				`","errors":[{"field":"email","message":"` + contact.MessageWrongType + `"}]}`,
 		},
 		{
+			name:         "body is an array",
+			contentType:  jsonType,
+			body:         `[{"email":"visitor@example.com"}]`,
+			mockSetup:    func(_ *mocks.MockSubmitter) {},
+			expectStatus: http.StatusBadRequest,
+			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+		},
+		{
+			name:         "body is a string",
+			contentType:  jsonType,
+			body:         `"visitor@example.com"`,
+			mockSetup:    func(_ *mocks.MockSubmitter) {},
+			expectStatus: http.StatusBadRequest,
+			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+		},
+		{
+			name:         "body is a number",
+			contentType:  jsonType,
+			body:         `42`,
+			mockSetup:    func(_ *mocks.MockSubmitter) {},
+			expectStatus: http.StatusBadRequest,
+			expectBody:   `{"success":false,"message":"` + contact.MessageFailure + `"}`,
+		},
+		{
 			name:         "malformed json",
 			contentType:  jsonType,
 			body:         `{"email":`,
@@ -262,6 +286,28 @@ func TestHandlerLogsNoBodyContentOnRejection(t *testing.T) {
 	output := fmt.Sprint(entry.Message, entry.ContextMap())
 	assert.NotContains(t, output, "secret")
 	assert.NotContains(t, output, "do not log me")
+}
+
+// TestHandlerLogsWrongBodyTypeReason proves a body that is not an object is
+// logged as a malformed body, with no field to name.
+func TestHandlerLogsWrongBodyTypeReason(t *testing.T) {
+	t.Parallel()
+
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	core, logs := observer.New(zapcore.DebugLevel)
+	logger := zap.New(core).Sugar()
+
+	recorder := httptest.NewRecorder()
+	handler := contact.NewHandler(mocks.NewMockSubmitter(ctrl), logger)
+	handler.ServeHTTP(recorder, newRequest(t, "application/json", `[1]`))
+
+	require.Equal(t, http.StatusBadRequest, recorder.Code)
+
+	entries := logs.All()
+	require.Len(t, entries, 1)
+	assert.Equal(t, map[string]any{"reason": "wrong_body_type"}, entries[0].ContextMap())
 }
 
 func TestHandlerImplementsHTTPHandler(t *testing.T) {
