@@ -4,8 +4,12 @@ import { getViteConfig } from 'astro/config';
 export default getViteConfig({
   test: {
     // Page tests stay out of src/pages: Astro routes every file in that
-    // directory, so a .test.ts there becomes a real endpoint.
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    // directory, so a .test.ts there becomes a real endpoint. The scripts
+    // suites cover the build helpers under scripts/.
+    include: [
+      'src/**/*.{test,spec}.{ts,tsx}',
+      'scripts/**/*.{test,spec}.{mjs,js}',
+    ],
     coverage: {
       provider: 'v8',
       reportsDirectory: 'coverage',
