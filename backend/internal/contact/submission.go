@@ -49,5 +49,11 @@ func (s Submission) Normalized() Submission {
 // submission a script sent, so the submission is accepted, validated no
 // further, and never sent.
 func (s Submission) Spam() bool {
-	return s.Normalized().Honeypot != ""
+	return isSpam(s.Normalized())
+}
+
+// isSpam reports whether the honeypot field of a normalized submission is
+// filled.
+func isSpam(normalized Submission) bool {
+	return normalized.Honeypot != ""
 }

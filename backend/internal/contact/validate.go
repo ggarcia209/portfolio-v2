@@ -15,11 +15,17 @@ const (
 	MessageEmailTooLong  = "Email must be 254 characters or fewer."
 )
 
-// Validate returns one FieldError for each invalid field, in field order. It
-// performs no IO, so it stays directly testable. The honeypot is not validated,
-// because a filled honeypot is accepted before Validate runs.
+// Validate trims the submission and returns one FieldError for each invalid
+// field, in field order. It performs no IO, so it stays directly testable. The
+// honeypot is not validated, because a filled honeypot is accepted before
+// validation runs.
 func Validate(s Submission) []FieldError {
-	normalized := s.Normalized()
+	return validate(s.Normalized())
+}
+
+// validate returns one FieldError for each invalid field of a normalized
+// submission, in field order.
+func validate(normalized Submission) []FieldError {
 	fieldErrors := make([]FieldError, 0, 3)
 
 	fieldErrors = appendFieldError(fieldErrors, FieldEmail, emailError(normalized.Email))

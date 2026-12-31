@@ -1,6 +1,7 @@
 package contact_test
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -297,6 +298,17 @@ func TestValidateDoesNotModifyItsInput(t *testing.T) {
 
 	assert.Empty(t, contact.Validate(submission))
 	assert.Equal(t, "  visitor@example.com  ", submission.Email)
+}
+
+// TestMessageEmailTooLongFollowsTheEmailLimit pins the email copy to the limit
+// it declares, so a change to MaxEmailLength cannot leave the message stale.
+func TestMessageEmailTooLongFollowsTheEmailLimit(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t,
+		fmt.Sprintf("Email must be %d characters or fewer.", contact.MaxEmailLength),
+		contact.MessageEmailTooLong,
+	)
 }
 
 func TestSubmissionSpam(t *testing.T) {

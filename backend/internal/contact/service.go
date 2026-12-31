@@ -35,15 +35,15 @@ func (s *Service) Submit(ctx context.Context, submission Submission) error {
 
 	// A filled honeypot marks a submission a script sent. Accept it before
 	// validation, so the trap and its message stay hidden from a bot.
-	if normalized.Spam() {
+	if isSpam(normalized) {
 		return nil
 	}
 
-	if fieldErrors := Validate(normalized); len(fieldErrors) > 0 {
+	if fieldErrors := validate(normalized); len(fieldErrors) > 0 {
 		return &InvalidSubmissionError{Fields: fieldErrors}
 	}
 
-	htmlBody, err := RenderHTML(normalized)
+	htmlBody, err := renderHTML(normalized)
 	if err != nil {
 		return &DeliveryError{cause: err}
 	}
@@ -53,7 +53,7 @@ func (s *Service) Submit(ctx context.Context, submission Submission) error {
 		To:       []string{s.config.ToAddress},
 		ReplyTo:  []string{normalized.Email},
 		Subject:  EmailSubject,
-		TextBody: RenderText(normalized),
+		TextBody: renderText(normalized),
 		HTMLBody: htmlBody,
 	}
 

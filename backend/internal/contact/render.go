@@ -24,10 +24,14 @@ var htmlBody = template.Must(template.New("contact").Parse(`<!doctype html>
 </html>
 `))
 
-// RenderText returns the plain text body of the admin notification.
+// RenderText trims the submission and returns the plain text body of the admin
+// notification.
 func RenderText(submission Submission) string {
-	normalized := submission.Normalized()
+	return renderText(submission.Normalized())
+}
 
+// renderText returns the plain text body of a normalized submission.
+func renderText(normalized Submission) string {
 	var body strings.Builder
 	body.WriteString("From: " + normalized.Email + "\n")
 	body.WriteString("Subject: " + normalized.Subject + "\n")
@@ -36,11 +40,17 @@ func RenderText(submission Submission) string {
 	return body.String()
 }
 
-// RenderHTML returns the HTML body of the admin notification.
+// RenderHTML trims the submission and returns the HTML body of the admin
+// notification.
 func RenderHTML(submission Submission) (string, error) {
+	return renderHTML(submission.Normalized())
+}
+
+// renderHTML returns the HTML body of a normalized submission.
+func renderHTML(normalized Submission) (string, error) {
 	var body bytes.Buffer
 
-	if err := htmlBody.Execute(&body, submission.Normalized()); err != nil {
+	if err := htmlBody.Execute(&body, normalized); err != nil {
 		return "", fmt.Errorf("contact.RenderHTML: %w", err)
 	}
 
