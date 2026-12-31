@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const githubDir = join(import.meta.dirname, '..', '..', '.github');
 const workflowDir = join(githubDir, 'workflows');
+const repoRoot = join(githubDir, '..');
 
 const readText = (path: string): string => readFileSync(path, 'utf8');
 
@@ -15,6 +16,10 @@ const workflows = readdirSync(workflowDir)
 const ci = readText(join(workflowDir, 'ci.yml'));
 const dependabot = readText(join(githubDir, 'dependabot.yml'));
 const trivyIgnores = readText(join(githubDir, '..', '.trivyignore.yaml'));
+const eslintConfig = readText(join(repoRoot, 'eslint.config.js'));
+const lintScript =
+  /"lint":\s*"([^"]+)"/.exec(readText(join(repoRoot, 'package.json')))?.[1] ??
+  '';
 
 /** The lines of one job, from its key to the next job key. */
 const jobBlock = (yaml: string, job: string): string => {
@@ -218,5 +223,78 @@ describe('ci change detection', () => {
     expect(changes).toContain(
       '$CHANGED_BACKEND == true || $CHANGED_SHARED == true',
     );
+  });
+});
+
+describe('ci frontend jobs', () => {
+  const frontendJobs = [
+    'frontend-install',
+    'frontend-test',
+    'frontend-lint',
+    'frontend-build',
+  ];
+  const checkJobs = ['frontend-test', 'frontend-lint', 'frontend-build'];
+
+  it('guards every frontend job on the frontend flag', () => {
+    for (const job of frontendJobs) {
+      expect(jobBlock(ci, job), job).toContain(
+        "if: needs.changes.outputs.frontend == 'true'",
+      );
+    }
+  });
+
+  it('runs the checks only after the install job', () => {
+    expect(jobBlock(ci, 'frontend-install')).toMatch(/needs: changes/);
+    for (const job of checkJobs) {
+      expect(jobBlock(ci, job), job).toContain(
+        'needs: [changes, frontend-install]',
+      );
+    }
+  });
+
+  it('restores the pnpm store keyed on the lockfile and installs frozen', () => {
+    for (const job of frontendJobs) {
+      const block = jobBlock(ci, job);
+      expect(block, job).toMatch(/uses: pnpm\/action-setup@[0-9a-f]{40}/);
+      expect(block, job).toContain('cache: true');
+      expect(block, job).toContain('pnpm install --frozen-lockfile');
+    }
+  });
+
+  it('reads the pnpm and Node versions from the repository', () => {
+    for (const job of frontendJobs) {
+      const block = jobBlock(ci, job);
+      expect(block, job).toContain('node-version-file: .nvmrc');
+      expect(block, job).not.toMatch(/^\s+version:/m);
+    }
+  });
+
+  it('runs the developer test script and keeps the report', () => {
+    const test = jobBlock(ci, 'frontend-test');
+    expect(test).toContain(
+      'pnpm test --reporter=default --reporter=json --outputFile=reports/vitest.json',
+    );
+    expect(test).toMatch(/if: always\(\)\n\s+uses: actions\/upload-artifact@/);
+    expect(test).toContain('name: vitest-report');
+  });
+
+  it('lints with the repository config and fails on a warning', () => {
+    expect(jobBlock(ci, 'frontend-lint')).toContain('run: pnpm lint');
+    expect(lintScript).toBe('eslint . --max-warnings=0');
+    expect(eslintConfig).toContain("from 'eslint-plugin-astro'");
+    expect(eslintConfig).toContain('astro.configs');
+  });
+
+  it('builds the site and uploads the build artifact', () => {
+    const build = jobBlock(ci, 'frontend-build');
+    expect(build).toContain('run: pnpm build');
+    expect(build).toContain('name: frontend-build');
+    expect(build).toContain('path: dist/');
+  });
+
+  it('passes no secret to any job', () => {
+    for (const { name, yaml } of workflows) {
+      expect(yaml, name).not.toMatch(/\$\{\{\s*secrets\./);
+    }
   });
 });
