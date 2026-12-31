@@ -30,15 +30,22 @@ const (
 	MessageDeliveryFailed = "email delivery failed"
 	// MessageOriginNotAllowed is the body message of a 403 response.
 	MessageOriginNotAllowed = "origin not allowed"
+	// MessageMethodNotAllowed is the body message of a 405 response.
+	MessageMethodNotAllowed = "method not allowed"
 	// MessageWrongType is the field error message of a wrongly typed field.
 	MessageWrongType = "Must be a string."
 )
+
+// headerAllow names the methods the resource answers, on a 405 response.
+const headerAllow = "Allow"
 
 // messageFor returns the response message of a status code.
 func messageFor(statusCode int) string {
 	switch statusCode {
 	case http.StatusOK:
 		return MessageSuccess
+	case http.StatusMethodNotAllowed:
+		return MessageMethodNotAllowed
 	case http.StatusRequestEntityTooLarge:
 		return MessageBodyTooLarge
 	case http.StatusUnsupportedMediaType:
@@ -104,6 +111,15 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// browser withholds the response from the page.
 	h.origins.WriteHeaders(w, r.Header.Get("Origin"))
 
+	// The gateway routes only POST and OPTIONS here, so it refuses any other
+	// method before this runs. The guard keeps the handler's own contract
+	// complete, whatever route carries the request.
+	if r.Method != http.MethodPost {
+		h.writeMethodNotAllowed(w)
+
+		return
+	}
+
 	if err := httpapi.RequireJSON(r); err != nil {
 		h.writeFailure(w, http.StatusUnsupportedMediaType)
 
@@ -122,6 +138,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.write(w, http.StatusOK, messageBody{Success: true, Message: MessageSuccess})
+}
+
+// writeMethodNotAllowed answers a request whose method the resource does not
+// serve. The Allow header names the methods it does.
+func (h *Handler) writeMethodNotAllowed(w http.ResponseWriter) {
+	w.Header().Set(headerAllow, httpapi.AllowMethods)
+	h.writeFailure(w, http.StatusMethodNotAllowed)
 }
 
 // writePreflight answers an OPTIONS request: 204 without a body for a listed

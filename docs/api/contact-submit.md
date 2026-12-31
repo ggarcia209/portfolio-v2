@@ -16,6 +16,10 @@ implement it.
 | Response body    | JSON object                                   |
 | Rate limit scope | Per caller, set by the abuse controls (GC-29) |
 
+`GET`, `HEAD`, `PUT`, `PATCH` and `DELETE` answer `405`. The gateway routes only
+`POST` and `OPTIONS` to this function, so the guard in the handler is the
+function's own contract rather than the deployed one.
+
 ## Request
 
 The request body must declare `Content-Type: application/json`. A request with
@@ -88,6 +92,7 @@ outcome and the field errors, so the copy can change without a contract change.
 | ------ | --------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `200`  | `request succeeded`         | The email was accepted by SES, or the honeypot field was filled.                                      |
 | `400`  | `invalid request`           | The body is not valid JSON, holds an unknown field, holds a wrongly typed field, or fails validation. |
+| `405`  | `method not allowed`        | The method is neither `POST` nor `OPTIONS`. The response carries an `Allow` header.                    |
 | `413`  | `request body is too large` | The request body is larger than 32768 bytes.                                                          |
 | `415`  | `unsupported media type`    | `Content-Type` is not `application/json`.                                                             |
 | `429`  | `too many requests`         | The caller exceeded the rate limit. Enforced by the abuse controls (GC-29).                           |
@@ -237,16 +242,19 @@ The handler owns the CORS response headers. API Gateway carries one origin
 string per stage and cannot reject an unlisted origin, so a preflight is routed
 to the handler, which answers it from the allow list.
 
-| Header                             | Value                                            |
-| ---------------------------------- | ------------------------------------------------ |
-| `Access-Control-Allow-Origin`      | the request origin, when it is on the allow list |
-| `Access-Control-Allow-Methods`     | `POST, OPTIONS`, on a preflight response         |
-| `Access-Control-Allow-Headers`     | `Content-Type`, on a preflight response          |
-| `Access-Control-Allow-Credentials` | never sent                                       |
-| `Vary`                             | `Origin`                                         |
+| Header                             | Value                                                            |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| `Access-Control-Allow-Origin`      | the listed origin the request named, lower case                  |
+| `Access-Control-Allow-Methods`     | `POST, OPTIONS`, on a preflight response                         |
+| `Access-Control-Allow-Headers`     | `Content-Type`, on a preflight response                          |
+| `Access-Control-Max-Age`           | `600`, on a preflight response                                   |
+| `Access-Control-Allow-Credentials` | never sent                                                       |
+| `Vary`                             | `Origin`                                                         |
 
 `Access-Control-Allow-Credentials` is absent because the form sends no cookie,
-and a wildcard origin could not pair with it in any case.
+and a wildcard origin could not pair with it in any case. `Access-Control-Max-Age`
+spares a browser a second preflight for the same submission; the default of five
+seconds would send one before every submission.
 
 The allow list comes from the `AllowedOrigins` parameter of `deployment.yaml`,
 through the `ALLOWED_ORIGINS` environment variable of the `contactSubmit`

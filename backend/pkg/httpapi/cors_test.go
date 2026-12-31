@@ -235,6 +235,7 @@ func TestOriginListWritePreflightHeaders(t *testing.T) {
 				assert.Empty(t, recorder.Header().Get(httpapi.HeaderAllowOrigin))
 				assert.Empty(t, recorder.Header().Get(httpapi.HeaderAllowMethods))
 				assert.Empty(t, recorder.Header().Get(httpapi.HeaderAllowHeaders))
+				assert.Empty(t, recorder.Header().Get(httpapi.HeaderAllowMaxAge))
 
 				return
 			}
@@ -242,6 +243,7 @@ func TestOriginListWritePreflightHeaders(t *testing.T) {
 			assert.Equal(t, tt.origin, recorder.Header().Get(httpapi.HeaderAllowOrigin))
 			assert.Equal(t, "POST, OPTIONS", recorder.Header().Get(httpapi.HeaderAllowMethods))
 			assert.Equal(t, "Content-Type", recorder.Header().Get(httpapi.HeaderAllowHeaders))
+			assert.Equal(t, "600", recorder.Header().Get(httpapi.HeaderAllowMaxAge))
 			assert.Empty(t, recorder.Header().Get("Access-Control-Allow-Credentials"))
 		})
 	}

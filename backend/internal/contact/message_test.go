@@ -31,6 +31,11 @@ func TestMessageFor(t *testing.T) {
 			expect:     MessageBodyTooLarge,
 		},
 		{
+			name:       "method not allowed",
+			statusCode: http.StatusMethodNotAllowed,
+			expect:     MessageMethodNotAllowed,
+		},
+		{
 			name:       "unsupported media type",
 			statusCode: http.StatusUnsupportedMediaType,
 			expect:     MessageUnsupportedMediaType,

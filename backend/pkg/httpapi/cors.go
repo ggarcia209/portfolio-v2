@@ -17,6 +17,9 @@ const (
 	HeaderAllowMethods = "Access-Control-Allow-Methods"
 	// HeaderAllowHeaders lists the request headers the preflight allows.
 	HeaderAllowHeaders = "Access-Control-Allow-Headers"
+	// HeaderAllowMaxAge names the seconds a browser may reuse a preflight
+	// answer.
+	HeaderAllowMaxAge = "Access-Control-Max-Age"
 	// HeaderVary names the request headers a cache must key on.
 	HeaderVary = "Vary"
 )
@@ -27,6 +30,11 @@ const (
 	AllowMethods = "POST, OPTIONS"
 	// AllowHeaders is the request header list of a preflight response.
 	AllowHeaders = "Content-Type"
+	// AllowMaxAge is the number of seconds a browser may reuse a preflight
+	// answer. The default of five seconds means a form a visitor submits once
+	// pays an extra round trip, and the function invocation behind it, every
+	// time.
+	AllowMaxAge = "600"
 )
 
 var (
@@ -148,6 +156,7 @@ func (l OriginList) WritePreflightHeaders(w http.ResponseWriter, origin string) 
 
 	w.Header().Set(HeaderAllowMethods, AllowMethods)
 	w.Header().Set(HeaderAllowHeaders, AllowHeaders)
+	w.Header().Set(HeaderAllowMaxAge, AllowMaxAge)
 
 	return true
 }

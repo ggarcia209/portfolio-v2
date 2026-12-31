@@ -395,12 +395,59 @@ func TestHandlerPreflight(t *testing.T) {
 				assert.Empty(t, recorder.Body.String())
 				assert.Equal(t, httpapi.AllowMethods, recorder.Header().Get(httpapi.HeaderAllowMethods))
 				assert.Equal(t, httpapi.AllowHeaders, recorder.Header().Get(httpapi.HeaderAllowHeaders))
+				assert.Equal(t, httpapi.AllowMaxAge, recorder.Header().Get(httpapi.HeaderAllowMaxAge))
 
 				return
 			}
 
 			assert.Empty(t, recorder.Header().Get(httpapi.HeaderAllowMethods))
+			assert.Empty(t, recorder.Header().Get(httpapi.HeaderAllowMaxAge))
 			assert.JSONEq(t, tt.expectBody, recorder.Body.String())
+		})
+	}
+}
+
+// TestHandlerRefusesOtherMethods covers the methods the handler does not serve.
+// The gateway routes only POST and OPTIONS here, so this is the handler's own
+// contract rather than the deployed one.
+func TestHandlerRefusesOtherMethods(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		method string
+	}{
+		{name: "GET", method: http.MethodGet},
+		{name: "HEAD", method: http.MethodHead},
+		{name: "PUT", method: http.MethodPut},
+		{name: "PATCH", method: http.MethodPatch},
+		{name: "DELETE", method: http.MethodDelete},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			ctrl := gomock.NewController(t)
+			defer ctrl.Finish()
+
+			// The submitter is a mock with no expectation, so a call fails the
+			// test: a refused method must not reach it.
+			submitter := mocks.NewMockSubmitter(ctrl)
+
+			request, err := http.NewRequestWithContext(t.Context(), tt.method, "/contact/submit", strings.NewReader(validBody()))
+			require.NoError(t, err)
+			request.Header.Set("Content-Type", "application/json")
+			request.Header.Set("Origin", "https://gcodes.io")
+
+			recorder := httptest.NewRecorder()
+			handler := contact.NewHandler(submitter, zap.NewNop().Sugar(), testOrigins(t))
+			handler.ServeHTTP(recorder, request)
+
+			assert.Equal(t, http.StatusMethodNotAllowed, recorder.Code)
+			assert.JSONEq(t, `{"success":false,"message":"`+contact.MessageMethodNotAllowed+`"}`, recorder.Body.String())
+			assert.Equal(t, httpapi.AllowMethods, recorder.Header().Get("Allow"))
+			assert.Equal(t, "https://gcodes.io", recorder.Header().Get(httpapi.HeaderAllowOrigin))
 		})
 	}
 }
