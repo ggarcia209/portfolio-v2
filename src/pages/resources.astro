@@ -1,11 +1,58 @@
 ---
-import PageHeading from '../components/core/PageHeading.astro';
+import { getCollection } from 'astro:content';
+
+import Grid from '../components/core/Grid.astro';
 import Section from '../components/core/Section.astro';
+import SectionHeading from '../components/core/SectionHeading.astro';
+import Text from '../components/core/Text.astro';
+import PageHero from '../components/site/PageHero.astro';
+import ResourceCard from '../components/site/ResourceCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const topicTitles = {
+  'software-engineering': 'Software Engineering',
+  'personal-growth': 'Personal Growth',
+  finance: 'Finance',
+  'health-and-fitness': 'Health and Fitness',
+} as const;
+
+const resources = await getCollection('resources');
+const topics = Object.keys(topicTitles) as (keyof typeof topicTitles)[];
+const resourcesFor = (topic: keyof typeof topicTitles) =>
+  resources.filter((resource) => resource.data.topic === topic);
 ---
 
-<BaseLayout title="Resources" currentPath="/resources">
-  <Section labelledBy="resources-heading" size="lg" container="default">
-    <PageHeading id="resources-heading">Resources</PageHeading>
+<BaseLayout
+  title="Resources"
+  description="Books and websites I used to learn software engineering, personal growth, finance and fitness."
+  currentPath="/resources"
+>
+  <PageHero heading="Resources" subtitle="There's always more to learn!" />
+
+  <Section labelledBy="resources-intro" size="sm" container="prose">
+    <Text as="p" id="resources-intro">
+      The lists below contain the resources I used to help me on my professional
+      journey. They include books, websites, and videos. All work listed is the
+      copyright of the respective owners. I do not have any professional or
+      business affiliation with any of the authors, organizations, or individual
+      works listed.
+    </Text>
   </Section>
+
+  {topics.map((topic) => (
+    <Section labelledBy={topic} size="md" container="wide">
+      <SectionHeading id={topic}>{topicTitles[topic]}</SectionHeading>
+      <Grid class="mt-stack-lg">
+        {resourcesFor(topic).map((resource) => (
+          <ResourceCard
+            title={resource.data.title}
+            credit={resource.data.credit}
+            description={resource.data.description}
+            url={resource.data.url}
+            alsoSee={resource.data.alsoSee}
+          />
+        ))}
+      </Grid>
+    </Section>
+  ))}
 </BaseLayout>

@@ -1,0 +1,8 @@
+{
+  "title": "Designing Data-Intensive Applications",
+  "url": "https://dataintensive.net/",
+  "credit": "Book by Martin Kleppmann",
+  "type": "book",
+  "topic": "software-engineering",
+  "description": "Intermediate level book covering high-level distributed system design concepts, recommended by multiple engineers at Uber. Beginner-level resources teach you how to write code; this book teaches you how to build software. Although there is no coding involved for this book, it is very technical and lengthy (over 500 pages!). I've read it once, and need to read it at least 1-2 more times to fully grasp all of the topics covered. Don't let this intimidate you, though! This book is an amazing resource and will help take your software engineering skills to the next level."
+}

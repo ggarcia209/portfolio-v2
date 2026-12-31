@@ -1,0 +1,8 @@
+{
+  "title": "The Go Programming Language",
+  "url": "https://www.oreilly.com/library/view/the-go-programming/9780134190570/",
+  "credit": "Book by Alan A. A. Donovan and Brian W. Kernighan",
+  "type": "book",
+  "topic": "software-engineering",
+  "description": "Intermediate level book providing an in-depth overview of the Go langauge, aka Golang. This book, and learning Go in general, was recommended to me by multiple engineers at Uber, and personally co-signed by Uber's former CTO, Thuan Pham. I believe Golang will be a top programming language and Go engineers will be in high demand in the near future. I recommend reading \"Desiging Data Intensive Applications\" before starting this book in order to fully understand the concepts discussed in this book."
+}
