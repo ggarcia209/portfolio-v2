@@ -1,4 +1,6 @@
 ---
+import List from '../core/List.astro';
+import ListItem from '../core/ListItem.astro';
 import Link from '../core/Link.astro';
 import Text from '../core/Text.astro';
 
@@ -21,14 +23,14 @@ interface Props {
 const { items, separator = '|', size = 'body', class: className } = Astro.props;
 ---
 
-<Text
-  as="p"
-  size="none"
-  tone="none"
-  class:list={['m-0 flex flex-wrap items-center gap-stack-sm', className]}
->
+{/* A real list, not a run of spans: the deliverables are the answer to "what
+    does this service include", and the pipe between them is decoration —
+    `aria-hidden`, so a screen reader hears the items and their count rather
+    than one unbroken sentence. Links keep the same shape; the link role
+    separates them either way. */}
+<List direction="row" wrap gap="sm" class:list={['items-center', className]}>
   {items.map((item, index) => (
-    <>
+    <ListItem marker={false} class="flex items-center gap-stack-sm">
       {index > 0 && (
         <Text
           as="span"
@@ -53,6 +55,6 @@ const { items, separator = '|', size = 'body', class: className } = Astro.props;
           {item.label}
         </Text>
       )}
-    </>
+    </ListItem>
   ))}
-</Text>
+</List>

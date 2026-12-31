@@ -494,9 +494,19 @@ check(
 );
 check(
   'services: the Photography row reads "Photography | Videography | Drone"',
-  /<h3[^>]*>Photography<\/h3>[\s\S]*?<span class="text-foreground">Photography<\/span>\s*<span[^>]*>\|<\/span>\s*<span class="text-foreground">Videography<\/span>\s*<span[^>]*>\|<\/span>\s*<span class="text-foreground">Drone<\/span>/.test(
+  /<span class="text-foreground">Photography<\/span>[\s\S]{0,200}?<span[^>]*>\|<\/span>\s*<span class="text-foreground">Videography<\/span>[\s\S]{0,200}?<span[^>]*>\|<\/span>\s*<span class="text-foreground">Drone<\/span>/.test(
     services,
   ),
+);
+// The pipe is decoration between items; the items keep their list role, so a
+// screen reader hears "list, 5 items" rather than one run-on line.
+const separatedLists = [
+  ...services.matchAll(/<ul[^>]*items-center[^>]*>([\s\S]*?)<\/ul>/g),
+].map((match) => (match[1].match(/<li/g) ?? []).length);
+check(
+  'services: every separated list is a ul with one li per item',
+  separatedLists.join(',') === '5,4,2,3',
+  `li per list: ${separatedLists.join(',')}`,
 );
 check(
   'services: only the Web development row links out',
