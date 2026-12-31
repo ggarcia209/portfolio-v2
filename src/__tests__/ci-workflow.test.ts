@@ -1,0 +1,212 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+const githubDir = join(import.meta.dirname, '..', '..', '.github');
+const workflowDir = join(githubDir, 'workflows');
+
+const readText = (path: string): string => readFileSync(path, 'utf8');
+
+const workflows = readdirSync(workflowDir)
+  .filter((name) => /\.ya?ml$/.test(name))
+  .map((name) => ({ name, yaml: readText(join(workflowDir, name)) }));
+
+const ci = readText(join(workflowDir, 'ci.yml'));
+const dependabot = readText(join(githubDir, 'dependabot.yml'));
+const trivyIgnores = readText(join(githubDir, '..', '.trivyignore.yaml'));
+
+/** The lines of one job, from its key to the next job key. */
+const jobBlock = (yaml: string, job: string): string => {
+  const lines = yaml.split('\n');
+  const start = lines.findIndex((line) => line === `  ${job}:`);
+  if (start === -1) {
+    throw new Error(`The workflow has no ${job} job.`);
+  }
+  const block: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^ {2}\S/.test(line)) {
+      break;
+    }
+    block.push(line);
+  }
+  return block.join('\n');
+};
+
+/** The path filters inside the paths-filter step, keyed by filter name. */
+const pathFilters = (yaml: string): Map<string, string[]> => {
+  const lines = yaml.split('\n');
+  const start = lines.findIndex((line) => line.trim() === 'filters: |');
+  if (start === -1) {
+    throw new Error('The workflow has no path filters.');
+  }
+  const filters = new Map<string, string[]>();
+  let current: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    const pattern = /^\s+-\s+'([^']+)'$/.exec(line);
+    if (pattern?.[1]) {
+      current.push(pattern[1]);
+      continue;
+    }
+    const name = /^\s{2,}([a-z][a-z-]*):$/.exec(line);
+    if (!name?.[1]) {
+      break;
+    }
+    current = [];
+    filters.set(name[1], current);
+  }
+  return filters;
+};
+
+const patterns = (filters: Map<string, string[]>, name: string): string[] =>
+  filters.get(name) ?? [];
+
+const usesRefs = workflows.flatMap(({ name, yaml }) =>
+  yaml
+    .split('\n')
+    .map((line) => /^\s*(?:-\s*)?uses:\s*(\S+)/.exec(line)?.[1])
+    .filter((ref): ref is string => ref !== undefined)
+    .map((ref) => ({ workflow: name, ref })),
+);
+
+describe('workflow action pins', () => {
+  it('pins every action to a full commit SHA', () => {
+    expect(usesRefs.length).toBeGreaterThan(0);
+    const unpinned = usesRefs.filter(
+      ({ ref }) => !/^[^@]+@[0-9a-f]{40}$/.test(ref),
+    );
+    expect(unpinned).toEqual([]);
+  });
+
+  it('names the release version in a trailing comment', () => {
+    const uncommented = workflows.flatMap(({ name, yaml }) =>
+      yaml
+        .split('\n')
+        .filter((line) => /^\s*(?:-\s*)?uses:/.test(line))
+        .filter((line) => !/#\s+v\d+\.\d+\.\d+\s*$/.test(line))
+        .map((line) => `${name}: ${line.trim()}`),
+    );
+    expect(uncommented).toEqual([]);
+  });
+
+  it('keeps Dependabot on the github-actions ecosystem', () => {
+    expect(dependabot).toMatch(/^version: 2$/m);
+    expect(dependabot).toMatch(/package-ecosystem: github-actions/);
+  });
+});
+
+describe('ci workflow order', () => {
+  it('runs on pull requests and on pushes to main', () => {
+    const triggers = ci.slice(ci.indexOf('\non:'), ci.indexOf('\njobs:'));
+    expect(triggers).toContain('pull_request:');
+    expect(triggers).toMatch(/push:\s*\n\s+branches: \[main\]/);
+  });
+
+  it('runs the security gates first', () => {
+    for (const gate of ['semgrep', 'trivy']) {
+      expect(jobBlock(ci, gate)).not.toMatch(/^\s+needs:/m);
+    }
+  });
+
+  it('runs change detection only after both security gates pass', () => {
+    expect(jobBlock(ci, 'changes')).toMatch(/needs: \[semgrep, trivy\]/);
+  });
+
+  it('fails the Semgrep job on any finding', () => {
+    const semgrep = jobBlock(ci, 'semgrep');
+    expect(semgrep).toContain('--error');
+    expect(semgrep).toContain('--sarif');
+    expect(semgrep).toContain('--output semgrep.sarif');
+    expect(semgrep).toMatch(/--config p\/typescript/);
+    expect(semgrep).toMatch(/--config p\/golang/);
+  });
+
+  it('fails the Trivy job on HIGH or CRITICAL findings in every scope', () => {
+    const trivy = jobBlock(ci, 'trivy');
+    expect(trivy.match(/--scanners vuln/g)).toHaveLength(2);
+    expect(trivy).toContain('--scanners misconfig');
+    expect(trivy.match(/--severity HIGH,CRITICAL/g)).toHaveLength(3);
+    expect(trivy.match(/--exit-code 1/g)).toHaveLength(3);
+    expect(trivy).toMatch(/find \. -name go\.mod/);
+    expect(trivy).toMatch(
+      /steps\.frontend\.outcome == 'failure' \|\| steps\.backend\.outcome == 'failure' \|\| steps\.misconfig\.outcome == 'failure'/,
+    );
+  });
+
+  it('reads the misconfiguration ignores from the documented file', () => {
+    expect(jobBlock(ci, 'trivy')).toContain('--ignorefile .trivyignore.yaml');
+  });
+
+  it('gives every ignored finding an expiry date', () => {
+    const entries = trivyIgnores.match(/^\s+-\s+id:/gm) ?? [];
+    const expiries = trivyIgnores.match(/^\s+expiration:/gm) ?? [];
+    expect(entries.length).toBeGreaterThan(0);
+    expect(expiries).toHaveLength(entries.length);
+  });
+
+  it('uploads both security reports on a pass and on a fail', () => {
+    const semgrep = jobBlock(ci, 'semgrep');
+    expect(semgrep).toMatch(
+      /if: always\(\)\n\s+uses: actions\/upload-artifact@/,
+    );
+    expect(semgrep).toContain('name: semgrep-sarif');
+
+    const trivy = jobBlock(ci, 'trivy');
+    expect(trivy).toMatch(/if: always\(\)\n\s+uses: actions\/upload-artifact@/);
+    expect(trivy).toContain('name: trivy-reports');
+  });
+});
+
+describe('ci change detection', () => {
+  const filters = pathFilters(ci);
+
+  it('lists the frontend paths explicitly', () => {
+    expect(patterns(filters, 'frontend')).toEqual(
+      expect.arrayContaining([
+        'src/**',
+        'public/**',
+        'package.json',
+        'pnpm-lock.yaml',
+      ]),
+    );
+  });
+
+  it('lists the backend paths explicitly', () => {
+    expect(patterns(filters, 'backend')).toEqual(
+      expect.arrayContaining([
+        'service/**',
+        'go.mod',
+        '**/go.mod',
+        'deployment.yaml',
+      ]),
+    );
+  });
+
+  it('names the shared workflow, workspace and planning paths', () => {
+    expect(patterns(filters, 'shared')).toEqual(
+      expect.arrayContaining([
+        '.github/**',
+        'pnpm-workspace.yaml',
+        'docs/planning/**',
+      ]),
+    );
+  });
+
+  it('keeps the frontend and backend path lists disjoint', () => {
+    const backend = patterns(filters, 'backend');
+    const overlap = patterns(filters, 'frontend').filter((pattern) =>
+      backend.includes(pattern),
+    );
+    expect(overlap).toEqual([]);
+  });
+
+  it('exposes a frontend and a backend flag that both read the shared filter', () => {
+    const changes = jobBlock(ci, 'changes');
+    expect(changes).toMatch(
+      /frontend: .*steps\.filter\.outputs\.frontend.*steps\.filter\.outputs\.shared/,
+    );
+    expect(changes).toMatch(
+      /backend: .*steps\.filter\.outputs\.backend.*steps\.filter\.outputs\.shared/,
+    );
+  });
+});

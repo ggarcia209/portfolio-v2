@@ -1,0 +1,198 @@
+name: CI
+
+# Every job runs on pull requests and on pushes to main. Nothing here deploys:
+# PROJECT.md keeps deployment manual through the AWS CLI.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the run it supersedes. Pushes to
+# main always run to completion.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Security gate. Scans the frontend and backend source with the Semgrep
+  # community rulesets. A finding fails the job and skips every later job.
+  semgrep:
+    name: Semgrep scan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Install Semgrep
+        run: python -m pip install --disable-pip-version-check semgrep==1.190.0
+      - name: Scan the source
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/secrets \
+            --config p/typescript \
+            --config p/javascript \
+            --config p/golang \
+            --metrics off \
+            --error \
+            --sarif \
+            --output semgrep.sarif
+      - name: Upload the Semgrep findings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          if-no-files-found: error
+          retention-days: 30
+
+  # Security gate. Scans the frontend dependency tree, the backend Go modules
+  # and the repository filesystem for misconfiguration.
+  trivy:
+    name: Trivy scan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Trivy
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v0.77.0
+      # Each scan runs to completion so one failing scan still reports the other
+      # two, and the gate step below turns any failure into a failed job.
+      - name: Scan the frontend dependency tree
+        id: frontend
+        continue-on-error: true
+        shell: bash
+        run: |
+          trivy fs \
+            --quiet \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format table \
+            --output trivy-frontend.txt \
+            pnpm-lock.yaml
+      - name: Scan the backend Go modules
+        id: backend
+        continue-on-error: true
+        shell: bash
+        run: |
+          modules=()
+          while IFS= read -r manifest; do
+            modules+=("$(dirname "$manifest")")
+          done < <(find . -name go.mod -not -path './node_modules/*')
+          if (( ${#modules[@]} == 0 )); then
+            echo 'No Go module in the tree yet; nothing to scan.' | tee trivy-backend.txt
+            exit 0
+          fi
+          trivy fs \
+            --quiet \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format table \
+            --output trivy-backend.txt \
+            "${modules[@]}"
+      - name: Scan the repository for misconfiguration
+        id: misconfig
+        continue-on-error: true
+        shell: bash
+        run: |
+          trivy fs \
+            --quiet \
+            --ignorefile .trivyignore.yaml \
+            --scanners misconfig \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format table \
+            --output trivy-misconfig.txt \
+            .
+      - name: Upload the Trivy reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-reports
+          path: trivy-*.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Fail on HIGH or CRITICAL findings
+        if: always() && (steps.frontend.outcome == 'failure' || steps.backend.outcome == 'failure' || steps.misconfig.outcome == 'failure')
+        shell: bash
+        run: |
+          echo 'Trivy reported HIGH or CRITICAL findings. See the trivy-reports artifact.' >&2
+          exit 1
+
+  # Change detection. Runs only after both security gates pass, so a gate failure
+  # skips this job and every job that reads its flags.
+  changes:
+    name: Change detection
+    runs-on: ubuntu-24.04
+    needs: [semgrep, trivy]
+    permissions:
+      contents: read
+      pull-requests: read
+    # Both flags read the shared filter, so a shared path sets both of them.
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend == 'true' || steps.filter.outputs.shared == 'true' }}
+      backend: ${{ steps.filter.outputs.backend == 'true' || steps.filter.outputs.shared == 'true' }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The filters are the single source of truth for which side a path belongs
+      # to. A shared path sets both flags.
+      - name: Detect the changed paths
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          base: ${{ github.ref }}
+          filters: |
+            frontend:
+              - 'src/**'
+              - 'public/**'
+              - 'docs/design/**'
+              - 'astro.config.mjs'
+              - 'tsconfig.json'
+              - 'eslint.config.js'
+              - 'vitest.config.ts'
+              - 'starwind.config.json'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'Makefile'
+              - '.nvmrc'
+              - '.prettierrc.json'
+              - '.prettierignore'
+            backend:
+              - 'service/**'
+              - 'cmd/**'
+              - 'internal/**'
+              - 'pkg/**'
+              - 'go.mod'
+              - 'go.sum'
+              - '**/go.mod'
+              - '**/go.sum'
+              - '.golangci.yml'
+              - 'deployment.yaml'
+            shared:
+              - '.github/**'
+              - 'pnpm-workspace.yaml'
+              - 'docs/planning/**'
+              - 'PROJECT.md'
+              - '.trivyignore.yaml'

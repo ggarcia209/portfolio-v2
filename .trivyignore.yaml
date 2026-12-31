@@ -1,0 +1,8 @@
+misconfigurations:
+  - id: AVD-AWS-0112
+    paths:
+      - deployment.yaml
+    expiration: 2027-03-31
+    statement: >-
+      deployment.yaml is the v1 SAM stack. Epic 4 (GC-4) rewrites the API Gateway
+      resources and sets the TLS 1.2 security policy with them.
