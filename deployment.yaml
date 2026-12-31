@@ -494,7 +494,8 @@ Resources:
             HeaderBehavior: none
           CookiesConfig:
             CookieBehavior: none
-          QueryStringBehavior: all
+          QueryStringsConfig:
+            QueryStringBehavior: all
   # Static assets and photos. The long TTL is safe because a key changes when
   # the asset does.
   StaticCachePolicy:
@@ -513,7 +514,8 @@ Resources:
             HeaderBehavior: none
           CookiesConfig:
             CookieBehavior: none
-          QueryStringBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
   # Forwards the request headers the Astro server reads. Host stays out, so the
   # origin answers for its own domain name.
   SsrOriginRequestPolicy:
@@ -528,7 +530,8 @@ Resources:
             - Host
         CookiesConfig:
           CookieBehavior: none
-        QueryStringBehavior: none
+        QueryStringsConfig:
+          QueryStringBehavior: none
 
 Outputs:
   Endpoint:
