@@ -20,6 +20,9 @@ export const resourceTopics = [
 /** Types of resource the Resources page lists. */
 export const resourceTypes = ['book', 'website'] as const;
 
+/** Themes the Photography page groups its collections under. */
+export const photoThemes = ['current-events', 'people', 'places'] as const;
+
 const slug = z
   .string()
   .min(1)
@@ -41,6 +44,10 @@ export const photoCollectionSchema = z.object({
   title: z.string().min(1),
   slug,
   description: z.string().min(1),
+  /** Theme the collection is grouped under. */
+  theme: z.enum(photoThemes),
+  /** Position within its theme, matching the v1 page. */
+  order: z.number().int().positive(),
   /** Cover image, with its dimensions. */
   cover: z.object({
     src: z.url(),
@@ -56,7 +63,33 @@ export const resourceSchema = z.object({
   url: z.url(),
   type: z.enum(resourceTypes),
   topic: z.enum(resourceTopics),
+  /** Author or source line, e.g. "Book by Al Sweigart". */
+  credit: z.string().min(1),
   description: z.string().min(1),
+  /** Extra destinations printed beside the main link. */
+  alsoSee: z
+    .array(z.object({ label: z.string().min(1), href: z.url() }))
+    .optional(),
+});
+
+/** One numbered row on the Professional Services page. */
+export const serviceSchema = z.object({
+  /** Row number as printed, e.g. "01". */
+  index: z.string().regex(/^\d{2}$/, 'must be a two-digit row number'),
+  slug,
+  title: z.string().min(1),
+  deliverables: z.array(z.string().min(1)).min(1),
+  /** Outbound links to the products this service ships. */
+  links: z
+    .array(z.object({ label: z.string().min(1), href: z.url() }))
+    .optional(),
+});
+
+/** Front matter of one About Me narrative section. */
+export const aboutSectionSchema = z.object({
+  /** Position in the narrative, matching the v1 page. */
+  order: z.number().int().positive(),
+  title: z.string().min(1),
 });
 
 /** One role in the professional history. */

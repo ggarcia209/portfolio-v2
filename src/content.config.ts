@@ -2,11 +2,13 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 import {
+  aboutSectionSchema,
   photoCollectionSchema,
   photoSchema,
   quoteSchema,
   resourceSchema,
   resumeSchema,
+  serviceSchema,
 } from './content/schemas';
 
 /**
@@ -50,10 +52,24 @@ const quotes = defineCollection({
   schema: quoteSchema,
 });
 
+/** Numbered service rows on the Professional Services page. */
+const services = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/services' }),
+  schema: serviceSchema,
+});
+
+/** About Me narrative sections, one markdown file each. */
+const about = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/about' }),
+  schema: aboutSectionSchema,
+});
+
 export const collections = {
   photos,
   photoCollections,
   resources,
   resume,
   quotes,
+  services,
+  about,
 };

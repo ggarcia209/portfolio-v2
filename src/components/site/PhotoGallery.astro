@@ -1,0 +1,114 @@
+---
+import Box from '../core/Box.astro';
+import Image from '../core/Image.astro';
+import Text from '../core/Text.astro';
+import { Button } from '../starwind/button';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '../starwind/carousel';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '../starwind/dialog';
+
+export interface GalleryPhoto {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+interface Props {
+  /** Id of the collection: the dialog and the carousel are scoped to it. */
+  collection: string;
+  /** Title of the collection, used for the dialog label. */
+  title: string;
+  /** Photographs in the collection, in order. */
+  photos: GalleryPhoto[];
+}
+
+const { collection, title, photos } = Astro.props;
+const count = photos.length;
+const caption = count === 1 ? '1 photograph' : `${count} photographs`;
+---
+
+<Box class="mt-stack-md">
+  <Box class="grid grid-cols-2 gap-stack-sm md:grid-cols-3 lg:grid-cols-4">
+    {photos.map((photo, index) => (
+      <DialogTrigger asChild targetId={`gallery-${collection}`}>
+        <Button
+          variant="ghost"
+          size="icon-lg"
+          class="h-auto w-full rounded-image p-0"
+          aria-label={`Open ${photo.alt} full size`}
+          data-gallery-trigger={collection}
+          data-gallery-index={index}
+        >
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            class="w-full rounded-image object-cover"
+          />
+        </Button>
+      </DialogTrigger>
+    ))}
+  </Box>
+
+  <Text as="p" size="caption" tone="muted" class="mt-stack-sm">
+    {caption} &middot; opens full size in the carousel
+  </Text>
+
+  <Dialog closeOnEscape closeOnOutsideInteract>
+    <DialogContent
+      id={`gallery-${collection}`}
+      class="max-w-[min(92vw,72rem)] bg-[color:var(--gallery-overlay-bg)] p-stack-md"
+    >
+      <DialogTitle class="sr-only">{title}</DialogTitle>
+      <Carousel aria-label={`${title} photographs`} class="w-full">
+        <CarouselContent>
+          {photos.map((photo, index) => (
+            <CarouselItem>
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                width={photo.width}
+                height={photo.height}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                class="mx-auto max-h-[75vh] w-auto rounded-image"
+              />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious />
+        <CarouselNext />
+      </Carousel>
+    </DialogContent>
+  </Dialog>
+</Box>
+
+<script>
+  import { createCarousel } from '@starwind-ui/astro/carousel';
+
+  // Open the dialog at the photograph that was clicked: the carousel is
+  // scoped to its collection, so one instance serves every thumbnail.
+  for (const trigger of document.querySelectorAll('[data-gallery-trigger]')) {
+    trigger.addEventListener('click', () => {
+      const collection = trigger.getAttribute('data-gallery-trigger');
+      const index = Number(trigger.getAttribute('data-gallery-index') ?? '0');
+      const root = document.querySelector(
+        `#gallery-${collection} [data-sw-carousel]`,
+      );
+      if (root instanceof HTMLElement) {
+        createCarousel(root).scrollTo(index, true);
+      }
+    });
+  }
+</script>

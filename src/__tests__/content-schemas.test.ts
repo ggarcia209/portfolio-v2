@@ -82,6 +82,8 @@ describe('photoCollections schema', () => {
     title: 'Portraits',
     slug: 'portraits',
     description: 'People photographed on the street.',
+    theme: 'people',
+    order: 5,
     cover: {
       src: 'https://example.test/cover.jpg',
       alt: 'A street portrait',
@@ -110,6 +112,7 @@ describe('resources schema', () => {
     url: 'https://www.gopl.io/',
     type: 'book',
     topic: 'software-engineering',
+    credit: 'Book by Alan A. A. Donovan and Brian W. Kernighan',
     description: 'A practical guide to writing Go.',
   };
 

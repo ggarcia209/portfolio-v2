@@ -91,12 +91,14 @@ export default tseslint.config(
     ignores: markupOwners,
     rules: {
       // A lowercase element name is an HTML tag; a capitalised one is a
-      // component. Nothing outside the core package may write a tag.
+      // component. Nothing outside the core package may write a tag, apart
+      // from Astro's own <slot> and its bundled <script> and <style>.
       'no-restricted-syntax': [
         'error',
         {
           selector:
-            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name=/^(?!slot$)[a-z]/]',
+            // slot renders no element; script and style are Astro build directives.
+            'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name=/^(?!(slot|script|style)$)[a-z]/]',
           message:
             'Raw HTML is only allowed in src/components/core/. Compose a core component instead.',
         },

@@ -1,11 +1,72 @@
 ---
-import PageHeading from '../components/core/PageHeading.astro';
+import { getCollection } from 'astro:content';
+
+import Box from '../components/core/Box.astro';
 import Section from '../components/core/Section.astro';
+import SectionHeading from '../components/core/SectionHeading.astro';
+import Subheading from '../components/core/Subheading.astro';
+import Text from '../components/core/Text.astro';
+import PhotoGallery from '../components/site/PhotoGallery.astro';
+import NavMenu from '../components/site/NavMenu.astro';
+import PageHero from '../components/site/PageHero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const themeTitles = {
+  'current-events': 'Current Events',
+  people: 'People',
+  places: 'Places',
+} as const;
+
+const collections = (await getCollection('photoCollections')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const photos = await getCollection('photos');
+
+const photosFor = (slug: string) =>
+  photos.filter((photo) => photo.data.collection === slug);
+
+const menuItems = collections.map((collection) => ({
+  href: `#${collection.data.slug}`,
+  label: collection.data.title,
+}));
+
+const themes = Object.keys(themeTitles) as (keyof typeof themeTitles)[];
 ---
 
-<BaseLayout title="Photography" currentPath="/photography">
-  <Section labelledBy="photography-heading" size="lg" container="default">
-    <PageHeading id="photography-heading">Photography</PageHeading>
+<BaseLayout
+  title="Photography"
+  description="Photography by Gilberto Garcia: current events, people and places."
+  currentPath="/photography"
+>
+  <PageHero
+    heading="Photography"
+    subtitle="Welcome to my photography page! I've curated some of my favorite work below. Enjoy!"
+  />
+
+  <Section labelledBy="photography-heading" size="sm" container="wide">
+    <NavMenu label="Jump to section" items={menuItems} />
   </Section>
+
+  {themes.map((theme) => (
+    <Section labelledBy={theme} size="md" container="wide">
+      <SectionHeading id={theme}>{themeTitles[theme]}</SectionHeading>
+      {collections
+        .filter((collection) => collection.data.theme === theme)
+        .map((collection) => (
+          <Box as="article" id={collection.data.slug} class="mt-stack-lg">
+            <Subheading>{collection.data.title}</Subheading>
+            <Text as="p" tone="subheader" class="mt-stack-sm max-w-measure">
+              {collection.data.description}
+            </Text>
+            <PhotoGallery
+              collection={collection.data.slug}
+              title={collection.data.title}
+              photos={photosFor(collection.data.slug).map(
+                (photo) => photo.data,
+              )}
+            />
+          </Box>
+        ))}
+    </Section>
+  ))}
 </BaseLayout>

@@ -1,0 +1,13 @@
+{
+  "title": "Scenes",
+  "slug": "scenes",
+  "description": "Cinematic photos of people",
+  "theme": "people",
+  "order": 6,
+  "cover": {
+    "src": "https://d2bus5irtau496.cloudfront.net/web/img/photo/scenes/1.jpg",
+    "alt": "Scenes, photograph 1",
+    "width": 1500,
+    "height": 1000
+  }
+}
