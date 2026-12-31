@@ -1,11 +1,87 @@
 ---
-import PageHeading from '../components/core/PageHeading.astro';
+import { getCollection, render } from 'astro:content';
+
+import Box from '../components/core/Box.astro';
+import Image from '../components/core/Image.astro';
 import Section from '../components/core/Section.astro';
+import SectionHeading from '../components/core/SectionHeading.astro';
+import Text from '../components/core/Text.astro';
+import NavMenu from '../components/site/NavMenu.astro';
+import PageHero from '../components/site/PageHero.astro';
+import Quote from '../components/site/Quote.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { Separator } from '../components/starwind/separator';
+
+const sections = (await getCollection('about')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const quotes = await getCollection('quotes');
+const openingQuote = quotes.find((quote) =>
+  quote.data.attribution.includes('Malcom X'),
+);
+const rendered = await Promise.all(
+  sections.map(async (section) => ({
+    ...section,
+    Content: (await render(section)).Content,
+  })),
+);
+const profileImage =
+  'https://d2bus5irtau496.cloudfront.net/web/img/index/me.jpeg';
+
+const menuItems = sections.map((section) => ({
+  href: `#${section.id.split('-').slice(1).join('-')}`,
+  label: section.data.title,
+}));
 ---
 
-<BaseLayout title="About Me" currentPath="/about">
-  <Section labelledBy="about-heading" size="lg" container="default">
-    <PageHeading id="about-heading">About Me</PageHeading>
+<BaseLayout
+  title="About Me"
+  description="Gilberto Garcia's background, from the Central Valley to software engineering."
+  currentPath="/about"
+>
+  <PageHero heading="About Me" />
+
+  <Section labelledBy="about-heading" size="sm" container="prose">
+    <Box class="rounded-card border border-[color:var(--card-border)] bg-[color:var(--card-bg)] p-[length:var(--card-padding)]">
+      {openingQuote && (
+        <Quote
+          centered
+          paragraphs={openingQuote.data.text}
+          attribution={openingQuote.data.attribution}
+        />
+      )}
+      <Box class="mt-stack-lg flex flex-col items-center gap-stack-lg md:flex-row md:items-start">
+        <Image
+          src={profileImage}
+          width={160}
+          height={160}
+          alt="Gilberto Garcia"
+          class="h-[length:var(--profile-image-size)] w-[length:var(--profile-image-size)] rounded-[length:var(--profile-image-radius)] bg-[color:var(--gallery-tile-bg)] object-cover"
+        />
+        <Text as="p">
+          Thank you for visiting my website! This page is dedicated to more
+          information about myself and my background. Below is my elevator pitch
+          (tl;dr version), followed by an in-depth overview of my background.
+        </Text>
+      </Box>
+    </Box>
   </Section>
+
+  <Section labelledBy="about-sections" size="sm" container="prose">
+    <NavMenu label="Jump to section" items={menuItems} />
+  </Section>
+
+  {rendered.map((section) => (
+    <>
+      <Section size="sm" container="prose" labelledBy={`section-${section.id}`}>
+        <SectionHeading id={`section-${section.id}`}>
+          {section.data.title}
+        </SectionHeading>
+        <Box class="prose mt-stack-md max-w-measure">
+          <section.Content />
+        </Box>
+      </Section>
+      <Separator />
+    </>
+  ))}
 </BaseLayout>

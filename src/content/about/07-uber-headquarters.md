@@ -1,0 +1,10 @@
+---
+order: 7
+title: 'Uber Headquarters'
+---
+
+In April 2018, I got a call from my best friend who had moved back to the Bay Area after high school. He’d been working at Uber’s San Francisco Headquarters for a few years, and had been trying to get me to come work with him. I’d told him previously that I wouldn’t be able to while I was in school. This time, however, I realized college wasn’t taking me where I wanted to be, and was seriously pursuing my photography business with an established portfolio of paid work. He told me his job at Uber’s Mailroom was looking for people, and he could help me get the job if I wanted.
+
+I saw an opportunity to advance my photography career further in San Francisco than I could in Modesto, and had already done some work for Bay Area clients. Although I wanted to finish my transfer units, I felt this would be a better opportunity for me professionally, and I’d finally accomplish my goal of moving out of Modesto. I showed up to what was one of the easiest job interviews of my life, for a job that paid more money (with benefits!) than I’d made at any other job. Before this, I’d only worked in food service and at the Amazon warehouse. I was immediately offered the job and left feeling like I’d made it in life. It was honestly one of the best days of my life. I didn’t know it then, but I’d made the right decision to take the job.
+
+I worked at Uber’s Mailroom for exactly a year. One of the best parts about this job was that I got to deliver packages to people’s desks around the office. This allowed me to interact with people representing many different aspects of the business, from design, engineering, data science, and more, at all levels of the reporting structure, including Dara himself. The Design department had some of my favorite people, although everyone I worked around was super cool. While delivering everyone’s packages, I got to talk to them about their jobs, and how their role fits into the larger operations of the business. It was fascinating to see how all of these peoples’ work fits together to deliver a cohesive user experience for Uber’s customers.
