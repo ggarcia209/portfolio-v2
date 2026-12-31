@@ -122,8 +122,14 @@ describe('ci workflow order', () => {
     expect(semgrep).toContain('--error');
     expect(semgrep).toContain('--sarif');
     expect(semgrep).toContain('--output semgrep.sarif');
-    expect(semgrep).toMatch(/--config p\/typescript/);
-    expect(semgrep).toMatch(/--config p\/golang/);
+    expect(semgrep).toContain('--config p/typescript');
+    expect(semgrep).toContain('--config p/golang');
+  });
+
+  it('pins the semgrep scanner by image digest', () => {
+    expect(jobBlock(ci, 'semgrep')).toMatch(
+      /semgrep\/semgrep@sha256:[0-9a-f]{64}/,
+    );
   });
 
   it('fails the Trivy job on HIGH or CRITICAL findings in every scope', () => {

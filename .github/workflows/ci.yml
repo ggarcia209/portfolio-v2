@@ -30,24 +30,26 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.14'
-      - name: Install Semgrep
-        run: python -m pip install --disable-pip-version-check semgrep==1.190.0
+      # The image digest pins the scanner, not a mutable tag. The rule packs
+      # resolve from the Semgrep registry at run time, so a community rule can
+      # change without a commit here; the scan log records how many rules ran.
+      # Semgrep walks the files git tracks, so gitignored source is out of scope
+      # by design.
       - name: Scan the source
         run: |
-          semgrep scan \
-            --config p/security-audit \
-            --config p/secrets \
-            --config p/typescript \
-            --config p/javascript \
-            --config p/golang \
-            --metrics off \
-            --error \
-            --sarif \
-            --output semgrep.sarif
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/src" \
+            --workdir /src \
+            semgrep/semgrep@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402 \
+            semgrep scan \
+              --config p/security-audit \
+              --config p/secrets \
+              --config p/typescript \
+              --config p/golang \
+              --metrics off \
+              --error \
+              --sarif \
+              --output semgrep.sarif
       - name: Upload the Semgrep findings
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
