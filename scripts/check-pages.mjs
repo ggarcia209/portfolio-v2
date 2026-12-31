@@ -127,6 +127,35 @@ for (const slug of [
     photography.includes(`id="gallery-${slug}"`),
   );
 }
+// The dialog runtime matches a trigger to the dialog ROOT's id: an id on the
+// popup leaves every trigger unbound and no carousel ever opens.
+const dialogRoots = [
+  ...photography.matchAll(/<div[^>]*data-sw-dialog(?![\w-])[^>]*>/g),
+].map((match) => match[0]);
+expect(
+  'photography: every dialog root carries its collection id',
+  dialogRoots.length === 10 &&
+    dialogRoots.every((root) => /id="gallery-[a-z-]+"/.test(root)),
+  `${dialogRoots.length} dialog roots`,
+);
+const rootIds = new Set(
+  dialogRoots.map((root) => /id="([^"]+)"/.exec(root)?.[1]).filter(Boolean),
+);
+const targetIds = new Set(
+  [...photography.matchAll(/data-sw-dialog-target-id="([^"]+)"/g)].map(
+    (match) => match[1],
+  ),
+);
+expect(
+  'photography: every trigger targets an existing dialog root',
+  targetIds.size > 0 && [...targetIds].every((id) => rootIds.has(id)),
+  `${targetIds.size} targets for ${rootIds.size} dialogs`,
+);
+expect(
+  'photography: one carousel per dialog',
+  (photography.match(/data-sw-carousel(?![\w-])/g) ?? []).length === 10,
+);
+
 const galleryImages =
   photography.match(/<img[^>]*data-gallery-photo[^>]*>/g) ?? [];
 expect(

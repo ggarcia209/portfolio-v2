@@ -34,9 +34,23 @@ describe('PhotoGallery', () => {
 
   it('scopes one dialog and one carousel to the collection', async () => {
     const markup = await html;
-    expect(markup).toContain('id="gallery-faces-of-mission"');
     expect(markup.match(/data-sw-carousel-item/g)).toHaveLength(2);
     expect(markup).toContain('aria-label="Faces of Mission photographs"');
+  });
+
+  it('puts the collection id on the dialog root, where the runtime looks for it', async () => {
+    const markup = await html;
+    // The dialog runtime matches a trigger to the dialog ROOT's id, so the id
+    // belongs on the root element and every trigger targets it.
+    const root = markup.match(/<div[^>]*data-sw-dialog(?![\w-])[^>]*>/);
+    expect(root?.[0]).toContain('id="gallery-faces-of-mission"');
+    const triggers = markup.match(/data-sw-dialog-target-id="[^"]*"/g) ?? [];
+    expect(triggers).toHaveLength(2);
+    for (const trigger of triggers) {
+      expect(trigger).toBe(
+        'data-sw-dialog-target-id="gallery-faces-of-mission"',
+      );
+    }
   });
 
   it('counts the photographs in the caption', async () => {

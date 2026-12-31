@@ -66,11 +66,8 @@ const caption = count === 1 ? '1 photograph' : `${count} photographs`;
     {caption} &middot; opens full size in the carousel
   </Text>
 
-  <Dialog closeOnEscape closeOnOutsideInteract>
-    <DialogContent
-      id={`gallery-${collection}`}
-      class="max-w-[min(92vw,72rem)] bg-[color:var(--gallery-overlay-bg)] p-stack-md"
-    >
+  <Dialog id={`gallery-${collection}`} closeOnEscape closeOnOutsideInteract>
+    <DialogContent class="max-w-[min(92vw,72rem)] bg-[color:var(--gallery-overlay-bg)] p-stack-md">
       <DialogTitle class="sr-only">{title}</DialogTitle>
       <Carousel aria-label={`${title} photographs`} class="w-full">
         <CarouselContent>
@@ -106,9 +103,14 @@ const caption = count === 1 ? '1 photograph' : `${count} photographs`;
       const root = document.querySelector(
         `#gallery-${collection} [data-sw-carousel]`,
       );
-      if (root instanceof HTMLElement) {
-        createCarousel(root).scrollTo(index, true);
-      }
+      if (!(root instanceof HTMLElement)) return;
+      // The dialog is still hidden while this listener runs, so measure again
+      // once it has been shown, then move to the photograph that was clicked.
+      requestAnimationFrame(() => {
+        const carousel = createCarousel(root);
+        carousel.reInit();
+        carousel.scrollTo(index, true);
+      });
     });
   }
 </script>
