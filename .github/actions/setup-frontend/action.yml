@@ -1,16 +1,13 @@
 name: Set up the frontend toolchain
 description: >-
-  Check out the repository, install the Node and pnpm versions the repository
-  configuration names, restore the pnpm store keyed on the lockfile and install
-  the frozen dependencies.
+  Install the Node and pnpm versions the repository configuration names, restore
+  the pnpm store keyed on the lockfile and install the frozen dependencies. The
+  calling job checks out the repository first, because a local action is
+  resolved from the workspace.
 
 runs:
   using: composite
   steps:
-    - name: Check out the repository
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        persist-credentials: false
     # The Node version comes from .nvmrc and the pnpm version from the
     # packageManager field in package.json.
     - name: Set up Node.js

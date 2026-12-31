@@ -451,9 +451,21 @@ describe('frontend jobs', () => {
     }
   });
 
-  it('checks out, restores the pnpm store and installs frozen', () => {
+  it('checks out first, then restores the pnpm store and installs frozen', () => {
+    // A local action resolves from the workspace, so the job checks out first.
+    for (const name of frontendJobs) {
+      const order = stepsOf(name)
+        .map((step) => step.uses ?? '')
+        .filter(
+          (uses) =>
+            uses.startsWith('actions/checkout') || uses.startsWith('./'),
+        );
+      expect(order, name).toEqual([
+        'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+        './.github/actions/setup-frontend',
+      ]);
+    }
     const steps = setupFrontend?.steps ?? [];
-    expect(usesStep(steps, 'actions/checkout')).toBeDefined();
     expect(usesStep(steps, 'pnpm/action-setup').with?.cache).toBe(true);
     expect(runs(steps).join('\n')).toContain('pnpm install --frozen-lockfile');
   });

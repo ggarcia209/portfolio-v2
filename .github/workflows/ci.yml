@@ -279,6 +279,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up the frontend toolchain
         uses: ./.github/actions/setup-frontend
 
@@ -291,6 +295,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up the frontend toolchain
         uses: ./.github/actions/setup-frontend
       # The same test script developers run with `pnpm test`, with a JSON
@@ -315,6 +323,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up the frontend toolchain
         uses: ./.github/actions/setup-frontend
       # The repository ESLint config covers the .astro, .ts and .tsx sources and
@@ -331,6 +343,10 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up the frontend toolchain
         uses: ./.github/actions/setup-frontend
       # The build reads no secret and no environment configuration today.
